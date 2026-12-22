@@ -5,7 +5,7 @@ import numpy as np, pandas as pd
 O = "nfl_out"
 SITE = "site"
 CUR = int(os.environ.get("NFL_SEASON", "2026"))
-LOCK = os.environ.get("NFL_LOCK", "nfl-2026-12-22")    # archived list graded at the 2026 All-Pro reveal
+LOCK = os.environ.get("NFL_LOCK") or ("nfl-2026-12-22" if CUR == 2026 else f"nfl-{CUR}-lock")   # archived list graded at the All-Pro reveal
 m = json.load(open(f"{O}/metrics.json"))
 M = pickle.load(open(f"{O}/model.pkl", "rb"))
 df = pd.read_pickle(f"{O}/all.pkl")
@@ -14,6 +14,7 @@ hist = pd.read_pickle(f"{O}/history.pkl")
 bt = pd.read_pickle(f"{O}/backtest.pkl")
 ap = pd.read_csv(os.environ.get("NFL_ALLPRO", "../data/nfl/allpro.csv"))
 FEATS, PROD = M["feats"], M["prod"]
+OFF = int(CUR in set(ap.season))      # 1 once this season's All-Pro teams are out: the window rolls to the next three votes
 
 POS = {"QB": "Quarterback", "RB": "Running back", "WR": "Wide receiver", "TE": "Tight end", "OL": "Offensive line",
        "DL": "Defensive line", "LB": "Linebacker / edge", "DB": "Defensive back"}
@@ -54,7 +55,7 @@ def reasons(i):
     return dict(up=up, down=dn)
 
 # historical base rate by position, career stage and draft range (test seasons 2013 onward, labeled rows)
-lab = df[(df.season >= 2003) & (df.season <= CUR - 3) & df.not_yet & df.exp.between(1, 11) & (df.snaps >= 150) & df.ap_known].copy()
+lab = df[(df.season >= 2001) & (df.season <= CUR - 3 - OFF) & df.not_yet & df.exp.between(1, 11) & (df.snaps >= 150) & df.ap_known].copy()
 tier = lambda p: np.select([p <= 10, p <= 32, p <= 100, p < 300], ["top-10 picks", "other first-rounders", "rounds 2–3", "later picks"], "undrafted players")
 lab["dt"] = tier(lab.pick); lab["st"] = lab.exp.clip(upper=5)
 BR = lab.groupby(["grp", "st", "dt"]).y.agg(["mean", "size"])
@@ -89,9 +90,44 @@ for k, r in now.iterrows():
     players.append(dict(id=r.pfr_id, player=r.display_name, grp=r.grp, pos=r.snap_pos, team=r.team,
         age=None if pd.isna(r.age) else int(r.age), exp=int(r.exp), pick=None if r.pick >= 300 else int(r.pick),
         rd=None if pd.isna(r.draft_round) else int(r.draft_round), college=None if pd.isna(r.college_name) else r.college_name,
-        prob=round(float(r.p), 3), rank=k + 1, games=int(r.games), share=round(float(r.share), 3),
+        prob=round(float(r.p), 3), rank=k + 1, games=int(r.games), share=round(float(r.share), 3), ir=bool(getattr(r, "res_end", 0) == 1),
         prev=None if r.pfr_id not in prev.index else round(float(prev[r.pfr_id]), 3),
         h=H.get(r.pfr_id, []), drivers=reasons(i), baseline=base, stats=stat_line(r)))
+# ---------------- closest past players: same position, same career year (±1), whose three votes are all in
+ZA = pd.DataFrame(sc.transform(imp.transform(lab[FEATS])), columns=FEATS, index=lab.index)
+ZN = pd.DataFrame(sc.transform(imp.transform(now.set_index("index")[FEATS])), columns=FEATS, index=now["index"])
+CF = {g: [f"{g}_{c}" for c in cs if f"{g}_{c}" in FEATS] + [f for f in ["share", "start_frac", "games_frac", "pos_rank_log"] if f in FEATS] for g, cs in PROD.items()}
+def comps(i, g, exp):
+    cols = CF.get(g) or [f for f in ["share", "start_frac", "games_frac"] if f in FEATS]
+    pool = lab[(lab.grp == g) & ((lab.exp - exp).abs() <= 1)]
+    pool = pool[pool[cols].notna().mean(axis=1) >= 0.8]      # only seasons where the same stats were recorded
+    if not len(pool): return []
+    d = ((ZA.loc[pool.index, cols] - ZN.loc[i, cols]) ** 2).sum(axis=1)
+    out = []
+    for j in d.nsmallest(3).index:
+        r = lab.loc[j]
+        made = bool(r.y == 1)
+        out.append(dict(player=r.display_name, season=int(r.season), exp=int(r.exp), made=made, year=int(r.first_ap) if made else None))
+    return out
+for p_, (_, r) in zip(players, now.iterrows()):
+    p_["comps"] = comps(r["index"], r.grp, int(r.exp))
+
+# ---------------- weekly snapshots: stats-model chance each week, for risers and fallers
+WKD = f"{SITE}/archive/nfl-weekly"
+os.makedirs(WKD, exist_ok=True)
+wk_now = int(m.get("weeks") or 0)
+snap = {p_["id"]: p_["prob"] for p_ in players}
+json.dump(dict(season=CUR, week=wk_now, off=OFF, p=snap), open(f"{WKD}/{CUR}-w{wk_now:02d}{'-post' if OFF else ''}.json", "w"), separators=(",", ":"))
+prev_snaps = sorted(f for f in os.listdir(WKD) if f.startswith(f"{CUR}-w") and f < f"{CUR}-w{wk_now:02d}" and "-post" not in f)
+weekly = None
+if prev_snaps and not OFF:
+    P0 = json.load(open(f"{WKD}/{prev_snaps[-1]}"))
+    for p_ in players:
+        if p_["id"] in P0["p"]: p_["wk"] = round(p_["prob"] - P0["p"][p_["id"]], 3)
+    mv = sorted([p_ for p_ in players if "wk" in p_], key=lambda x: x["wk"])
+    pick = lambda xs: [dict(id=x["id"], player=x["player"], grp=x["grp"], prob=x["prob"], wk=x["wk"]) for x in xs]
+    weekly = dict(prev_week=P0["week"], week=wk_now, risers=pick([x for x in mv[::-1] if x["wk"] >= 0.02][:6]), fallers=pick([x for x in mv if x["wk"] <= -0.02][:6]))
+
 # ---------------- award-race adjustment (layer on top of the stats model, never trained on)
 # Since 2003, the MVP, Offensive and Defensive Player of the Year were named All-Pro the same season 69 of 70 times.
 # So a player's market chance of winning one of those awards is close to a floor on his All-Pro chance.
@@ -103,12 +139,15 @@ if os.path.exists(ODDS):
     od = od[od.season == CUR]
     import datetime as _dt
     today = _dt.date.today()
+    od = od[[(today - d).days <= 21 for d in pd.to_datetime(od.as_of).dt.date]]   # each award board counts for three weeks
     if CUR in set(ap.season):
         odds_info = dict(status="done", note="This season's All-Pro teams are out, so award odds no longer apply.")
-    elif len(od):
+    elif not len(od):
+        odds_info = dict(status="stale")
+    else:
         newest = pd.to_datetime(od.as_of).max().date()
-        if (today - newest).days > 21:
-            odds_info = dict(status="stale", as_of=str(newest))
+        if False:
+            pass
         else:
             od["imp"] = np.where(od.odds < 0, -od.odds / (-od.odds + 100), 100 / (od.odds + 100))
             od["q"] = od.imp / od.groupby("award").imp.transform(lambda x: max(x.sum(), 1.0))   # remove the bookmaker's margin
@@ -149,13 +188,16 @@ for S in (CUR - 3, CUR - 2, CUR - 1):
 lock_path = f"{SITE}/archive/{LOCK}.json"
 if os.path.exists(lock_path):
     L = json.load(open(lock_path))
+elif OFF or int(m.get("weeks") or 0) < 15:   # lock at week 15 each season (like 2026), never after the vote
+    L = dict(locked=None, season_scored=CUR, players=[])
 else:
     h25 = hist[hist.season == CUR].sort_values("p", ascending=False).reset_index(drop=True)
-    L = dict(locked=LOCK, season_scored=CUR, players=[dict(id=r.pfr_id, player=r.display_name, grp=r.grp, exp=int(r.exp),
+    import datetime as _dt1
+    L = dict(locked=LOCK, lock_date=str(_dt1.date.today()), season_scored=CUR, players=[dict(id=r.pfr_id, player=r.display_name, grp=r.grp, exp=int(r.exp),
              prob=round(float(r.p), 3), rank=k + 1) for k, r in h25.iterrows()])
     json.dump(L, open(lock_path, "w"), separators=(",", ":"))
 Lp = {p["id"]: p for p in L["players"]}
-odds_lock = f"{SITE}/archive/{os.environ.get('NFL_ODDS_LOCK', 'nfl-odds-2026-12-21')}.json"        # award-odds version, locked once and graded beside the stats model
+odds_lock = f"{SITE}/archive/{os.environ.get('NFL_ODDS_LOCK') or ('nfl-odds-2026-12-21' if CUR == 2026 else f'nfl-odds-{CUR}')}.json"        # award-odds version, locked once and graded beside the stats model
 if os.path.exists(odds_lock):
     LO = json.load(open(odds_lock))
 elif odds_info.get("status") == "live":
@@ -220,7 +262,8 @@ out = dict(season=CUR, weeks=m.get("weeks"), version_label=meta.get("version_lab
            caught=[dict(player=r.player, grp=r.grp, best=int(r.best), first_ap=int(r.first_ap), pick=None if r.pick >= 300 else int(r.pick)) for _, r in caught.iterrows()],
            receipts=dict(past=past, next=dict(season=CUR, locked=LOCK, status="graded" if graded else "pending", calls=calls, graded=graded,
                          n_locked=len(L["players"]), odds_lock=None if not LO else dict(file=LO["locked"], as_of=LO["as_of"], players=LO["players"]))),
-           odds=odds_info, past=past_pred, past_summary=past_summary, pos=POS)
+           odds=odds_info, past=past_pred, past_summary=past_summary, pos=POS,
+           window=dict(off=OFF, start=CUR + OFF, end=CUR + OFF + 2), weekly=weekly, lock_date=L.get("lock_date") or (LOCK[4:] if LOCK and LOCK[4:8].isdigit() else None))
 def clean(x):
     if isinstance(x, dict): return {k: clean(v) for k, v in x.items()}
     if isinstance(x, list): return [clean(v) for v in x]

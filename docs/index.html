@@ -77,6 +77,7 @@ button,input,select{font:inherit}
 .sport a{color:#fff;text-decoration:none;font:700 15px Barlow,sans-serif;padding:5px 14px;border-radius:999px;opacity:.8}
 .sport a[aria-current=true]{background:#fff;color:var(--orange);opacity:1}
 .topbar nav[hidden]{display:none!important}
+.irtag{font:600 10px/1 inherit;letter-spacing:.04em;text-transform:uppercase;color:#b3261e;border:1px solid currentColor;border-radius:4px;padding:2px 4px;margin-left:6px;vertical-align:2px}.mvgrid{display:grid;grid-template-columns:1fr 1fr;gap:28px}@media(max-width:700px){.mvgrid{grid-template-columns:1fr}}.comps{margin-top:22px}.comps h4{margin:0 0 4px;font-size:16px}.comps .rk .pst{font:600 15px Barlow,sans-serif}
 .otag:hover{background:var(--orange);color:var(--card,#fff)}#n-oddsm{border-radius:8px;scroll-margin:80px}#n-oddsm.flash{animation:oflash 1.8s ease-out}@keyframes oflash{0%,30%{background:var(--soft);box-shadow:0 0 0 8px var(--soft)}100%{background:transparent;box-shadow:0 0 0 8px transparent}}.otag{text-decoration:none;cursor:pointer;font:600 10px/1 inherit;letter-spacing:.04em;text-transform:uppercase;color:var(--orange);border:1px solid currentColor;border-radius:4px;padding:2px 4px;margin-left:6px;vertical-align:2px}.oddsl b{font-weight:600}.oddsl .mute{color:var(--mute)}.oddsbox{margin:10px 0;padding:10px 12px;border-radius:8px;background:var(--soft);font-size:14px;line-height:1.45}
 body.nfl{--hero:light-dark(#2f7d32,#1c4d21);--orange:light-dark(#7b3f1d,#d99a6a);--blue:light-dark(#1f6b2a,#86d391);--good:light-dark(#1f6b2a,#86d391);--soft:light-dark(#eef3ec,#172019);--line:light-dark(#d9e3d6,#283328);--bg:light-dark(#ffffff,#0f1410);--mute:light-dark(#5d6659,#a3ad9f);--warn:light-dark(#9b3412,#ff9b72)}
 body.nfl .t2{background:light-dark(#efdfca,#4a2c16);color:light-dark(#5b2e14,#f3cfa9)}
@@ -509,7 +510,7 @@ td.n{font-variant-numeric:tabular-nums}
   <div class="hgrid">
    <div>
     <h1 id="n-headline">The NFL's next first-time All-Pros</h1>
-    <p>Every NFL player in his first eleven seasons who hasn't made an AP All-Pro team yet, scored on his chance of making the AP All-Pro first or second team in the next three votes, starting with this season's in January.</p>
+    <p>Every NFL player in his first eleven seasons who hasn't made an AP All-Pro team yet, scored on his chance of making the AP All-Pro first or second team in <span class="nwin">the next three votes, starting with this season's in January</span>.</p>
     <div class="figs">
      <div><strong id="n-f-n">—</strong>players scored</div>
      <div><strong id="n-f-auc">—</strong>of future All-Pros in its top 100, in testing</div>
@@ -525,6 +526,13 @@ td.n{font-variant-numeric:tabular-nums}
   <h2>Best bet at each position</h2>
   <p class="lede">The highest-rated player in each position group. Football is harder to forecast than basketball, so even strong candidates carry real uncertainty.</p>
   <div class="cards" id="n-poscards"></div>
+ </div>
+</section>
+<section class="band" id="n-s-move">
+ <div class="wrap">
+  <h2>This week's risers and fallers</h2>
+  <p class="lede" id="n-move-l"></p>
+  <div class="mvgrid"><div><h3>Rising</h3><div class="rc" id="n-up"></div></div><div><h3>Falling</h3><div class="rc" id="n-dn"></div></div></div>
  </div>
 </section>
 </div>
@@ -629,7 +637,7 @@ td.n{font-variant-numeric:tabular-nums}
  <div class="wrap">
   <h2>How the NFL model works</h2>
   <div class="notes">
-   <div><h3>What it predicts</h3><p>The chance a player makes the AP All-Pro first or second team for the first time in the next three votes, starting with the vote on the season being played (announced in January). Once a player is named, he leaves the list.</p></div>
+   <div><h3>What it predicts</h3><p>The chance a player makes the AP All-Pro first or second team for the first time in the next three votes. During the season that window starts with the vote on the season being played (announced in January). Once that vote is in, the site rolls over: the window becomes the next three seasons' votes, scored on the season just finished, until the new season starts. Once a player is named, he leaves the list.</p></div>
    <div><h3>Who it scores</h3><p>Players in their first eleven seasons with at least 150 snaps this season, at quarterback, running back, receiver, tight end, offensive line, defensive line, linebacker/edge and defensive back. Kickers, punters, returners and fullbacks are left out.</p></div>
    <div><h3>What it reads</h3><p>Draft slot (it counts in a player's first three seasons, then fades out, so a proven late pick isn't marked down for where he was drafted), team record and point margin (weighted extra for quarterbacks, where voters lean hardest on winning), age and experience, snap share and starts, combine testing compared with others at the position, production per game at the player's position (pass rush, ball production, targets, yards, efficiency and more), and where he ranks at his position this season, since voters pick only the top two or three at each spot. Each stat is compared with others at the same position that season. Tackle counts are left out: they mostly pile up on bad defenses.</p></div>
    <div><h3>How it scores</h3><p>The same approach as the NBA model: a logistic regression and a gradient-boosted model, combined and calibrated on seasons neither trained on. Trained on every season from 2001 to 2023; the 2019–2023 seasons were held out for testing. Snap counts start in 2013, so for 2001–2012 a player's role comes from weekly depth charts (games started) instead; those start in 2001, which is why earlier seasons aren't used. All-Pro teams go back to 1991, so even a 2001 veteran's earlier selections are known.</p></div>
@@ -775,7 +783,7 @@ function receipts(){
  const R=D.receipts,N=R.next;
  const done=N.first_timers&&N.first_timers.length;
  $('rx-l').textContent=`First-time All-Stars for ${N.season-1}–${String(N.season).slice(2)} are announced in late January. When they are, each one gets checked against the version of this site locked on December 21, 2026, which won't be edited. Misses get listed too.`;
- $('rx-status').innerHTML=done?`<b>Graded.</b> ${N.first_timers.filter(x=>x.rank&&x.rank<=30).length} of ${N.first_timers.filter(x=>!x.rookie).length} first-time All-Stars were in the locked top 30.<div class="rc">${N.first_timers.map(r=>`<div class="rr rr2"><div><b>${esc(r.player)}</b><small>${r.rookie?'rookie, early read':r.prob==null?'not on the locked list':'locked chance '+pct(r.prob)}</small></div><div class="rk">${r.rank?'#'+r.rank:r.rookie&&r.prob!=null?pct(r.prob):'—'}</div></div>`).join('')}</div>`:`<b>Not graded yet.</b> The locked list is <a href="archive/${N.locked}.json">archived here</a>. This page fills in once the rosters are out.`;
+ $('rx-status').innerHTML=done?`<b>Graded.</b> ${N.first_timers.filter(x=>x.rank&&x.rank<=30).length} of ${N.first_timers.filter(x=>!x.rookie).length} first-time All-Stars were in the locked top 30.<div class="rc">${N.first_timers.map(r=>`<div class="rr rr2"><div><b>${esc(r.player)}</b><small>${r.rookie?'rookie, early read':r.prob==null?'not on the locked list':'locked chance '+pct(r.prob)}</small></div><div class="rk">${r.rank?'#'+r.rank:r.rookie&&r.prob!=null?pct(r.prob):'—'}</div></div>`).join('')}</div>`:!X.n_locked?`<b>Not locked yet.</b> This season's list is locked at week 15, before any votes, and graded when the All-Pro teams are out.`:`<b>Not graded yet.</b> The locked list is <a href="archive/${N.locked}.json">archived here</a>. This page fills in once the rosters are out.`;
  $('rx-calls').innerHTML=N.calls.slice().sort((a,b)=>b.prob-a.prob).map(c=>{const p=ALL.find(x=>x.pid===c.pid);return `<div class="rr"><div><b>${p?`<button type="button" class="nm" data-look="${p.key}">${esc(c.player)}</button>`:esc(c.player)}</b><small>${c.rookie?'rookie, early read':ord(c.exp+1)+' season'}</small></div><div class="pp">${tierB(c.prob)}</div><div class="rk">${pct(c.prob)}</div></div>`}).join('');
  const tot=R.past.reduce((a,x)=>a+x.rows.length,0),t25=R.past.reduce((a,x)=>a+x.rows.filter(r=>r.rank&&r.rank<=25).length,0);
  $('rp-h').textContent=`${t25} of the last ${tot} first-time stars were in its top 25 a season earlier`;
@@ -991,7 +999,9 @@ const nawd=p=>p.odds.awards.map(a=>`${NAW[a[0]]||a[0]} ${pct(a[1])}`).join(', ')
 function nodds(p){return p.odds?`<div class="meta oddsl"><b>Stats model ${pct(p.model)}</b> · with award odds ${pct(p.prob)} <span class="mute">(win chance: ${esc(nawd(p))})</span></div>`:''}
 const ntag=p=>p.odds?' <a class="otag" href="#nfl/record" data-odds title="What +odds means: this number includes award betting odds">+odds</a>':'';
 document.addEventListener('click',e=>{const a=e.target.closest('[data-odds]');if(!a)return;e.preventDefault();if(location.hash!=='#nfl/record')location.hash='#nfl/record';setTimeout(()=>{const m=$('n-oddsm');m.scrollIntoView({behavior:'smooth',block:'center'});m.classList.remove('flash');void m.offsetWidth;m.classList.add('flash')},150)});
-function ncard(p){return `<article class="card"><div class="top"><h3><button type="button" class="nm" data-nfl="${esc(p.id)}">${esc(p.player)}</button></h3><span class="p">${pct(p.prob)}</span></div><div class="meta">${tierB(p.prob)} ${nmeta(p)}</div>${nodds(p)}${nbase(p)}${drivers(p)}</article>`}
+const nir=p=>p.ir?' <small class="irtag" title="On injured reserve at the latest week">Injured reserve</small>':'';
+function nwin(long){const w=N.window||{off:0,start:N.season};return w.off?`the next three votes (${w.start}–${String(w.end).slice(2)} seasons), scored on the ${N.season} season`:(long?`the next three votes, starting with this season's in January`:`the next three votes, starting with this season's`)}
+function ncard(p){return `<article class="card"><div class="top"><h3><button type="button" class="nm" data-nfl="${esc(p.id)}">${esc(p.player)}</button>${nir(p)}</h3><span class="p">${pct(p.prob)}</span></div><div class="meta">${tierB(p.prob)} ${nmeta(p)}</div>${nodds(p)}${nbase(p)}${drivers(p)}</article>`}
 function nhist(p){
  const h=p.h||[];if(h.length<2)return '';
  const W=340,H=130,L=34,R=14,T=14,B=26,n=h.length,mx=Math.min(1,Math.max(.5,...h.map(d=>d[1]))*1.12),x=i=>L+i*(W-L-R)/(n-1),y=v=>T+(1-v/mx)*(H-T-B);
@@ -1000,6 +1010,42 @@ function nhist(p){
  const pts=h.map((d,i)=>`${x(i)},${y(d[1])}`).join(' ');
  const dots=h.map((d,i)=>`<circle cx="${x(i)}" cy="${y(d[1])}" r="${i===n-1?4.5:3.5}" fill="${i===n-1?'var(--orange)':'var(--ink)'}"/><text x="${x(i)}" y="${H-8}" text-anchor="middle" font-size="10" fill="var(--mute)">${d[0]===N.season?'Now':d[0]}</text><text x="${x(i)}" y="${y(d[1])-8}" text-anchor="middle" font-size="11" font-weight="600" fill="var(--ink)">${pct(d[1])}</text>`).join('');
  return `<div class="hist"><div class="dh">Chance over time</div><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="All-Pro chance by season: ${h.map(d=>d[0]+' '+pct(d[1])).join(', ')}">${grid}<polyline points="${pts}" fill="none" stroke="var(--orange)" stroke-width="2.5"/>${dots}</svg><small>Each point is what the model would have said after that season, using only seasons whose outcomes were already known. "Now" is ${N.season} so far${p.odds?', stats model only (no award odds)':''}.</small></div>`;
+}
+function ncomps(p){if(!p.comps||!p.comps.length)return '';return `<div class="comps"><h4>Closest past players at the same point</h4><p class="note">Same position, same career year (give or take one), most similar production and role. Their three votes are all in.</p><div class="rc">${p.comps.map(c=>`<div class="rr rr2"><div><b>${esc(c.player)}</b><small>${c.season} season · ${ord(c.exp)} season of his career</small></div><div class="rk"><span class="pst ${c.made?'ok':'no'}">${c.made?'✓ All-Pro '+c.year:'✗ didn\'t make it'}</span></div></div>`).join('')}</div></div>`}
+function nmovers(){const W=N.weekly;
+ if(!W||(!W.risers.length&&!W.fallers.length)){$('n-move-l').textContent=N.window&&N.window.off?'Weekly movement returns when the next season starts.':`Weekly movement starts with the next update: each week's scores are now saved, so next week's page will show who moved since week ${N.weeks}.`;$('n-up').innerHTML=$('n-dn').innerHTML='';return}
+ $('n-move-l').textContent=`Change in the stats model's chance from week ${W.prev_week} to week ${W.week}. Award odds aren't included here, so this is all on-field.`;
+ const row=x=>`<div class="rr rr2"><div><b><button type="button" class="nm" data-nfl="${esc(x.id)}">${esc(x.player)}</button></b><small>${esc(N.pos[x.grp]||x.grp)} · now ${pct(x.prob)}</small></div><div class="rk" style="color:var(${x.wk>0?'--blue':'--orange'})">${x.wk>0?'▲':'▼'}${Math.abs(Math.round(x.wk*100))}</div></div>`;
+ $('n-up').innerHTML=W.risers.map(row).join('')||'<small>No big risers this week.</small>';$('n-dn').innerHTML=W.fallers.map(row).join('')||'<small>No big fallers this week.</small>'}
+function nShareCard(p){
+ const c=document.createElement('canvas');c.width=1200;c.height=675;const x=c.getContext('2d');
+ x.fillStyle='#2f7d32';x.fillRect(0,0,1200,675);
+ x.strokeStyle='rgba(255,255,255,.09)';x.lineWidth=3;for(let i=1;i<10;i++){x.beginPath();x.moveTo(i*120,0);x.lineTo(i*120,585);x.stroke()}
+ x.fillStyle='rgba(0,0,0,.22)';x.fillRect(0,585,1200,90);
+ x.fillStyle='#fff';x.textBaseline='alphabetic';
+ x.font='700 34px "Barlow Condensed", sans-serif';x.fillText('BREAKOUT WATCH · NFL',64,84);
+ let fs=96;x.font=`700 ${fs}px "Barlow Condensed", sans-serif`;while(x.measureText(p.player).width>640&&fs>52){fs-=4;x.font=`700 ${fs}px "Barlow Condensed", sans-serif`}
+ x.fillText(p.player,64,196);
+ x.font='500 30px Barlow, sans-serif';x.fillText(`${p.team} · ${p.pos||p.grp} · ${p.age!=null?'age '+p.age+' · ':''}${ord(p.exp)} season · ${p.pick?'pick '+p.pick:'undrafted'}`,64,246);
+ x.font='700 190px "Barlow Condensed", sans-serif';x.textAlign='right';x.fillText(pct(p.prob),1136,226);
+ x.font='700 32px Barlow, sans-serif';x.fillText((p.odds?'INCL. AWARD ODDS':tierOf(p.prob)[1].toUpperCase()),1136,276);x.textAlign='left';
+ x.font='500 24px Barlow, sans-serif';x.globalAlpha=.85;x.fillText('Chance of a first AP All-Pro team in '+nwin(),64,326);x.globalAlpha=1;
+ const up=(p.drivers&&p.drivers.up||[]).slice(0,3);
+ x.font='600 26px Barlow, sans-serif';x.globalAlpha=.85;x.fillText(up.length?'PUSHED UP BY':'',64,388);x.globalAlpha=1;
+ x.font='500 36px Barlow, sans-serif';up.forEach((u,i)=>x.fillText('+ '+u[0],64,434+i*44));
+ if(p.odds){x.font='500 26px Barlow, sans-serif';x.globalAlpha=.9;x.fillText(`Stats model alone: ${pct(p.model)}`,64,560);x.globalAlpha=1}
+ else if(p.baseline&&p.baseline.rate!=null){x.font='500 26px Barlow, sans-serif';x.globalAlpha=.9;x.fillText(`Typical for ${p.baseline.label}: ${pct(p.baseline.rate)}`,64,560);x.globalAlpha=1}
+ x.font='500 26px Barlow, sans-serif';x.fillText(`${N.season} season through week ${N.weeks} · Built by Jai`,64,640);
+ const S=N.past_summary;x.textAlign='right';if(S)x.fillText(`${S.top10} of ${S.top10_n} past top-10 picks became All-Pros`,1136,640);x.textAlign='left';
+ return c;
+}
+function nDownload(p,btn){
+ const fname=`breakout-watch-nfl-${p.player.replace(/[^a-z0-9]+/gi,'-').toLowerCase()}.png`;
+ const say=t=>{if(btn){btn.textContent=t;setTimeout(()=>btn.textContent='Download share image',2200)}};
+ (document.fonts?document.fonts.ready:Promise.resolve()).then(()=>{const c=nShareCard(p);
+  if(DL){c.toBlob(b=>{DL.save({filename:fname,data:b}).then(()=>say('Saved')).catch(e=>{say(e&&e.code==='declined'?'Download share image':'Couldn\'t save here')})},'image/png');return}
+  if(window.claude){say('Saving isn\'t available here');return}
+  const a=document.createElement('a');a.download=fname;a.href=c.toDataURL('image/png');document.body.appendChild(a);a.click();a.remove()});
 }
 function nrender(){
  nboard('all');
@@ -1012,6 +1058,8 @@ function nrender(){
  $('n-f-n').textContent=NP.length.toLocaleString();
  $('n-f-auc').textContent=pct(N.metrics.top100||0);
  $('n-stamp').textContent=`Scored on the ${N.season} season through week ${N.weeks} · version of ${N.version_label}`+(N.odds&&N.odds.status==='live'?` · award odds as of ${new Date(N.odds.as_of+'T12:00').toLocaleDateString('en-US',{month:'short',day:'numeric'})}`:'');
+ document.querySelectorAll('.nwin').forEach(x=>x.textContent=nwin(true));
+ nmovers();
  $('n-poscards').innerHTML=NG.map(g=>NP.find(p=>p.grp===g)).filter(Boolean).map(p=>ncard(p).replace('<div class="meta">',`<div class="meta"><b style="font-weight:600">${esc(npos(p))}</b> · `)).join('');
  $('n-seg').innerHTML=nchipHTML(nfilt);
  $('n-seg').querySelectorAll('button').forEach(b=>b.addEventListener('click',()=>{nfilt=b.dataset.g;nshown=40;$('n-seg').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));ntable()}));
@@ -1024,7 +1072,7 @@ const NLAB={all:'All',off:'Offense',def:'Defense'};
 const NOPTS=['all','off','def',...NG];
 function nchipHTML(cur){return NOPTS.map(g=>`<button type="button" data-g="${g}" aria-pressed="${g===cur}"${g==='def'?' style="margin-right:10px"':''}>${NLAB[g]||g}</button>`).join('')}
 function nchips(id,cur,cb){const el=$(id);el.innerHTML=nchipHTML(cur);el.querySelectorAll('button').forEach(b=>b.addEventListener('click',()=>{el.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));cb(b.dataset.g)}));cb(cur)}
-function nboard(g){const top=NP.filter(p=>nmatch(p,g)).slice(0,10);$('n-board').innerHTML=top.map((p,i)=>`<div class="brow"><i>${g==='all'?p.rank:i+1}</i><span><button type="button" class="nm" data-nfl="${esc(p.id)}" style="color:inherit">${esc(p.player)}</button>${ntag(p)}</span><em><u style="width:${p.prob*100}%"></u></em><b>${pct(p.prob)}</b></div>`).join('')+`<small>${g==='all'?'':g==='off'?'Offense · ':g==='def'?'Defense · ':esc(N.pos[g])+'s · '}Chance of a first AP All-Pro team (first or second) in the next three votes, starting with this season's</small>`}
+function nboard(g){const top=NP.filter(p=>nmatch(p,g)).slice(0,10);$('n-board').innerHTML=top.map((p,i)=>`<div class="brow"><i>${g==='all'?p.rank:i+1}</i><span><button type="button" class="nm" data-nfl="${esc(p.id)}" style="color:inherit">${esc(p.player)}</button>${ntag(p)}${nir(p)}</span><em><u style="width:${p.prob*100}%"></u></em><b>${pct(p.prob)}</b></div>`).join('')+`<small>${g==='all'?'':g==='off'?'Offense · ':g==='def'?'Defense · ':esc(N.pos[g])+'s · '}Chance of a first AP All-Pro team (first or second) in the next three votes, starting with this season's</small>`}
 function nrows(){const t=nq.trim().toLowerCase();return NP.filter(p=>nmatch(p,nfilt)&&(!t||p.player.toLowerCase().includes(t)||(p.team||'').toLowerCase().includes(t)))}
 function ntable(){
  const r=nrows(),w=x=>x[1]>=1?'strong':x[1]>=.5?'moderate':'slight';
@@ -1033,16 +1081,17 @@ function ntable(){
 }
 function nshow(p,quiet){
  ncur=p;
- const pm=p.odds?p.model:p.prob,chg=p.prev!=null?`<div class="meta">${p.odds?'Stats model is ':''}${Math.abs(pm-p.prev)<.01?'about the same as':pm>p.prev?'up from':'down from'} ${pct(p.prev)} after the 2025 season (that score covered the 2025–27 votes)</div>`:'';
+ const pm=p.odds?p.model:p.prob,chg=p.prev!=null?`<div class="meta">${p.odds?'Stats model is ':''}${Math.abs(pm-p.prev)<.01?'about the same as':pm>p.prev?'up from':'down from'} ${pct(p.prev)} after the ${N.season-1} season (that score covered the ${N.season-1}–${String(N.season+1).slice(2)} votes)</div>`:'';
  const oexp=p.odds?`<div class="oddsbox"><b>Award race included.</b> The stats model alone says ${pct(p.model)}. Betting markets put his chance to win ${esc(p.odds.awards.map(a=>(NAW[a[0]]||a[0])+" at "+pct(a[1])).join(" and "))} (as of ${new Date(p.odds.as_of+'T12:00').toLocaleDateString('en-US',{month:'short',day:'numeric'})}), and since 2003 the winners of the MVP, Offensive and Defensive Player of the Year awards were named All-Pro the same season 69 of 70 times. Combining the two gives ${pct(p.prob)}.</div>`:'';
  const stats=(p.stats||[]).map(s=>`<div><b>${s[1]==null?'—':esc(String(s[1]))}</b><small>${esc(s[0])}</small></div>`).join('');
- $('n-pcard').innerHTML=`<h3>${esc(p.player)}</h3><div class="meta">${nmeta(p)} · ranked #${p.rank} overall, #${p.grank} among ${esc(npos(p).toLowerCase())}s</div><div class="p">${pct(p.prob)} ${tierB(p.prob)}</div>${nbase(p)}${chg}<div class="meta">chance of a first AP All-Pro team in the next three votes, starting with this season's</div>${oexp}<div class="acts"><button type="button" id="n-cplink">Copy link to this player</button></div><div class="dh">${N.season} season so far · ${p.games} games · ${Math.round(p.share*100)}% of snaps</div><div class="nstats">${stats}</div>${nhist(p)}${drivers(p)}`;
+ $('n-pcard').innerHTML=`<h3>${esc(p.player)}</h3><div class="meta">${nmeta(p)} · ranked #${p.rank} overall, #${p.grank} among ${esc(npos(p).toLowerCase())}s</div><div class="p">${pct(p.prob)} ${tierB(p.prob)}</div>${nbase(p)}${chg}<div class="meta">chance of a first AP All-Pro team in ${nwin()}</div>${p.wk!=null&&Math.abs(p.wk)>=.01?`<div class="meta">${p.wk>0?'▲':'▼'} ${Math.abs(Math.round(p.wk*100))} pts since last week (stats model)</div>`:''}${p.ir?`<div class="oddsbox"><b>On injured reserve.</b> He was on injured reserve at the latest week. The score reflects the games he played; it doesn't know when he'll be back.</div>`:''}${oexp}<div class="acts"><button type="button" id="n-cplink">Copy link to this player</button><button type="button" id="n-share">Download share image</button></div><div class="dh">${N.season} season so far · ${p.games} games · ${Math.round(p.share*100)}% of snaps</div><div class="nstats">${stats}</div>${nhist(p)}${drivers(p)}${ncomps(p)}`;
+ $('n-share').addEventListener('click',e=>nDownload(p,e.target));
  $('n-cplink').addEventListener('click',e=>{const u=location.href.split('#')[0]+'#nfl/p/'+encodeURIComponent(p.id);const done=()=>{e.target.textContent='Link copied';setTimeout(()=>e.target.textContent='Copy link to this player',1800)};try{navigator.clipboard.writeText(u).then(done,()=>prompt('Copy this link',u))}catch(_){prompt('Copy this link',u)}});
  if(!quiet){$('n-ls').value=p.player}
 }
 function nreceipts(){
  const R=N.receipts,X=R.next,done=X.graded&&X.graded.length;
- $('n-rx-l').textContent=`The ${X.season} All-Pro teams are announced in early January. When they are, every first-time pick gets checked against the list locked on December 21, 2026, scored on the ${X.season} season through week ${N.weeks}, before any votes were cast. Misses get listed too.`;
+ $('n-rx-l').textContent=`The ${X.season} All-Pro teams are announced in early January. When they are, every first-time pick gets checked against the list locked on ${N.lock_date?new Date(N.lock_date+'T12:00').toLocaleDateString('en-US',{month:'long',day:'numeric',year:'numeric'}):'December 22, 2026'}, scored on the ${X.season} season through week ${N.weeks}, before any votes were cast. Misses get listed too.`;
  $('n-rx-status').innerHTML=done?`<b>Graded.</b> ${X.graded.filter(x=>x.rank&&x.rank<=100).length} of ${X.graded.length} first-time All-Pros were in the locked top 100.<div class="rc">${X.graded.map(r=>`<div class="rr rr2"><div><b>${esc(r.player)}</b><small>${r.team===1?'First team':'Second team'}${r.prob!=null?' · locked chance '+pct(r.prob):' · not on the locked list'}${r.prob_odds!=null?' · with award odds '+pct(r.prob_odds):''}</small></div><div class="rk">${r.rank?'#'+r.rank:'—'}</div></div>`).join('')}</div>`:`<b>Not graded yet.</b> The locked list is <a href="archive/${esc(X.locked)}.json">archived here</a> (${X.n_locked.toLocaleString()} players). This page fills in once the All-Pro teams are out.${X.odds_lock?` A second list with award odds added was locked too (<a href="archive/${esc(X.odds_lock.file)}.json">archived here</a>, ${X.odds_lock.players.length} players: ${X.odds_lock.players.map(o=>esc(o.player)+' '+pct(o.model)+' → '+pct(o.prob)).join(', ')}), so you can see whether the odds helped.`:''}`;
  $('n-rx-calls').innerHTML=X.calls.map(c=>{const p=NP.find(x=>x.id===c.id);return `<div class="rr"><div><b>${p?`<button type="button" class="nm" data-nfl="${esc(c.id)}">${esc(c.player)}</button>`:esc(c.player)}</b><small>${esc(N.pos[c.grp]||c.grp)} · ${ord(c.exp)} season</small></div><div class="pp">${tierB(c.prob)}</div><div class="rk">#${c.rank} · ${pct(c.prob)}</div></div>`}).join('');
  const rows=R.past.flatMap(x=>x.rows.filter(r=>r.grp));

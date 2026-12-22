@@ -41,8 +41,6 @@ jobs:
 
       - name: NFL update
         continue-on-error: true
-        env:
-          NFL_SEASON: "2026"
         run: python pipeline/nfl/run_nfl.py
 
       - name: Save the update

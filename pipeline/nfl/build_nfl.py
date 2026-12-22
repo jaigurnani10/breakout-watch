@@ -23,7 +23,10 @@ FIRST = 2013                                       # first season with snap coun
 START = int(os.environ.get("NFL_START", "2001"))   # earliest season used (box stats + depth charts before 2013)
 AP_FIRST = int(pd.read_csv(ALLPRO).season.min()) if os.path.exists(ALLPRO) else 2003   # All-Pro history starts here (1991)
 H = 3                                              # horizon in seasons
-LAST_LABELED = CUR - H                             # window S..S+H-1 fully voted on by CUR-1
+# In season, the window is this season's vote and the next two (S..S+2). Once this season's All-Pro teams are in
+# the data (January), the site rolls over: the window becomes the next three votes (S+1..S+3), scored on last season's stats.
+OFF = int(os.path.exists(ALLPRO) and CUR in set(pd.read_csv(ALLPRO).season))
+LAST_LABELED = CUR - H - OFF                       # window fully voted on by the latest vote
 os.makedirs(OUT, exist_ok=True)
 GROUPS = ["QB", "RB", "WR", "TE", "OL", "DL", "LB", "DB"]
 CLIP = float(os.environ.get("NFL_CLIP", "8"))            # let historic seasons count fully
@@ -35,6 +38,9 @@ PB = os.environ.get("NFL_PB", "1") == "1"
 PB_THIS = os.environ.get("NFL_PB_THIS", "1") == "1"
 WIN = os.environ.get("NFL_WIN", "1") == "1"
 FADE = os.environ.get("NFL_FADE", "1") == "1"
+INJ = True                                   # injured-reserve status is always read, for the site
+INJF = os.environ.get("NFL_INJ", "0") == "1"  # as a model input: tested Dec 2026, no gain (season totals already show missed games)
+CALM = os.environ.get("NFL_CAL", "test")   # "test" (kept): calibrate on test seasons; "oof" tested, calibrated worse
 HGB_ITER = int(os.environ.get("NFL_HGB_ITER", "300")); HGB_LEAF = int(os.environ.get("NFL_HGB_LEAF", "40")); LR_C = float(os.environ.get("NFL_C", "0.3"))
 
 # ---------------- players, draft, combine
@@ -273,6 +279,28 @@ fade = ((4 - df.exp) / 3).clip(0, 1)
 df["log_pick_fade"] = (df.log_pick - np.log(32)) * fade
 df["undrafted_fade"] = df.undrafted * fade
 
+# ---------------- injuries: weekly rosters (2002+) show who is on injured reserve / PUP ("RES") at the latest week
+if INJ:
+    rws = []
+    for y in range(START, CUR + 1):
+        f = f"{RAW}/roster_weekly_{y}.csv"
+        if not os.path.exists(f): continue
+        r = pd.read_csv(f, usecols=["season", "week", "game_type", "status", "pfr_id"], low_memory=False)
+        r = r[(r.game_type == "REG") & r.pfr_id.notna()]
+        last = r.week.max()
+        r = r[r.week > last - 4]
+        g = r.assign(res=(r.status == "RES").astype(float)).groupby("pfr_id")
+        out = pd.DataFrame({"res_end": g.apply(lambda t: float(t.loc[t.week.idxmax(), "res"]), include_groups=False), "res_last4": g.res.mean()})
+        out["season"] = y; rws.append(out.reset_index())
+    if rws:
+        inj = pd.concat(rws)
+        df = df.merge(inj, on=["season", "pfr_id"], how="left")
+        have_inj = set(inj.season)
+        for c in ["res_end", "res_last4"]:
+            df.loc[df.season.isin(have_inj) & df[c].isna(), c] = 0.0
+    else:
+        INJ = False
+
 # ---------------- Pro Bowl history (Pro-Football-Reference): earlier selections, and this season's
 # (named in December, before the All-Pro vote in January)
 PBF = os.environ.get("NFL_PROBOWL", os.path.join(os.path.dirname(ALLPRO), "probowl.csv"))
@@ -295,12 +323,12 @@ else:
 ap = pd.read_csv(ALLPRO)
 first_ap = ap.groupby("pfr_id").season.min()
 df["first_ap"] = df.pfr_id.map(first_ap)
-df["not_yet"] = df.first_ap.isna() | (df.first_ap >= df.season)      # no All-Pro before this season
-df["y"] = ((df.first_ap >= df.season) & (df.first_ap <= df.season + H - 1)).astype(int)   # this season's vote and the next two
+df["not_yet"] = df.first_ap.isna() | (df.first_ap >= df.season + OFF)      # no All-Pro before the window starts
+df["y"] = ((df.first_ap >= df.season + OFF) & (df.first_ap <= df.season + OFF + H - 1)).astype(int)   # the three votes in the window
 
 prodcols = [f"{g}_{c}" for g, cs in PROD.items() for c in cs]
 FEATS = (["age", "exp"] + (["log_pick_fade", "undrafted_fade"] if FADE else ["log_pick", "undrafted"]) + (["win_pct", "pdiff_pg", "qb_win", "qb_pdiff"] if WIN else []) + ["snap_era", "share", "snaps_pg", "games_frac", "start_frac", "prev_share", "d_share",
-          "cum_seasons_start"] + (["pos_top1", "pos_top3", "pos_top10", "pos_rank_log"] if RANKF else []) + ((["pb_prior"] + (["pb_this"] if PB_THIS else [])) if PB else []) + [f"z_{c}" for c in ATH] + [f"is_{g}" for g in GROUPS] + prodcols)
+          "cum_seasons_start"] + (["res_end", "res_last4"] if (INJ and INJF) else []) + (["pos_top1", "pos_top3", "pos_top10", "pos_rank_log"] if RANKF else []) + ((["pb_prior"] + (["pb_this"] if PB_THIS else [])) if PB else []) + [f"z_{c}" for c in ATH] + [f"is_{g}" for g in GROUPS] + prodcols)
 df["ap_known"] = (df.season >= max(AP_FIRST + 10, START)) | (df.rookie >= AP_FIRST)   # every All-Pro team of his career is in the data
 elig = df.not_yet & df.exp.between(1, 11) & (df.snaps >= 150) & (df.season >= START) & df.ap_known
 df.to_pickle(f"{OUT}/all.pkl")
@@ -318,17 +346,32 @@ SPLIT = LAST_LABELED - 5
 tr, te = lab[lab.season <= SPLIT], lab[lab.season > SPLIT].copy()
 FEATS = [f for f in FEATS if tr[f].notna().sum() >= 50]          # drop columns with almost no training data
 print("features:", len(FEATS))
+def oof_logits(frame, k=5):
+    """Out-of-fold logits: each block of seasons scored by models trained on the other seasons."""
+    seasons = np.array(sorted(frame.season.unique())); blocks = np.array_split(seasons, k)
+    X_ = np.zeros((len(frame), 2))
+    for bl in blocks:
+        mk = frame.season.isin(bl).values
+        ms = models()
+        for m in ms.values(): m.fit(frame[~mk][FEATS], frame[~mk].y)
+        X_[mk] = np.c_[lg(ms["logistic"].predict_proba(frame[mk][FEATS])[:, 1]), lg(ms["boosting"].predict_proba(frame[mk][FEATS])[:, 1])]
+    return X_
 M = models(); P = {}
 for k, m in M.items():
     m.fit(tr[FEATS], tr.y); P[k] = m.predict_proba(te[FEATS])[:, 1]
 X = np.c_[lg(P["logistic"]), lg(P["boosting"])]
-cal = LogisticRegression().fit(X, te.y)
-# honest calibration check: refit the calibrator leaving each test season out
-pc = np.zeros(len(te))
-for s in te.season.unique():
-    mk = (te.season == s).values
-    pc[mk] = LogisticRegression().fit(X[~mk], te.y.values[~mk]).predict_proba(X[mk])[:, 1]
-te["p"] = pc
+if CALM == "oof":
+    # calibrator learned from out-of-fold scores of the training seasons only (many more examples, test untouched)
+    cal = LogisticRegression().fit(oof_logits(tr), tr.y)
+    te["p"] = cal.predict_proba(X)[:, 1]
+else:
+    cal = LogisticRegression().fit(X, te.y)
+    # honest calibration check: refit the calibrator leaving each test season out
+    pc = np.zeros(len(te))
+    for s in te.season.unique():
+        mk = (te.season == s).values
+        pc[mk] = LogisticRegression().fit(X[~mk], te.y.values[~mk]).predict_proba(X[mk])[:, 1]
+    te["p"] = pc
 te["rank"] = te.groupby("season").p.rank(ascending=False, method="min")
 res = {"auc": roc_auc_score(te.y, te.p), "ap": average_precision_score(te.y, te.p),
        "auc_logistic": roc_auc_score(te.y, P["logistic"]), "auc_boosting": roc_auc_score(te.y, P["boosting"]),
@@ -343,6 +386,8 @@ te[["pfr_id", "display_name", "grp", "season", "exp", "pick", "y", "p", "rank", 
 print(json.dumps(res, indent=1))
 
 # ---------------- live model: all labeled seasons; score last full season and the current one
+if CALM == "oof":                       # live calibrator: out-of-fold scores of every labeled season
+    cal = LogisticRegression().fit(oof_logits(lab), lab.y)
 for m in M.values():
     m.fit(lab[FEATS], lab.y)
 def score(frame, ms=M):

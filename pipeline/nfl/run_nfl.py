@@ -11,7 +11,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(os.path.dirname(HERE))
 DOCS = os.path.join(ROOT, "docs")
 WORK = os.path.join(ROOT, ".work")
-CUR = int(os.environ.get("NFL_SEASON", "2026"))
+CUR = int(os.environ["NFL_SEASON"]) if os.environ.get("NFL_SEASON") else None   # default: latest season with games played
 RAW = os.environ.get("NFL_RAW") or os.path.join(WORK, "nfl_raw")
 URL = "https://github.com/nflverse/nflverse-data/releases/download/"
 
@@ -38,6 +38,7 @@ def run(script, *args):
 
 
 def main():
+    global CUR
     os.makedirs(RAW, exist_ok=True)
     fetch("players/players.csv", "players.csv")
     fetch("combine/combine.csv", "combine.csv")
@@ -45,7 +46,15 @@ def main():
         urllib.request.urlretrieve("https://github.com/nflverse/nfldata/raw/master/data/games.csv", os.path.join(RAW, "games.csv"))
     except Exception as e:
         print("games.csv download failed, using cached copy:", e)
-    for y in range(2001, CUR + 1):           # depth charts (and so start counts) begin in 2001
+    if CUR is None:
+        import pandas as pd
+        g = pd.read_csv(os.path.join(RAW, "games.csv"), usecols=["season", "game_type", "result"])
+        CUR = int(g[(g.game_type == "REG") & g.result.notna()].season.max())
+        print("season detected from game results:", CUR, flush=True)
+    for y in range(2001, CUR + 1):
+        if y >= 2002 and (not os.path.exists(os.path.join(RAW, f"roster_weekly_{y}.csv")) or y >= CUR - 1):   # injured reserve status (2002+)
+            try: fetch(f"weekly_rosters/roster_weekly_{y}.csv", f"roster_weekly_{y}.csv")
+            except Exception as e: print("no weekly roster for", y, e)           # depth charts (and so start counts) begin in 2001
         fetch(f"stats_player/stats_player_reg_{y}.csv", f"stats_player_reg_{y}.csv")
         if y >= 2013:
             fetch(f"snap_counts/snap_counts_{y}.csv", f"snap_counts_{y}.csv")
@@ -66,8 +75,13 @@ def main():
         raise SystemExit("NFL data failed its checks; docs/ left unchanged")
     shutil.copy(os.path.join(stage, "nfl.json"), os.path.join(DOCS, "nfl.json"))
     for f in os.listdir(os.path.join(stage, "archive")):          # a newly created lock file, never an overwrite
-        if f.startswith("nfl-") and not os.path.exists(os.path.join(DOCS, "archive", f)):
+        if f.startswith("nfl-") and f.endswith(".json") and not os.path.exists(os.path.join(DOCS, "archive", f)):
             shutil.copy(os.path.join(stage, "archive", f), os.path.join(DOCS, "archive", f))
+    wk = os.path.join(stage, "archive", "nfl-weekly")                 # weekly score snapshots (for risers and fallers)
+    if os.path.isdir(wk):
+        os.makedirs(os.path.join(DOCS, "archive", "nfl-weekly"), exist_ok=True)
+        for f in os.listdir(wk):
+            shutil.copy(os.path.join(wk, f), os.path.join(DOCS, "archive", "nfl-weekly", f))
     print(f"updated docs/nfl.json: {len(d['players'])} players, data through week {d.get('weeks')}")
 
 

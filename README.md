@@ -58,3 +58,10 @@ Stats from [Basketball-Reference](https://www.basketball-reference.com) (directl
 
 ### NFL Pro Bowl (manual, late December)
 `data/nfl/probowl.csv` (season, pfr_id, replacement) holds Pro Bowl selections from 1991 on, from Pro-Football-Reference (replacements flagged and ignored). The Pro Bowl features switch on only when the current season's roster is in the file, so add it once the roster is announced (Pro-Football-Reference blocks GitHub's servers, so this is a manual step).
+
+### NFL season handling (automatic)
+- The season is detected from game results; no setting to change each year.
+- When this season's All-Pro teams are added to `data/nfl/allpro.csv` (January), the NFL page rolls over: the window becomes the next three seasons' votes, scored on the season just finished. No new lock is made after the vote.
+- A new lock (`docs/archive/nfl-<season>-lock.json`) is created once a new season reaches week 15.
+- Weekly snapshots of every player's stats-model chance go in `docs/archive/nfl-weekly/`; the page shows risers and fallers against the previous week.
+- Injured-reserve status comes from nflverse weekly rosters and is shown on player cards (tested as a model input: no gain, so it doesn't change scores).
