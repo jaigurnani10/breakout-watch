@@ -15,12 +15,12 @@ ROOT = os.path.abspath(sys.argv[1] if len(sys.argv) > 1 else os.path.join(os.pat
 
 # page -> least amount of visible text that counts as "loaded" (well below what each page normally shows)
 START = {"start": 600}
-NBA = {"home": 400, "teams": 1500, "watch": 100, "young": 3000, "late": 1000, "risers": 800, "rank": 3000, "draft": 2000,
+NBA = {"awards": 1500, "home": 400, "teams": 1500, "watch": 100, "young": 3000, "late": 1000, "risers": 800, "rank": 3000, "draft": 2000,
        "lookup": 800, "compare": 1000, "record": 2000, "receipts": 1000, "methods": 2000}
 NFL = {"nfl": 1500, "nfl/young": 1500, "nfl/late": 1500, "nfl/rank": 3000, "nfl/lookup": 800, "nfl/teams": 1500, "nfl/watch": 100, "nfl/draft": 1500,
        "nfl/receipts": 2000, "nfl/record": 3000}
 # parts that must be filled in: CSS selector -> least number of child elements
-MUST = {"start": {"#l-nba-b": 5, "#l-nfl-b": 5}, "teams": {"#t-list": 20}, "nfl/teams": {"#nt-list": 20}, "nfl/draft": {"#nd-list": 20},
+MUST = {"awards": {".awt tbody": 5}, "start": {"#l-nba-b": 5, "#l-nfl-b": 5}, "teams": {"#t-list": 20}, "nfl/teams": {"#nt-list": 20}, "nfl/draft": {"#nd-list": 20},
         "home": {"#board": 5}, "rank": {"[data-v=rank] tbody": 10}, "compare": {"#slots": 1},
         "receipts": {"#rx-status": 1}, "nfl": {"#n-board": 5}, "nfl/rank": {"[data-v=nfl-rank] tbody": 10},
         "nfl/record": {"#n-past-list": 5}}

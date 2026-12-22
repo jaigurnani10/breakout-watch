@@ -1,0 +1,7 @@
+season,award,player,player_id,share,winner,source
+2026,nba roy,Cooper Flagg,flaggco01,0.824,True,Basketball-Reference awards_2026 (ROY shares); NBA.com (MIP winner)
+2026,nba roy,Kon Knueppel,knuepko01,0.772,False,Basketball-Reference awards_2026 (ROY shares); NBA.com (MIP winner)
+2026,nba roy,VJ Edgecombe,edgecvj01,0.192,False,Basketball-Reference awards_2026 (ROY shares); NBA.com (MIP winner)
+2026,nba roy,Dylan Harper,harpedy01,0.01,False,Basketball-Reference awards_2026 (ROY shares); NBA.com (MIP winner)
+2026,nba roy,Cedric Coward,cowarce01,0.002,False,Basketball-Reference awards_2026 (ROY shares); NBA.com (MIP winner)
+2026,nba mip,Nickeil Alexander-Walker,alexani01,,True,Basketball-Reference awards_2026 (ROY shares); NBA.com (MIP winner)

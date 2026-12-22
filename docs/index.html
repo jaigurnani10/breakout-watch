@@ -100,6 +100,11 @@ button,input,select{font:inherit}
 .wbtn{font:600 14px Barlow,sans-serif;border:1px solid var(--line);background:none;color:inherit;border-radius:999px;padding:6px 12px;cursor:pointer}.wbtn[aria-pressed=true]{background:#f2b705;border-color:#f2b705;color:#17120f}
 .wx{border:0;background:none;color:var(--mute);cursor:pointer;font-size:18px;padding:4px 8px}
 body.landing .mbtn{display:none}body.landing #foot-nba,body.landing #foot-nfl{display:none}.lhero p{max-width:760px;font-size:19px}
+.awt{width:100%;border-collapse:collapse;margin-top:10px}.awt th{font:600 13px Barlow,sans-serif;color:var(--mute);text-align:right;padding:6px 8px;border-bottom:1px solid var(--line)}.awt th:first-child,.awt td:first-child{text-align:left}
+.awt td{padding:9px 8px;border-bottom:1px solid var(--line);text-align:right;vertical-align:middle}.awt td b{font:700 19px "Barlow Condensed",sans-serif}.awt small{color:var(--mute)}
+.awt .bar{display:inline-block;height:8px;border-radius:4px;background:var(--orange);vertical-align:middle;margin-right:6px}.awt .bar.m{background:var(--mute)}
+.awg{margin:6px 0 30px}.awg h3{margin:30px 0 2px}.awrec{font-size:15px;margin:4px 0 0}
+@media(max-width:700px){.awt .hm{display:none}}
 .otag:hover{background:var(--orange);color:var(--card,#fff)}#n-oddsm{border-radius:8px;scroll-margin:80px}#n-oddsm.flash{animation:oflash 1.8s ease-out}@keyframes oflash{0%,30%{background:var(--soft);box-shadow:0 0 0 8px var(--soft)}100%{background:transparent;box-shadow:0 0 0 8px transparent}}.otag{text-decoration:none;cursor:pointer;font:600 10px/1 inherit;letter-spacing:.04em;text-transform:uppercase;color:var(--orange);border:1px solid currentColor;border-radius:4px;padding:2px 4px;margin-left:6px;vertical-align:2px}.oddsl b{font-weight:600}.oddsl .mute{color:var(--mute)}.oddsbox{margin:10px 0;padding:10px 12px;border-radius:8px;background:var(--soft);font-size:14px;line-height:1.45}
 body.nfl{--hero:light-dark(#2f7d32,#1c4d21);--orange:light-dark(#7b3f1d,#d99a6a);--blue:light-dark(#1f6b2a,#86d391);--good:light-dark(#1f6b2a,#86d391);--soft:light-dark(#eef3ec,#172019);--line:light-dark(#d9e3d6,#283328);--bg:light-dark(#ffffff,#0f1410);--mute:light-dark(#5d6659,#a3ad9f);--warn:light-dark(#9b3412,#ff9b72)}
 body.nfl .t2{background:light-dark(#efdfca,#4a2c16);color:light-dark(#5b2e14,#f3cfa9)}
@@ -116,7 +121,7 @@ body.nfl .sport a[aria-current=true]{color:var(--hero)}
 .vhead{padding-top:clamp(24px,4vw,48px)}
 </style>
 <div class="topbar"><div class="in"><a href="#start" class="brand"><b>Breakout Watch</b></a><div class="sport" role="group" aria-label="Sport"><a href="#home" id="sp-nba">NBA</a><a href="#nfl" id="sp-nfl">NFL</a></div><button type="button" class="mbtn" id="mbtn" aria-expanded="false" aria-controls="pages">Menu</button><nav aria-label="Pages" id="pages">
-<div class="ng"><span class="gl">Players</span><a href="#home">Overview</a><a href="#young">Young breakouts</a><a href="#late">Late bloomers</a><a href="#risers">Risers &amp; fallers</a><a href="#rank">Full ranking</a><a href="#draft">Re-draft</a></div>
+<div class="ng"><span class="gl">Players</span><a href="#home">Overview</a><a href="#young">Young breakouts</a><a href="#late">Late bloomers</a><a href="#risers">Risers &amp; fallers</a><a href="#rank">Full ranking</a><a href="#draft">Re-draft</a><a href="#awards">Awards race</a></div>
 <div class="ng"><span class="gl">Tools</span><a href="#lookup">Player lookup</a><a href="#compare">Compare</a><a href="#teams">Teams</a><a href="#watch">Watchlist</a></div>
 <div class="ng"><span class="gl">About</span><a href="#record">Track record</a><a href="#receipts">Receipts</a><a href="#methods">Methods</a></div>
 </nav><nav aria-label="NFL pages" id="pages-nfl" hidden>
@@ -181,6 +186,20 @@ body.nfl .sport a[aria-current=true]{color:var(--hero)}
  <div class="call" id="nd-call"></div>
  <div class="rc" id="nd-list"></div>
  <p class="note">Undrafted players count as pick 263 for the gap. Kickers, punters and long snappers aren't scored.</p>
+</div></section>
+</div>
+<div class="view" data-v="awards" hidden>
+<section class="band"><div class="wrap">
+ <h2>Awards race: Rookie of the Year and Most Improved</h2>
+ <p class="lede">A model that learned from every vote since 1985 picks each winner from the numbers, then plays out the rest of the season thousands of times. Next to it: what the betting market says. Both lists are locked and graded when the awards are announced.</p>
+ <p class="note" id="aw-stamp"></p>
+ <div id="aw-body"><p class="lede">Loading…</p></div>
+ <div class="dx" id="aw-how" style="margin-top:34px">
+  <div><h4>How it picks</h4><p>For each award it compares the season's candidates against each other, the way voters do, using points, rebounds, assists, minutes, efficiency, games played, team record and, for Rookie of the Year, draft slot. Most Improved looks at the jump from his last full season and leaves out past All-Stars (none has ever won it).</p></div>
+  <div><h4>Mid-season</h4><p>The rest of the season is simulated: each player keeps playing at about his current rate, but his numbers can still move (about ±26% a quarter of the way in, less as the season goes) and he can miss games. That range is an assumption: there's no free history of mid-season stats to fit it on.</p></div>
+  <div><h4>The 65-game rule</h4><p>Most Improved needs 65 games (Rookie of the Year doesn't). The "65 games" column is how often he got there in the simulations. Games under 20 minutes can also not count; the model can't see minutes per game, so treat that column as an upper bound.</p></div>
+  <div><h4>Model vs market</h4><p>The market price is the bookmakers' odds with their margin taken out, shown for comparison only: it isn't used by the model. Markets also price reputation and expected growth, which the model doesn't see.</p></div>
+ </div>
 </div></section>
 </div>
 <div class="view" data-v="home" hidden>
@@ -1056,7 +1075,7 @@ function initCompare(){
  $('presets').querySelectorAll('button').forEach(b=>b.addEventListener('click',()=>{const names=pre[+b.dataset.p][1];const first=by(names[0]);const ref=stageOf(first)||1;SCALEMAN=false;const l=names.map(n=>n.startsWith('s:')?((st=>st?starObj(st,ref):null)((D.stars||[]).find(x=>x.player===n.slice(2)))):by(n));CS=[l[0]||null,l[1]||null,l[2]||null];slotsUI();drawCompare()}));
  CS=[by('Cooper Flagg')||null,by('Dylan Harper')||null,null];slotsUI();drawCompare();
 }
-const VIEWS=['home','young','late','risers','lookup','compare','teams','watch','rank','draft','record','receipts','methods'];
+const VIEWS=['awards','home','young','late','risers','lookup','compare','teams','watch','rank','draft','record','receipts','methods'];
 // ===================== watchlist (saved on this device) =====================
 const W=(()=>{let mem={nba:[],nfl:[]};
  try{const v=JSON.parse(localStorage.getItem('bw-watch')||'null');if(v&&Array.isArray(v.nba)&&Array.isArray(v.nfl))mem=v}catch(e){}
@@ -1130,8 +1149,30 @@ function lnfl(){const n=NP.filter(p=>Math.round(p.prob*100)>=50).length;
  $('l-nfl-b').innerHTML=lboard(NP,p=>'#nfl/p/'+encodeURIComponent(p.id));
  const S=N.past_summary;$('l-nfl-r').textContent=S?`${S.top10} of ${S.top10_n} of its past top-10 picks (${S.first}–${S.last_closed}) became All-Pros.`:''}
 
+// ===================== awards race =====================
+let AW=null;
+function aload(){if(AW){safe(arender);return}fetch('awards.json').then(r=>r.json()).then(d=>{AW=d;safe(arender)}).catch(e=>{console.error('awards load failed',e);$('aw-body').innerHTML='<small>Couldn\'t load the awards race. Reload to try again.</small>'})}
+function arender(){
+ const d=AW,fd=x=>new Date(x+'T12:00').toLocaleDateString('en-US',{month:'short',day:'numeric'});
+ $('aw-stamp').textContent=`${d.season-1}–${String(d.season).slice(2)} season, about ${d.team_games} games in · updated ${fd(d.generated)}`+(d.odds_as_of?` · market prices: ${Object.entries(d.odds_as_of).map(([k,v])=>(k==='roy'?'Rookie of the Year':'Most Improved')+' as of '+fd(v)).join(', ')}`:'');
+ const pctx=x=>x==null?'—':x<.005&&x>0?'<1%':pct(x);
+ $('aw-body').innerHTML=['roy','mip'].map(k=>{const a=d.awards[k];if(!a)return'';const m=a.metrics,mip=k==='mip';
+  const rows=a.players.filter((p,i)=>(i<10&&p.p>=.005)||p.market!=null).map(p=>`<tr><td><b>${esc(p.player)}</b><br><small>${esc(p.team)} · ${p.pts} pts, ${p.reb} reb, ${p.ast} ast${mip&&p.prev_pts!=null?` · up from ${p.prev_pts} pts`:''}${!mip&&p.pick?` · pick ${p.pick}`:''} · ${p.g} of ${p.team_g} games</small></td>
+   <td><span class="bar" style="width:${Math.max(2,p.p*80)}px"></span><b>${pctx(p.p)}</b></td>
+   <td class="hm">${p.market!=null?`<span class="bar m" style="width:${Math.max(2,p.market*80)}px"></span>${pctx(p.market)}<br><small>${p.odds>0?'+':''}${p.odds}</small>`:'<small>not listed</small>'}</td>
+   ${mip?`<td class="hm">${pctx(p.p65)}</td>`:''}</tr>`).join('');
+  const ni=(a.not_in||[]).length?`<p class="note">The market also lists ${a.not_in.map(x=>`${esc(x.player)} (${pctx(x.market)}): ${esc(x.why)}`).join('; ')}.</p>`:'';
+  const g=d.graded&&d.graded[k];
+  const gr=g?`<p class="awrec"><b>Result: ${esc(g.winner)} won.</b> ${g.locks.map(L=>`${L.tag==='early'?'Early':'Final'} list (${fd(L.locked)}): ${L.rank?'ranked him #'+L.rank+' at '+pctx(L.p):'didn\'t have him in its top 15'}${L.favorite&&L.rank!==1?', favorite was '+esc(L.favorite):''}.`).join(' ')}</p>`:'';
+  return `<div class="awg"><h3>${esc(a.title)}</h3>
+   <p class="awrec">Backtest: from full-season numbers it picked the winner in <b>${m.top1} of ${m.seasons}</b> seasons (${d.season-1-m.seasons+1}–${d.season-1}) and had him in its top 3 in ${m.top3}. ${mip?'"Biggest scoring jump"':'"Top-scoring rookie"'} picked ${m.base_top1}.</p>${gr}
+   <table class="awt"><thead><tr><th>Player</th><th>Model</th><th class="hm">Market</th>${mip?'<th class="hm">65 games</th>':''}</tr></thead><tbody>${rows}</tbody></table>${ni}
+   <p class="note">Misses in the backtest: ${a.backtest.filter(b=>b.rank>1).slice(-4).map(b=>`${b.season} ${esc(b.winner)} (it picked ${esc(b.pick)})`).join(', ')}.</p></div>`}).join('')
+  +(d.locks&&d.locks.length?`<p class="note">Locked lists: ${d.locks.map(L=>`<a href="archive/${esc(L.file)}.json">${L.tag==='early'?'early read':'final'}, ${fd(L.locked)}</a>`).join(' · ')}. The final list is locked once teams have played 78 games, before the votes.</p>`:'');
+}
+
 function route(){const hh=location.hash.slice(1);if(hh===''||hh==='start'){routeStart();return}document.body.classList.remove('landing');const isN=hh==='nfl'||hh.startsWith('nfl/');$('pages').hidden=isN;$('pages-nfl').hidden=!isN;$('foot-nba').hidden=isN;$('foot-nfl').hidden=!isN;document.body.classList.toggle('nfl',isN);$('sp-nba').setAttribute('aria-current',!isN);$('sp-nfl').setAttribute('aria-current',isN);$('mbtn').setAttribute('aria-controls',isN?'pages-nfl':'pages');if(isN){setTimeout(()=>nflRoute(hh));return}routeNBA(hh)}
-function routeNBA(hh){let v=VIEWS.includes(hh)?hh:'home';if(hh.startsWith('p/')){const id=decodeURIComponent(hh.slice(2));const pp=ALL.find(x=>x.pid===id||x.key===id);if(pp){if(cur!==pp)showPlayer(pp);$('ls').value=pp.player}v='lookup'}document.querySelectorAll('.view').forEach(x=>x.hidden=x.dataset.v!==v);if(v==='watch')safe(wlist);if(v==='teams')safe(tteams);document.querySelectorAll('#pages a').forEach(a=>a.setAttribute('aria-current',a.getAttribute('href')==='#'+v?'page':'false'));window.scrollTo(0,0);try{document.querySelector('#pages a[aria-current=page]').scrollIntoView({inline:'center',block:'nearest'})}catch(e){}}
+function routeNBA(hh){let v=VIEWS.includes(hh)?hh:'home';if(hh.startsWith('p/')){const id=decodeURIComponent(hh.slice(2));const pp=ALL.find(x=>x.pid===id||x.key===id);if(pp){if(cur!==pp)showPlayer(pp);$('ls').value=pp.player}v='lookup'}document.querySelectorAll('.view').forEach(x=>x.hidden=x.dataset.v!==v);if(v==='watch')safe(wlist);if(v==='awards')aload();if(v==='teams')safe(tteams);document.querySelectorAll('#pages a').forEach(a=>a.setAttribute('aria-current',a.getAttribute('href')==='#'+v?'page':'false'));window.scrollTo(0,0);try{document.querySelector('#pages a[aria-current=page]').scrollIntoView({inline:'center',block:'nearest'})}catch(e){}}
 addEventListener('hashchange',()=>{$('pages').classList.remove('open');$('pages-nfl').classList.remove('open');$('mbtn').setAttribute('aria-expanded','false');route()});route();
 $('mbtn').addEventListener('click',()=>{const o=$($('pages-nfl').hidden?'pages':'pages-nfl').classList.toggle('open');$('mbtn').setAttribute('aria-expanded',o)});
 $('q').addEventListener('input',e=>{q=e.target.value;shown=40;table()});

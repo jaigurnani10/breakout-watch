@@ -79,3 +79,9 @@ Run it yourself with `pip install playwright && python -m playwright install chr
 - Watchlist (`#watch`, `#nfl/watch`): players starred on a lookup card, saved in the browser only.
 - NFL re-draft (`#nfl/draft`): recent classes re-ordered, players who already made All-Pro first.
 - Link previews: title, description and `docs/og.png` (redrawn by `pipeline/make_og.py` in the weekly update).
+
+### NBA awards race (`#awards`)
+`pipeline/awards.py` models Rookie of the Year and Most Improved Player from every vote since 1985 (conditional logit within each season; leave-one-season-out backtest: ROY 23 of 26 winners, MIP 12 of 26), simulates the rest of the season (rate drift ±30% x sqrt(share of season left), availability, 65-game rule for MIP) and writes `docs/awards.json`. It runs in the weekly update.
+- `data/nba/award_odds.csv`: market odds for comparison only (manual; hidden after 35 days).
+- `data/nba/award_shares_extra.csv`: award votes the data collection doesn't have yet (2025-26 ROY shares, MIP winner). Add each season's winners here if the collection lags, so the locked lists get graded.
+- Locks: `docs/archive/nba-awards-<season>-early.json` (first run of the season) and `-final.json` (once teams reach 78 games). Never edited.

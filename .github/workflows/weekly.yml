@@ -41,6 +41,10 @@ jobs:
       - name: Pull this week's stats and rerun the model
         run: python pipeline/run.py
 
+      - name: NBA awards race (Rookie of the Year, Most Improved)
+        continue-on-error: true
+        run: python pipeline/awards.py .work/Data_fresh docs/awards.json data/nba/award_odds.csv
+
       - name: NFL update
         continue-on-error: true
         run: python pipeline/nfl/run_nfl.py
