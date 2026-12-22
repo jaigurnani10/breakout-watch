@@ -419,6 +419,8 @@ td.n{font-variant-numeric:tabular-nums}
 .rr .pp{text-align:right;font-variant-numeric:tabular-nums}
 .rgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr));gap:30px;margin-top:10px}
 .big{font:700 clamp(40px,6vw,64px)/1 "Barlow Condensed",sans-serif}
+.ppbars{margin:18px 0 6px}.ppb{display:flex;gap:6px;align-items:flex-end;height:150px}.ppb button{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;border:0;background:none;cursor:pointer;padding:0;color:var(--ink);font:inherit;height:100%}.ppb em{flex:1;width:100%;display:flex;align-items:flex-end;background:var(--soft);border-radius:4px 4px 0 0}.ppb u{display:block;width:100%;background:var(--blue);border-radius:4px 4px 0 0}.ppb u.open{opacity:.45}.ppb button.on em{outline:2px solid var(--ink);outline-offset:1px}.ppb b{font:700 15px "Barlow Condensed",sans-serif}.ppb small{font-size:11px;color:var(--mute)}.ppbars>small{color:var(--mute);font-size:13px}
+.pst{font-weight:600}.pst.ok{color:var(--blue)}.pst.no{color:var(--orange)}.pst.op{color:var(--mute)}
 .rr2{grid-template-columns:minmax(0,1fr) auto}.rr2 .rk small{font:400 13px Barlow,sans-serif;color:var(--mute)}
 .pend{background:var(--soft);border-radius:12px;padding:18px;margin-top:22px}
 </style>
@@ -604,6 +606,15 @@ td.n{font-variant-numeric:tabular-nums}
   <h2 id="n-rec-h">How well it works, honestly</h2>
   <p class="lede" id="n-rec-l"></p>
   <div class="facts" id="n-facts"></div>
+  <div id="n-past-wrap">
+  <h3 style="margin-top:34px">Past predictions, season by season</h3>
+  <p class="lede" id="n-past-l"></p>
+  <div class="ppbars" id="n-past-bars"></div>
+  <div class="pchips" id="n-past-yrs"></div>
+  <p class="note" id="n-past-sum"></p>
+  <div class="rc" id="n-past-list"></div>
+  <p class="note" id="n-past-out"></p>
+  </div>
   <h3 style="margin-top:34px">By position</h3>
   <p class="lede">How well it separates future All-Pros from everyone else at each position (1.0 is perfect, 0.5 is a coin flip).</p>
   <div class="rc" id="n-bypos"></div>
@@ -1039,7 +1050,28 @@ function nreceipts(){
  $('n-rp-h').textContent=`${t100} of the last ${scored} scored first-time All-Pros were in its top 100 before the vote`;
  $('n-rp').innerHTML=R.past.map(x=>`<div><h3>${x.season} first-timers</h3><div class="rc">${x.rows.filter(r=>r.grp).map(r=>`<div class="rr rr2"><div><b>${esc(r.player)}</b><small>${esc(N.pos[r.grp]||r.grp)} · ${r.team===1?'first team':'second team'}</small></div><div class="rk">${r.rank?'#'+r.rank:'—'}<small>${r.p==null?'not scored':pct(r.p)+' before the vote'}</small></div></div>`).join('')}</div>${x.rows.filter(r=>!r.grp).length?`<p class="note">Not scored (specialists): ${x.rows.filter(r=>!r.grp).length}.</p>`:''}</div>`).join('');
 }
+let npy=null;
+function npast(){
+ const P=N.past||[],S=N.past_summary;if(!P.length||!S){$('n-past-wrap').hidden=true;return}
+ $('n-past-l').textContent=`Each season from ${S.first} on, scored by a model that only learned from seasons whose three votes were already in, so it couldn't peek at the answers. In ${S.first}–${S.last_closed}, ${S.top10} of its ${S.top10_n} top-10 picks (${pct(S.top10/S.top10_n)}) became first-time All-Pros within three votes, against ${pct(S.base)} for a typical player it scored. ${S.top25} of ${S.top25_n} top-25 picks (${pct(S.top25/S.top25_n)}) did.`;
+ $('n-past-bars').innerHTML=`<div class="ppb">${P.map(x=>`<button type="button" data-y="${x.season}" title="${x.season}: ${x.top10} of the top 10 made it${x.closed?'':' so far'}"><em><u style="height:${x.top10*10}%"${x.closed?'':' class="open"'}></u></em><b>${x.top10}</b><small>'${String(x.season).slice(2)}</small></button>`).join('')}</div><small>How many of each season's top 10 became All-Pros. Lighter bars: seasons whose three votes aren't all in yet.</small>`;
+ $('n-past-bars').querySelectorAll('button').forEach(b=>b.addEventListener('click',()=>npastYear(+b.dataset.y)));
+ $('n-past-yrs').innerHTML=P.map(x=>`<button type="button" data-y="${x.season}">${x.season}</button>`).join('');
+ $('n-past-yrs').querySelectorAll('button').forEach(b=>b.addEventListener('click',()=>npastYear(+b.dataset.y)));
+ npastYear(npy||S.last_closed);
+}
+function npastYear(y){
+ npy=y;const x=N.past.find(z=>z.season===y);if(!x)return;
+ $('n-past-yrs').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.y===y));
+ $('n-past-bars').querySelectorAll('button').forEach(b=>b.classList.toggle('on',+b.dataset.y===y));
+ const v=[y,y+1,y+2].join(', ');
+ $('n-past-sum').innerHTML=`<b>After the ${y} season</b> (votes ${v}): ${x.top10} of the top 10 and ${x.top25} of the top 25 became first-time All-Pros${x.closed?'':', so far: some of these votes haven\'t happened yet'}. ${x.n.toLocaleString()} players scored.`;
+ const st={made:r=>`<span class="pst ok">✓ All-Pro ${r.year}${r.team===1?' (1st team)':''}</span>`,missed:()=>`<span class="pst no">✗ didn't make it</span>`,open:()=>`<span class="pst op">still open</span>`};
+ $('n-past-list').innerHTML=x.rows.map(r=>{const cur=NP.find(p=>p.id===r.id);return `<div class="rr rr2"><div><b>${cur?`<button type="button" class="nm" data-nfl="${esc(r.id)}">${esc(r.player)}</button>`:esc(r.player)}</b><small>${esc(N.pos[r.grp]||r.grp)} · ${ord(r.exp)} season · ${pct(r.p)} · ${st[r.status](r)}</small></div><div class="rk">#${r.rank}</div></div>`}).join('');
+ $('n-past-out').textContent=x.n_outside?`Made it from outside its top 25: ${x.n_outside} players${x.outside.length?', including '+x.outside.map(o=>`${o.player} (#${o.rank})`).join(', '):''}. Most first-time All-Pros come from the big middle of the list, which is why the top picks matter more than the long tail.`:'';
+}
 function nrecord(){
+ npast();
  const m=N.metrics;
  $('n-rec-l').textContent=`Trained on ${2013}–${m.train_through} and tested on ${m.test_seasons[0]}–${m.test_seasons[1]}, seasons it never saw: about ${m.per_season.toLocaleString()} players a season, ${m.stars_test} of whom went on to a first All-Pro team. Football is much harder to forecast than basketball, and the numbers say so.`;
  $('n-facts').innerHTML=[[`${(m.auc).toFixed(2)}`,'How well it separates future All-Pros from everyone else (1.0 perfect, 0.5 coin flip). Draft slot alone: '+m.auc_draft_pick.toFixed(2)+'.'],[pct(m.top50),'of future All-Pros were in its top 50'],[pct(m.top100||0),'were in its top 100'],[`${m.stars_test}`,'future All-Pros in the test seasons']].map(([a,b])=>`<div><b style="font:700 34px 'Barlow Condensed',sans-serif;text-transform:none;letter-spacing:0;color:var(--ink)">${a}</b>${esc(b)}</div>`).join('');

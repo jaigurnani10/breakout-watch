@@ -174,6 +174,37 @@ for pid in fa[fa == CUR].index:
 graded.sort(key=lambda x: (x["rank"] is None, x["rank"] or 9999))
 calls = [p for p in L["players"] if p["rank"] <= 40]
 
+# past predictions: each season scored by a model trained only on seasons whose three votes were already in
+past_pred = []
+if os.path.exists("nfl_out/past.csv"):
+    pp = pd.read_csv("nfl_out/past.csv")
+    fap = df.groupby("pfr_id").first_ap.first()
+    apteam = ap.groupby("pfr_id").apply(lambda t: int(t.sort_values("season").team.iloc[0]), include_groups=False)
+    last_vote = int(ap.season.max())
+    for S, t in pp.groupby("season"):
+        t = t.sort_values("rank")
+        fa_ = t.pfr_id.map(fap)
+        made = fa_.between(S, S + 2)
+        closed = S + 2 <= last_vote
+        def row(r, f):
+            st = "made" if pd.notna(f) and S <= f <= S + 2 else ("missed" if closed or (pd.notna(f) and f < S) else "open")
+            return dict(id=r.pfr_id, player=r.player, grp=r.grp, exp=int(r.exp), p=round(float(r.p), 3), rank=int(r["rank"]), status=st,
+                        year=None if st != "made" else int(f), team=None if st != "made" else int(apteam.get(r.pfr_id, 2)))
+        top = [row(r, f) for (_, r), f in zip(t.head(25).iterrows(), fa_.head(25))]
+        n_made = int(made.sum())
+        outside = t[made & (t["rank"] > 25)]
+        past_pred.append(dict(season=int(S), closed=bool(closed), n=int(len(t)), made_total=n_made,
+                              top10=sum(x["status"] == "made" for x in top[:10]), top25=sum(x["status"] == "made" for x in top),
+                              outside=[dict(player=r.player, rank=int(r["rank"]), grp=r.grp) for _, r in outside.head(6).iterrows()],
+                              n_outside=int(len(outside)), rows=top))
+    cl = [x for x in past_pred if x["closed"]]
+    tot = sum(x["n"] for x in cl); tm = sum(x["made_total"] for x in cl)
+    past_summary = dict(first=past_pred[0]["season"] if past_pred else None, last_closed=cl[-1]["season"] if cl else None,
+                        top10=sum(x["top10"] for x in cl), top10_n=10 * len(cl), top25=sum(x["top25"] for x in cl), top25_n=25 * len(cl),
+                        base=tm / tot if tot else None)
+else:
+    past_summary = None
+
 # track record
 bt_stars = bt[bt.y == 1].sort_values("rank")
 caught = bt_stars.groupby("pfr_id").agg(player=("display_name", "first"), grp=("grp", "first"), best=("rank", "min"),
@@ -189,7 +220,7 @@ out = dict(season=CUR, weeks=m.get("weeks"), version_label=meta.get("version_lab
            caught=[dict(player=r.player, grp=r.grp, best=int(r.best), first_ap=int(r.first_ap), pick=None if r.pick >= 300 else int(r.pick)) for _, r in caught.iterrows()],
            receipts=dict(past=past, next=dict(season=CUR, locked=LOCK, status="graded" if graded else "pending", calls=calls, graded=graded,
                          n_locked=len(L["players"]), odds_lock=None if not LO else dict(file=LO["locked"], as_of=LO["as_of"], players=LO["players"]))),
-           odds=odds_info, pos=POS)
+           odds=odds_info, past=past_pred, past_summary=past_summary, pos=POS)
 def clean(x):
     if isinstance(x, dict): return {k: clean(v) for k, v in x.items()}
     if isinstance(x, list): return [clean(v) for v in x]

@@ -59,6 +59,7 @@ def main():
     now = dt.datetime.now(ZoneInfo("America/New_York")).date()
     json.dump(dict(version_label=now.strftime("%B %-d, %Y")), open(os.path.join(WORK, "fresh", "nfl_meta.json"), "w"))
     run("build_nfl.py", "nfl_out")
+    run("past_nfl.py", "nfl_out")
     run("make_nfl_data.py")
     d = json.load(open(os.path.join(stage, "nfl.json")))
     if len(d["players"]) < 700 or not d.get("calib"):
