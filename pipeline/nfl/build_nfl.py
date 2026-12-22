@@ -1,0 +1,229 @@
+"""NFL star model: chance a player makes his first AP All-Pro team (first or second team)
+within the next three seasons.
+
+Inputs (folder in NFL_RAW, all from nflverse except allpro.csv):
+  players.csv, combine.csv, snap_counts_YYYY.csv (2013+), stats_player_reg_YYYY.csv
+  data/nfl/allpro.csv (Pro-Football-Reference, AP first and second teams)
+Outputs to the work folder: nfl_out/*.pkl, nfl_out/metrics.json
+"""
+import json, os, sys
+import numpy as np, pandas as pd
+from sklearn.ensemble import HistGradientBoostingClassifier
+from sklearn.impute import SimpleImputer
+from sklearn.linear_model import LogisticRegression
+from sklearn.metrics import roc_auc_score, average_precision_score
+from sklearn.pipeline import make_pipeline
+from sklearn.preprocessing import StandardScaler
+
+RAW = os.environ["NFL_RAW"]
+ALLPRO = os.environ.get("NFL_ALLPRO", "data/nfl/allpro.csv")
+OUT = sys.argv[1] if len(sys.argv) > 1 else "nfl_out"
+CUR = int(os.environ.get("NFL_SEASON", "2026"))     # season being played
+FIRST = 2013                                       # first season with snap counts
+H = 3                                              # horizon in seasons
+LAST_LABELED = CUR - 1 - H                         # labels known through CUR-1
+os.makedirs(OUT, exist_ok=True)
+GROUPS = ["QB", "RB", "WR", "TE", "OL", "DL", "LB", "DB"]
+
+# ---------------- players, draft, combine
+pl = pd.read_csv(f"{RAW}/players.csv", low_memory=False)
+pl = pl[pl.pfr_id.notna()].drop_duplicates("pfr_id")
+pl["birth"] = pd.to_datetime(pl.birth_date, errors="coerce")
+cb = pd.read_csv(f"{RAW}/combine.csv")
+cb = cb[cb.pfr_id.notna()].drop_duplicates("pfr_id")
+def inches(s):
+    try:
+        f, i = str(s).split("-"); return int(f) * 12 + int(i)
+    except Exception:
+        return np.nan
+cb["ht_in"] = cb.ht.map(inches)
+
+# ---------------- snaps (regular season)
+sn = pd.concat([pd.read_csv(f"{RAW}/snap_counts_{y}.csv") for y in range(FIRST, CUR + 1)
+                if os.path.exists(f"{RAW}/snap_counts_{y}.csv")])
+sn = sn[sn.game_type == "REG"]
+tg = sn.groupby(["season", "team"]).game_id.nunique().rename("team_games").reset_index()
+sn["snaps"] = sn.offense_snaps + sn.defense_snaps
+sn["main_pct"] = np.where(sn.offense_snaps >= sn.defense_snaps, sn.offense_pct, sn.defense_pct)
+g = sn[sn.snaps > 0].sort_values("week").groupby(["pfr_player_id", "season"])
+S = g.agg(player=("player", "last"), team=("team", "last"), snap_pos=("position", lambda x: x.mode().iat[0]),
+          games=("game_id", "nunique"), off=("offense_snaps", "sum"), dfn=("defense_snaps", "sum"),
+          st=("st_snaps", "sum"), share=("main_pct", "mean"), starts=("main_pct", lambda x: int((x >= .6).sum()))).reset_index()
+S = S.rename(columns={"pfr_player_id": "pfr_id"}).merge(tg, on=["season", "team"], how="left")
+S["team_games"] = S.team_games.fillna(S.groupby("season").team_games.transform("max"))
+S["snaps"] = S.off + S.dfn
+S["snaps_pg"] = S.snaps / S.team_games
+S["games_frac"] = S.games / S.team_games
+S["start_frac"] = S.starts / S.team_games
+
+# ---------------- box stats (regular season), keyed by gsis id
+st = pd.concat([pd.read_csv(f"{RAW}/stats_player_reg_{y}.csv", low_memory=False) for y in range(FIRST, CUR + 1)
+                if os.path.exists(f"{RAW}/stats_player_reg_{y}.csv")])
+st = st.merge(pl[["gsis_id", "pfr_id"]], left_on="player_id", right_on="gsis_id", how="inner")
+num = st.select_dtypes("number").columns.difference(["season", "games"])
+st = st.groupby(["pfr_id", "season"])[list(num)].sum(min_count=1).reset_index()
+df = S.merge(st, on=["pfr_id", "season"], how="left")
+df = df.merge(pl[["pfr_id", "display_name", "position_group", "position", "birth", "rookie_season", "draft_year",
+                  "draft_round", "draft_pick", "height", "weight", "college_name"]], on="pfr_id", how="left")
+
+# position group: nflverse group, else from the snap position
+SNAPG = {"QB": "QB", "RB": "RB", "FB": None, "WR": "WR", "TE": "TE", "T": "OL", "G": "OL", "C": "OL", "OL": "OL", "C/G": "OL",
+         "DE": "DL", "DT": "DL", "NT": "DL", "DL": "DL", "LB": "LB", "OLB": "LB", "ILB": "LB", "MLB": "LB",
+         "CB": "DB", "S": "DB", "FS": "DB", "SS": "DB", "DB": "DB"}
+df["grp"] = df.position_group.where(df.position_group.isin(GROUPS), df.snap_pos.map(SNAPG))
+df.loc[df.snap_pos.isin(["FB", "K", "P", "LS"]), "grp"] = None
+df = df[df.grp.isin(GROUPS)].copy()
+
+# experience and age
+first_seen = S.groupby("pfr_id").season.min()
+df["rookie"] = df.rookie_season.fillna(df.pfr_id.map(first_seen))
+df.loc[df.rookie > df.season, "rookie"] = df.pfr_id.map(first_seen)
+df["exp"] = (df.season - df.rookie + 1).clip(lower=1)
+df["age"] = (pd.to_datetime(df.season.astype(str) + "-09-01") - df.birth).dt.days / 365.25
+df["pick"] = np.where(df.draft_pick.notna(), df.draft_pick, 300.0)
+df["log_pick"] = np.log(df.pick)
+df["undrafted"] = df.draft_pick.isna().astype(int)
+df = df.merge(cb[["pfr_id", "forty", "vertical", "broad_jump", "cone", "shuttle", "bench", "ht_in", "wt"]], on="pfr_id", how="left")
+df["ht_in"] = df.ht_in.fillna(df.height); df["wt"] = df.wt.fillna(df.weight)
+
+# per-game production (counting stats over games played)
+G = df.games.clip(lower=1)
+z = lambda c: df[c].fillna(0) if c in df else 0
+dropbacks = z("attempts") + z("sacks_suffered")
+df["qb_epa_db"] = z("passing_epa") / dropbacks.replace(0, np.nan)
+df["qb_ypa"] = z("passing_yards") / z("attempts").replace(0, np.nan)
+df["qb_td_rate"] = z("passing_tds") / z("attempts").replace(0, np.nan)
+df["qb_int_rate"] = z("passing_interceptions") / z("attempts").replace(0, np.nan)
+df["qb_sack_rate"] = z("sacks_suffered") / dropbacks.replace(0, np.nan)
+df["qb_cpoe"] = df.get("passing_cpoe")
+df["db_pg"] = dropbacks / G
+df["rush_ypg"] = z("rushing_yards") / G
+df["carries_pg"] = z("carries") / G
+df["rush_epa_c"] = z("rushing_epa") / z("carries").replace(0, np.nan)
+df["ypc"] = z("rushing_yards") / z("carries").replace(0, np.nan)
+df["tgt_pg"] = z("targets") / G
+df["rec_ypg"] = z("receiving_yards") / G
+df["yds_tgt"] = z("receiving_yards") / z("targets").replace(0, np.nan)
+df["rec_epa_t"] = z("receiving_epa") / z("targets").replace(0, np.nan)
+df["td_pg"] = (z("rushing_tds") + z("receiving_tds")) / G
+df["scrim_ypg"] = (z("rushing_yards") + z("receiving_yards")) / G
+for c in ["target_share", "air_yards_share", "wopr"]:
+    df[c] = df.get(c) / G if c in df else np.nan      # season sums of weekly shares -> per game
+df["sacks_pg"] = z("def_sacks") / G
+df["qbh_pg"] = z("def_qb_hits") / G
+df["tfl_pg"] = z("def_tackles_for_loss") / G
+df["tkl_pg"] = (z("def_tackles_solo") + 0.5 * z("def_tackle_assists")) / G
+df["int_pg"] = z("def_interceptions") / G
+df["pd_pg"] = z("def_pass_defended") / G
+df["ff_pg"] = z("def_fumbles_forced") / G
+df["pen_pg"] = z("penalties") / G
+df["pass_rush"] = df.sacks_pg + 0.5 * df.qbh_pg
+
+PROD = {"QB": ["qb_epa_db", "qb_cpoe", "qb_ypa", "qb_td_rate", "qb_int_rate", "qb_sack_rate", "db_pg", "rush_ypg"],
+        "RB": ["scrim_ypg", "carries_pg", "rush_epa_c", "ypc", "tgt_pg", "td_pg"],
+        "WR": ["tgt_pg", "rec_ypg", "yds_tgt", "rec_epa_t", "td_pg", "target_share", "air_yards_share", "wopr"],
+        "TE": ["tgt_pg", "rec_ypg", "yds_tgt", "rec_epa_t", "td_pg", "target_share"],
+        "OL": ["pen_pg"],
+        "DL": ["pass_rush", "sacks_pg", "qbh_pg", "tfl_pg", "tkl_pg", "ff_pg"],
+        "LB": ["pass_rush", "tfl_pg", "tkl_pg", "pd_pg", "int_pg", "ff_pg"],
+        "DB": ["int_pg", "pd_pg", "tkl_pg", "tfl_pg", "ff_pg"]}
+ATH = ["forty", "vertical", "broad_jump", "cone", "shuttle", "bench", "ht_in", "wt"]
+
+# within position group and season: production as z-scores among players with real snaps;
+# athletic testing as z within group (all years)
+base = df.snaps_pg >= 15
+for gname, cols in PROD.items():
+    m = df.grp == gname
+    for c in cols:
+        ref = df[m & base].groupby("season")[c].agg(["mean", "std"])
+        mu, sd = df.loc[m, "season"].map(ref["mean"]), df.loc[m, "season"].map(ref["std"]).replace(0, np.nan)
+        df.loc[m, f"{gname}_{c}"] = ((df.loc[m, c] - mu) / sd).clip(-4, 4)
+for c in ATH:
+    ref = df.groupby("grp")[c].agg(["mean", "std"])
+    df[f"z_{c}"] = ((df[c] - df.grp.map(ref["mean"])) / df.grp.map(ref["std"])).clip(-4, 4)
+for gname in GROUPS:
+    df[f"is_{gname}"] = (df.grp == gname).astype(int)
+
+# year-over-year change in role
+df = df.sort_values(["pfr_id", "season"])
+prev = df.groupby("pfr_id")[["season", "share", "snaps_pg"]].shift(1)
+ok = prev.season == df.season - 1
+df["prev_share"] = np.where(ok, prev.share, np.nan)
+df["d_share"] = df.share - df.prev_share
+df["prev_snaps_pg"] = np.where(ok, prev.snaps_pg, np.nan)
+df["cum_seasons_start"] = df.groupby("pfr_id").start_frac.cumsum()
+
+# ---------------- labels
+ap = pd.read_csv(ALLPRO)
+first_ap = ap.groupby("pfr_id").season.min()
+df["first_ap"] = df.pfr_id.map(first_ap)
+df["not_yet"] = df.first_ap.isna() | (df.first_ap > df.season)
+df["y"] = ((df.first_ap > df.season) & (df.first_ap <= df.season + H)).astype(int)
+
+prodcols = [f"{g}_{c}" for g, cs in PROD.items() for c in cs]
+FEATS = (["age", "exp", "log_pick", "undrafted", "share", "snaps_pg", "games_frac", "start_frac", "prev_share", "d_share",
+          "cum_seasons_start"] + [f"z_{c}" for c in ATH] + [f"is_{g}" for g in GROUPS] + prodcols)
+elig = df.not_yet & df.exp.between(1, 10) & (df.snaps >= 150) & (df.season >= FIRST)
+df.to_pickle(f"{OUT}/all.pkl")
+
+def models():
+    return {"logistic": make_pipeline(SimpleImputer(strategy="constant", fill_value=0), StandardScaler(),
+                                      LogisticRegression(C=0.1, max_iter=5000, class_weight="balanced")),
+            "boosting": HistGradientBoostingClassifier(max_iter=300, learning_rate=0.04, max_leaf_nodes=12,
+                                                       min_samples_leaf=40, l2_regularization=1.0,
+                                                       class_weight="balanced", random_state=0)}
+lg = lambda p: np.log(np.clip(p, 1e-6, 1 - 1e-6) / (1 - np.clip(p, 1e-6, 1 - 1e-6)))
+
+lab = df[elig & (df.season <= LAST_LABELED)].copy()
+SPLIT = LAST_LABELED - 5
+tr, te = lab[lab.season <= SPLIT], lab[lab.season > SPLIT].copy()
+M = models(); P = {}
+for k, m in M.items():
+    m.fit(tr[FEATS], tr.y); P[k] = m.predict_proba(te[FEATS])[:, 1]
+X = np.c_[lg(P["logistic"]), lg(P["boosting"])]
+cal = LogisticRegression().fit(X, te.y)
+# honest calibration check: refit the calibrator leaving each test season out
+pc = np.zeros(len(te))
+for s in te.season.unique():
+    mk = (te.season == s).values
+    pc[mk] = LogisticRegression().fit(X[~mk], te.y.values[~mk]).predict_proba(X[mk])[:, 1]
+te["p"] = pc
+te["rank"] = te.groupby("season").p.rank(ascending=False, method="min")
+res = {"auc": roc_auc_score(te.y, te.p), "ap": average_precision_score(te.y, te.p),
+       "auc_logistic": roc_auc_score(te.y, P["logistic"]), "auc_boosting": roc_auc_score(te.y, P["boosting"]),
+       "auc_draft_pick": roc_auc_score(te.y, -te.pick), "auc_snap_share": roc_auc_score(te.y, te.share.fillna(0)),
+       "top30": float((te[te.y == 1]["rank"] <= 30).mean()), "top50": float((te[te.y == 1]["rank"] <= 50).mean()), "top100": float((te[te.y == 1]["rank"] <= 100).mean()),
+       "test_seasons": [int(SPLIT + 1), int(LAST_LABELED)], "train_through": int(SPLIT), "rows_test": int(len(te)),
+       "stars_test": int(te.y.sum()), "per_season": int(te.groupby("season").size().mean())}
+by_grp = te.groupby("grp").apply(lambda t: pd.Series({"n": len(t), "stars": int(t.y.sum()),
+         "auc": roc_auc_score(t.y, t.p) if 0 < t.y.sum() < len(t) else np.nan}), include_groups=False)
+res["by_group"] = {k: {kk: (None if pd.isna(vv) else float(vv)) for kk, vv in v.items()} for k, v in by_grp.to_dict("index").items()}
+te[["pfr_id", "display_name", "grp", "season", "exp", "pick", "y", "p", "rank", "first_ap"]].to_pickle(f"{OUT}/backtest.pkl")
+print(json.dumps(res, indent=1))
+
+# ---------------- live model: all labeled seasons; score last full season and the current one
+for m in M.values():
+    m.fit(lab[FEATS], lab.y)
+def score(frame, ms=M):
+    return cal.predict_proba(np.c_[lg(ms["logistic"].predict_proba(frame[FEATS])[:, 1]),
+                                   lg(ms["boosting"].predict_proba(frame[FEATS])[:, 1])])[:, 1]
+cur = df[elig & (df.season.isin([CUR - 1, CUR]))].copy()
+cur["p"] = score(cur)
+cur.to_pickle(f"{OUT}/current.pkl")
+import pickle; pickle.dump(dict(models=M, cal=cal, feats=FEATS, prod=PROD), open(f"{OUT}/model.pkl", "wb"))
+
+# history: what the model would have said at the end of each season, trained only on seasons whose
+# outcome was known by then (season <= S - H)
+import copy
+hist = []
+for s in range(LAST_LABELED, CUR + 1):
+    trs = df[elig & (df.season <= s - H)]
+    ms = M if s - H >= LAST_LABELED else {k: copy.deepcopy(v).fit(trs[FEATS], trs.y) for k, v in models().items()}
+    h = df[elig & (df.season == s)].copy(); h["p"] = score(h, ms)
+    hist.append(h[["pfr_id", "display_name", "grp", "season", "exp", "pick", "p", "first_ap"]])
+pd.concat(hist).to_pickle(f"{OUT}/history.pkl")
+res["weeks"] = int(sn[sn.season == CUR].week.max())
+json.dump(res, open(f"{OUT}/metrics.json", "w"), indent=1)
+# NFL first All-Pro timing (all players with a first All-Pro 2008+), for the young / late split
+fa = df[df.season == df.first_ap][["pfr_id", "exp", "first_ap"]].drop_duplicates("pfr_id")
+print("first All-Pro by career year:", fa.exp.value_counts().sort_index().to_dict())

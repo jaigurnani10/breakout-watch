@@ -1,0 +1,156 @@
+"""Build docs/nfl.json from the NFL model outputs (run from the work folder)."""
+import json, os, pickle
+import numpy as np, pandas as pd
+
+O = "nfl_out"
+SITE = "site"
+CUR = int(os.environ.get("NFL_SEASON", "2026"))
+LOCK = os.environ.get("NFL_LOCK", "nfl-2026-12-21")       # archived list graded at the 2026 All-Pro reveal
+m = json.load(open(f"{O}/metrics.json"))
+M = pickle.load(open(f"{O}/model.pkl", "rb"))
+df = pd.read_pickle(f"{O}/all.pkl")
+cur = pd.read_pickle(f"{O}/current.pkl")
+hist = pd.read_pickle(f"{O}/history.pkl")
+bt = pd.read_pickle(f"{O}/backtest.pkl")
+ap = pd.read_csv(os.environ.get("NFL_ALLPRO", "../data/nfl/allpro.csv"))
+FEATS, PROD = M["feats"], M["prod"]
+
+POS = {"QB": "Quarterback", "RB": "Running back", "WR": "Wide receiver", "TE": "Tight end", "OL": "Offensive line",
+       "DL": "Defensive line", "LB": "Linebacker / edge", "DB": "Defensive back"}
+# readable reason groups
+R = {"age": "age and career stage", "exp": "age and career stage", "log_pick": "draft position", "undrafted": "draft position",
+     "share": "role and snap share", "snaps_pg": "role and snap share", "games_frac": "availability (games played)",
+     "start_frac": "role and snap share", "prev_share": "role and snap share", "d_share": "growth in role from last season",
+     "cum_seasons_start": "years as a starter"}
+for c in ["forty", "vertical", "broad_jump", "cone", "shuttle", "bench"]: R[f"z_{c}"] = "athletic testing"
+R["z_ht_in"] = R["z_wt"] = "size for his position"
+PR = {"qb_epa_db": "passing efficiency", "qb_cpoe": "accuracy", "qb_ypa": "passing efficiency", "qb_td_rate": "touchdown passes",
+      "qb_int_rate": "interceptions", "qb_sack_rate": "sacks taken", "db_pg": "passing volume", "rush_ypg": "rushing",
+      "scrim_ypg": "workload and yards", "carries_pg": "workload and yards", "rush_epa_c": "rushing efficiency", "ypc": "rushing efficiency",
+      "tgt_pg": "targets and receiving role", "td_pg": "touchdowns", "rec_ypg": "receiving yards", "yds_tgt": "efficiency per target",
+      "rec_epa_t": "efficiency per target", "target_share": "targets and receiving role", "air_yards_share": "targets and receiving role",
+      "wopr": "targets and receiving role", "pen_pg": "penalties", "pass_rush": "pass rush (sacks and QB hits)",
+      "sacks_pg": "pass rush (sacks and QB hits)", "qbh_pg": "pass rush (sacks and QB hits)", "tfl_pg": "tackles for loss",
+      "tkl_pg": "tackles", "ff_pg": "forced fumbles", "pd_pg": "ball production (INTs, passes defended)",
+      "int_pg": "ball production (INTs, passes defended)"}
+for g, cs in PROD.items():
+    for c in cs: R[f"{g}_{c}"] = PR[c]
+
+lr = M["models"]["logistic"]
+imp, sc, clf = lr.steps[0][1], lr.steps[1][1], lr.steps[2][1]
+def contrib(frame):
+    Z = sc.transform(imp.transform(frame[FEATS]))
+    return pd.DataFrame(Z * clf.coef_[0], columns=FEATS, index=frame.index)
+
+now = cur[cur.season == CUR].copy()
+C = contrib(now)
+gm = C.groupby(now.grp).transform("mean")       # relative to others at his position this season
+rel = (C - gm)
+def reasons(i):
+    s = rel.loc[i].groupby(pd.Series(R)).sum()
+    s = s.drop([k for k in s.index if k not in set(R.values())], errors="ignore")
+    up = [[k, round(float(v), 2)] for k, v in s.sort_values(ascending=False).items() if v > 0.12][:3]
+    dn = [[k, round(float(v), 2)] for k, v in s.sort_values().items() if v < -0.12][:2]
+    return dict(up=up, down=dn)
+
+# historical base rate by position, career stage and draft range (test seasons 2013 onward, labeled rows)
+lab = df[(df.season >= 2013) & (df.season <= CUR - 4) & df.not_yet & df.exp.between(1, 10) & (df.snaps >= 150)].copy()
+tier = lambda p: np.select([p <= 10, p <= 32, p <= 100, p < 300], ["top-10 picks", "other first-rounders", "rounds 2–3", "later picks"], "undrafted players")
+lab["dt"] = tier(lab.pick); lab["st"] = lab.exp.clip(upper=5)
+BR = lab.groupby(["grp", "st", "dt"]).y.agg(["mean", "size"])
+BRg = lab.groupby(["grp", "st"]).y.mean()
+
+H = {k: [[int(s), round(float(p), 3)] for s, p in zip(g.season, g.p)] for k, g in hist.sort_values("season").groupby("pfr_id")}
+prev = hist[hist.season == CUR - 1].set_index("pfr_id").p
+
+def I(x):
+    try:
+        return 0 if pd.isna(x) else int(x)
+    except Exception:
+        return 0
+def stat_line(r):
+    g = r.grp; f = lambda x, d=1: None if pd.isna(x) else round(float(x), d)
+    G = max(r.games, 1)
+    if g == "QB": return [["Pass yds/g", f(r.passing_yards / G, 0)], ["TD–INT", f"{I(r.passing_tds)}–{I(r.passing_interceptions)}"], ["EPA/dropback", f(r.qb_epa_db, 2)], ["Rush yds/g", f(r.rush_ypg, 0)]]
+    if g == "RB": return [["Scrim. yds/g", f(r.scrim_ypg, 0)], ["Yds/carry", f(r.ypc)], ["Targets/g", f(r.tgt_pg)], ["TDs", I(r.rushing_tds) + I(r.receiving_tds)]]
+    if g in ("WR", "TE"): return [["Rec. yds/g", f(r.rec_ypg, 0)], ["Targets/g", f(r.tgt_pg)], ["Yds/target", f(r.yds_tgt)], ["TDs", I(r.receiving_tds)]]
+    if g == "OL": return [["Snap share", f"{round(r.share * 100)}%"], ["Games", int(r.games)], ["Penalties", I(r.penalties)]]
+    if g in ("DL", "LB"): return [["Sacks", f(r.def_sacks)], ["QB hits", I(r.def_qb_hits)], ["TFL", I(r.def_tackles_for_loss)], ["Tackles", I(r.def_tackles_solo) + I(r.def_tackle_assists)]]
+    return [["INT", I(r.def_interceptions)], ["Passes defended", I(r.def_pass_defended)], ["Tackles", I(r.def_tackles_solo) + I(r.def_tackle_assists)], ["TFL", I(r.def_tackles_for_loss)]]
+
+now = now.sort_values("p", ascending=False).reset_index()
+players = []
+for k, r in now.iterrows():
+    i = r["index"]
+    st = min(int(r.exp), 5); dtier = str(tier(np.array([r.pick]))[0])
+    b = BR.loc[(r.grp, st, dtier)] if (r.grp, st, dtier) in BR.index else None
+    base = dict(rate=round(float(b["mean"]), 3), label=f"{POS[r.grp].lower()}s from {dtier} in season {st}{'+' if st == 5 else ''}") if b is not None and b["size"] >= 25 else \
+        dict(rate=round(float(BRg.get((r.grp, st), np.nan)), 3), label=f"{POS[r.grp].lower()}s in season {st}{'+' if st == 5 else ''}")
+    players.append(dict(id=r.pfr_id, player=r.display_name, grp=r.grp, pos=r.snap_pos, team=r.team,
+        age=None if pd.isna(r.age) else int(r.age), exp=int(r.exp), pick=None if r.pick >= 300 else int(r.pick),
+        rd=None if pd.isna(r.draft_round) else int(r.draft_round), college=None if pd.isna(r.college_name) else r.college_name,
+        prob=round(float(r.p), 3), rank=k + 1, games=int(r.games), share=round(float(r.share), 3),
+        prev=None if r.pfr_id not in prev.index else round(float(prev[r.pfr_id]), 3),
+        h=H.get(r.pfr_id, []), drivers=reasons(i), baseline=base, stats=stat_line(r)))
+for p in players:
+    p["grank"] = 1 + sum(1 for q in players if q["grp"] == p["grp"] and q["prob"] > p["prob"])
+
+# receipts: first-time All-Pros each season vs. what the model said a season earlier (time-honest history)
+fa = ap.groupby("pfr_id").season.min()
+names = df.drop_duplicates("pfr_id").set_index("pfr_id")
+hh = hist.copy(); hh["rank"] = hh.groupby("season").p.rank(ascending=False, method="min"); hh["n"] = hh.groupby("season").p.transform("size")
+past = []
+for S in (CUR - 3, CUR - 2, CUR - 1):
+    rows = []
+    for pid in fa[fa == S].index:
+        q = hh[(hh.pfr_id == pid) & (hh.season == S - 1)]
+        team = int(ap[(ap.pfr_id == pid) & (ap.season == S)].team.min())
+        nm = names.display_name.get(pid, pid) if pid in names.index else pid
+        grp = names.grp.get(pid) if pid in names.index else None
+        rows.append(dict(player=nm, grp=grp, team=team, p=None if q.empty else round(float(q.p.iloc[0]), 3),
+                         rank=None if q.empty else int(q["rank"].iloc[0]), n=None if q.empty else int(q.n.iloc[0])))
+    rows.sort(key=lambda x: (x["rank"] is None, x["rank"] or 0))
+    past.append(dict(season=S, rows=rows))
+
+# locked list for the 2026 All-Pro reveal: last full season's scores, never this season's
+lock_path = f"{SITE}/archive/{LOCK}.json"
+if os.path.exists(lock_path):
+    L = json.load(open(lock_path))
+else:
+    h25 = hist[hist.season == CUR - 1].sort_values("p", ascending=False).reset_index(drop=True)
+    L = dict(locked=LOCK, season_scored=CUR - 1, players=[dict(id=r.pfr_id, player=r.display_name, grp=r.grp, exp=int(r.exp),
+             prob=round(float(r.p), 3), rank=k + 1) for k, r in h25.iterrows()])
+    json.dump(L, open(lock_path, "w"), separators=(",", ":"))
+Lp = {p["id"]: p for p in L["players"]}
+graded = []
+for pid in fa[fa == CUR].index:
+    q = Lp.get(pid)
+    graded.append(dict(player=names.display_name.get(pid, pid) if pid in names.index else pid, team=int(ap[(ap.pfr_id == pid) & (ap.season == CUR)].team.min()),
+                       prob=None if q is None else q["prob"], rank=None if q is None else q["rank"]))
+graded.sort(key=lambda x: (x["rank"] is None, x["rank"] or 9999))
+calls = [p for p in L["players"] if p["rank"] <= 40]
+
+# track record
+bt_stars = bt[bt.y == 1].sort_values("rank")
+caught = bt_stars.groupby("pfr_id").agg(player=("display_name", "first"), grp=("grp", "first"), best=("rank", "min"),
+                                        first_ap=("first_ap", "first"), pick=("pick", "first")).sort_values("best").head(16)
+tiers = [("Likely star", .70, 1.01), ("Strong candidate", .45, .70), ("Real shot", .25, .45), ("Long shot", .10, .25), ("Unlikely", 0, .10)]
+calib = [dict(name=n, lo=lo, hi=min(hi, 1), n=int(((bt.p >= lo) & (bt.p < hi)).sum()), pred=float(bt.p[(bt.p >= lo) & (bt.p < hi)].mean()) if ((bt.p >= lo) & (bt.p < hi)).any() else None,
+              stars=int(bt.y[(bt.p >= lo) & (bt.p < hi)].sum())) for n, lo, hi in tiers]
+yrs = bt.groupby("season").apply(lambda t: dict(season=int(t.name), stars=int(t.y.sum()), top50=int(((t.y == 1) & (t["rank"] <= 50)).sum())), include_groups=False).tolist()
+meta = json.load(open("fresh/nfl_meta.json")) if os.path.exists("fresh/nfl_meta.json") else {}
+out = dict(season=CUR, weeks=m.get("weeks"), version_label=meta.get("version_label", "December 21, 2026"),
+           data_through_label=meta.get("data_through_label", f"week {m.get('weeks')} of the {CUR} season"),
+           players=players, metrics={k: v for k, v in m.items()}, calib=calib, years=yrs,
+           caught=[dict(player=r.player, grp=r.grp, best=int(r.best), first_ap=int(r.first_ap), pick=None if r.pick >= 300 else int(r.pick)) for _, r in caught.iterrows()],
+           receipts=dict(past=past, next=dict(season=CUR, locked=LOCK, status="graded" if graded else "pending", calls=calls, graded=graded,
+                         n_locked=len(L["players"]))), pos=POS)
+def clean(x):
+    if isinstance(x, dict): return {k: clean(v) for k, v in x.items()}
+    if isinstance(x, list): return [clean(v) for v in x]
+    if isinstance(x, (float, np.floating)): return None if not np.isfinite(x) else float(x)
+    if isinstance(x, np.integer): return int(x)
+    return x
+json.dump(clean(out), open(f"{SITE}/nfl.json", "w"), separators=(",", ":"), allow_nan=False)
+print("nfl.json:", len(players), "players;", "top:", [(p["player"], p["prob"]) for p in players[:5]])
+print("receipts past:", [(x["season"], len(x["rows"]), sum(1 for r in x["rows"] if r["rank"] and r["rank"] <= 50)) for x in past])

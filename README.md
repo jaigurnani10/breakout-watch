@@ -1,6 +1,6 @@
 # Breakout Watch
 
-Which NBA players will make their first All-Star or All-NBA team within four seasons? Breakout Watch scores every non-star from rookies through year 12, updates weekly, and keeps every version so its calls can be graded.
+Who becomes a star next? Breakout Watch scores every NBA non-star (chance of a first All-Star or All-NBA team within four seasons) and every NFL player in his first ten seasons (chance of a first AP All-Pro team within three seasons). It updates weekly and keeps every version so its calls can be graded.
 
 Built by Jai.
 
@@ -11,18 +11,26 @@ Built by Jai.
 | `docs/` | The website. `index.html` is the page, `data.json` the current numbers, `archive/` every past version (never edited). |
 | `pipeline/` | The model. `run.py` does a full update; `scrape.py` reads this season's stats from Basketball-Reference. |
 | `pipeline/static/` | Inputs that don't change during a season (the 2026 draft class's college results). |
+| `pipeline/nfl/` | The NFL model and its weekly update. |
+| `data/nfl/allpro.csv` | AP All-Pro first and second teams since 2003. |
 | `pipeline/college_model_reference/` | How the college comparison was built, for reference. |
 | `.github/workflows/weekly.yml` | Runs the update every Monday and saves it. |
 
 ## Weekly update
 
-GitHub runs `pipeline/run.py` every Monday morning. It:
+GitHub runs `pipeline/run.py` (NBA) and `pipeline/nfl/run_nfl.py` (NFL) every Tuesday morning, after Monday Night Football. It:
 
 1. downloads the base dataset (Basketball-Reference data via `sumitrodatta/bball-reference-datasets`) and combine measurements;
 2. reads this season's stat pages from Basketball-Reference (three pages plus the award pages, several seconds apart);
 3. reruns the model, rebuilds `docs/data.json`, and saves a dated copy in `docs/archive/`.
 
 If the stats look incomplete or any step fails, nothing on the site changes and GitHub emails you that the run failed. You can start an update any time from **Actions > Weekly update > Run workflow**.
+
+## NFL
+
+`pipeline/nfl/run_nfl.py` downloads the season's stats, snap counts, draft and combine data from [nflverse](https://github.com/nflverse), reruns the NFL model and rebuilds `docs/nfl.json`. If the NFL step fails, the NBA update still goes through.
+
+**Once a year, in January:** add the new AP All-Pro teams to `data/nfl/allpro.csv` (season, Pro-Football-Reference player id, 1 or 2 for first or second team). Pro-Football-Reference blocks requests from GitHub's servers, so this step is done by hand. The next weekly run then grades the Receipts page against the locked list (`docs/archive/nfl-2026-12-21.json`).
 
 ## The All-Star reveal
 

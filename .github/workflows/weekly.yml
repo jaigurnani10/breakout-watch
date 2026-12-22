@@ -2,7 +2,7 @@ name: Weekly update
 
 on:
   schedule:
-    - cron: "47 10 * * 1"   # Mondays, about 5:47 a.m. New York time
+    - cron: "47 10 * * 2"   # Tuesdays, about 5:47 a.m. New York time (after Monday Night Football)
   workflow_dispatch: {}      # "Run workflow" button for an update any time
 
 permissions:
@@ -38,6 +38,12 @@ jobs:
 
       - name: Pull this week's stats and rerun the model
         run: python pipeline/run.py
+
+      - name: NFL update
+        continue-on-error: true
+        env:
+          NFL_SEASON: "2026"
+        run: python pipeline/nfl/run_nfl.py
 
       - name: Save the update
         run: |
