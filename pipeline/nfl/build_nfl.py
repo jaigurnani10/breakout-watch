@@ -20,6 +20,8 @@ ALLPRO = os.environ.get("NFL_ALLPRO", "data/nfl/allpro.csv")
 OUT = sys.argv[1] if len(sys.argv) > 1 else "nfl_out"
 CUR = int(os.environ.get("NFL_SEASON", "2026"))     # season being played
 FIRST = 2013                                       # first season with snap counts
+START = int(os.environ.get("NFL_START", "2003"))   # earliest season used (box stats + depth charts before 2013)
+AP_FIRST = 2003                                    # All-Pro history starts here
 H = 3                                              # horizon in seasons
 LAST_LABELED = CUR - H                             # window S..S+H-1 fully voted on by CUR-1
 os.makedirs(OUT, exist_ok=True)
@@ -28,6 +30,8 @@ CLIP = float(os.environ.get("NFL_CLIP", "8"))            # let historic seasons 
 NO_TKL = os.environ.get("NFL_NO_TACKLES", "1") == "1"   # tackle counts mostly reflect bad defenses
 RANKF = os.environ.get("NFL_RANKFEAT", "1") == "1"      # where he ranks at his position this season
 FAST = os.environ.get("NFL_FAST") == "1"
+ADV = os.environ.get("NFL_ADV") == "1"
+HGB_ITER = int(os.environ.get("NFL_HGB_ITER", "300")); HGB_LEAF = int(os.environ.get("NFL_HGB_LEAF", "40")); LR_C = float(os.environ.get("NFL_C", "0.3"))
 
 # ---------------- players, draft, combine
 pl = pd.read_csv(f"{RAW}/players.csv", low_memory=False)
@@ -59,13 +63,55 @@ S["snaps"] = S.off + S.dfn
 S["snaps_pg"] = S.snaps / S.team_games
 S["games_frac"] = S.games / S.team_games
 S["start_frac"] = S.starts / S.team_games
+S["snap_era"] = 1
+
+# ---------------- before 2013: no snap counts, so starts come from weekly depth charts
+if START < FIRST:
+    gs = pl[["gsis_id", "pfr_id"]].dropna().drop_duplicates("gsis_id").set_index("gsis_id").pfr_id
+    pre = []
+    for y in range(START, FIRST):
+        p = f"{RAW}/depth_charts_{y}.csv"
+        if not os.path.exists(p):
+            continue
+        dc = pd.read_csv(p, low_memory=False)
+        dc = dc[(dc.game_type == "REG") & dc.formation.isin(["Offense", "Defense"])]
+        tw = dc.groupby("club_code").week.nunique().rename("team_games")
+        st1 = dc[dc.depth_team == 1].drop_duplicates(["gsis_id", "week"])
+        g1 = st1.groupby("gsis_id").agg(team=("club_code", "last"), snap_pos=("position", lambda x: x.mode().iat[0]),
+                                        starts=("week", "nunique"), player=("full_name", "last")).reset_index()
+        g1["season"] = y
+        g1["team_games"] = g1.team.map(tw).fillna(16)
+        g1["pfr_id"] = g1.gsis_id.map(gs)
+        pre.append(g1.dropna(subset=["pfr_id"]))
+    if pre:
+        P0 = pd.concat(pre).drop(columns="gsis_id")
+        P0["start_frac"] = P0.starts / P0.team_games
+        P0["share"] = (0.25 + 0.7 * P0.start_frac).clip(upper=1)      # proxy: starters play most snaps
+        P0["snaps_pg"] = P0.share * 62
+        P0["snap_era"] = 0
+        S = pd.concat([S, P0], ignore_index=True)
 
 # ---------------- box stats (regular season), keyed by gsis id
-st = pd.concat([pd.read_csv(f"{RAW}/stats_player_reg_{y}.csv", low_memory=False) for y in range(FIRST, CUR + 1)
+st = pd.concat([pd.read_csv(f"{RAW}/stats_player_reg_{y}.csv", low_memory=False) for y in range(START, CUR + 1)
                 if os.path.exists(f"{RAW}/stats_player_reg_{y}.csv")])
 st = st.merge(pl[["gsis_id", "pfr_id"]], left_on="player_id", right_on="gsis_id", how="inner")
 num = st.select_dtypes("number").columns.difference(["season", "games"])
+sg = st.groupby(["pfr_id", "season"]).agg(stat_games=("games", "max"), stat_team=("recent_team", "last"),
+                                          stat_pos=("position", "last"), stat_name=("player_display_name", "last")).reset_index()
 st = st.groupby(["pfr_id", "season"])[list(num)].sum(min_count=1).reset_index()
+if START < FIRST:
+    # rotational players before 2013 who never started but played real games
+    have = set(zip(S.pfr_id, S.season))
+    ex = sg[(sg.season < FIRST) & (sg.stat_games >= 8) & ~pd.Series(list(zip(sg.pfr_id, sg.season))).isin(have).values]
+    ex = ex.assign(team=ex.stat_team, snap_pos=ex.stat_pos, player=ex.stat_name, starts=0, team_games=16.0,
+                   start_frac=0.0, share=0.3, snaps_pg=0.3 * 62, snap_era=0)
+    S = pd.concat([S, ex[["pfr_id", "season", "team", "snap_pos", "player", "starts", "team_games", "start_frac", "share", "snaps_pg", "snap_era"]]], ignore_index=True)
+    S = S.merge(sg[["pfr_id", "season", "stat_games"]], on=["pfr_id", "season"], how="left")
+    pre = S.snap_era == 0
+    S.loc[pre, "games"] = np.maximum(S.loc[pre, "starts"], S.loc[pre, "stat_games"].fillna(0))
+    S.loc[pre, "games_frac"] = S.loc[pre, "games"] / S.loc[pre, "team_games"]
+    S.loc[pre, "snaps"] = S.loc[pre, "starts"] * 60 + (S.loc[pre, "games"] - S.loc[pre, "starts"]).clip(lower=0) * 15
+    S = S.drop(columns="stat_games")
 df = S.merge(st, on=["pfr_id", "season"], how="left")
 df = df.merge(pl[["pfr_id", "display_name", "position_group", "position", "birth", "rookie_season", "draft_year",
                   "draft_round", "draft_pick", "height", "weight", "college_name"]], on="pfr_id", how="left")
@@ -123,6 +169,31 @@ df["ff_pg"] = z("def_fumbles_forced") / G
 df["pen_pg"] = z("penalties") / G
 df["pass_rush"] = df.sacks_pg + 0.5 * df.qbh_pg
 
+# PFR advanced stats (2018 on): pressures, coverage allowed, yards after contact/catch, accuracy
+if ADV:
+    def adv(name, cols):
+        p = f"{RAW}/advstats_season_{name}.csv"
+        if not os.path.exists(p):
+            return None
+        a = pd.read_csv(p).dropna(subset=["pfr_id"])
+        gcol = "g" if "g" in a else None
+        if gcol: a = a.sort_values(gcol).drop_duplicates(["pfr_id", "season"], keep="last")
+        else: a = a.drop_duplicates(["pfr_id", "season"], keep="last")
+        return a[["pfr_id", "season"] + cols + ([gcol] if gcol else [])].rename(columns={gcol: f"g_{name}"} if gcol else {})
+    for nm, cols in (("def", ["prss", "hrry", "rat", "yds_tgt", "m_tkl_percent", "tgt"]), ("rec", ["yac_r", "brk_tkl", "drop_percent"]),
+                     ("rush", ["yac_att", "brk_tkl", "att"]), ("pass", ["on_tgt_pct", "bad_throw_pct"])):
+        a = adv(nm, cols)
+        if a is not None:
+            df = df.merge(a.rename(columns={c: f"{nm}_{c}" for c in cols}), on=["pfr_id", "season"], how="left")
+    gd = df.get("g_def").clip(lower=1)
+    df["prss_pg"] = df.def_prss / gd
+    df["cov_rat_neg"] = -df.def_rat.where(df.def_tgt >= 20)
+    df["cov_ydt_neg"] = -df.def_yds_tgt.where(df.def_tgt >= 20)
+    df["mtkl_neg"] = -df.def_m_tkl_percent.astype(str).str.rstrip("%").replace("nan", np.nan).astype(float)
+    df["yac_r"] = df.rec_yac_r; df["brk_rec_pg"] = df.rec_brk_tkl / df.get("g_rec").clip(lower=1)
+    df["drop_neg"] = -df.rec_drop_percent.astype(str).str.rstrip("%").replace("nan", np.nan).astype(float)
+    df["yaco_att"] = df.rush_yac_att; df["brk_att"] = df.rush_brk_tkl / df.rush_att.replace(0, np.nan)
+    df["on_tgt"] = df.pass_on_tgt_pct; df["bad_neg"] = -df.pass_bad_throw_pct
 PROD = {"QB": ["qb_epa_db", "qb_cpoe", "qb_ypa", "qb_td_rate", "qb_int_rate", "qb_sack_rate", "db_pg", "rush_ypg"],
         "RB": ["scrim_ypg", "carries_pg", "rush_epa_c", "ypc", "tgt_pg", "td_pg"],
         "WR": ["tgt_pg", "rec_ypg", "yds_tgt", "rec_epa_t", "td_pg", "target_share", "air_yards_share", "wopr"],
@@ -131,6 +202,11 @@ PROD = {"QB": ["qb_epa_db", "qb_cpoe", "qb_ypa", "qb_td_rate", "qb_int_rate", "q
         "DL": ["pass_rush", "sacks_pg", "qbh_pg", "tfl_pg", "tkl_pg", "ff_pg"],
         "LB": ["pass_rush", "tfl_pg", "tkl_pg", "pd_pg", "int_pg", "ff_pg"],
         "DB": ["int_pg", "pd_pg", "tkl_pg", "tfl_pg", "ff_pg"]}
+if ADV:
+    for g, extra in {"QB": ["on_tgt", "bad_neg"], "RB": ["yaco_att", "brk_att"], "WR": ["yac_r", "brk_rec_pg", "drop_neg"],
+                     "TE": ["yac_r", "brk_rec_pg", "drop_neg"], "DL": ["prss_pg"], "LB": ["prss_pg", "mtkl_neg", "cov_rat_neg"],
+                     "DB": ["cov_rat_neg", "cov_ydt_neg", "mtkl_neg"]}.items():
+        PROD[g] = PROD[g] + extra
 if NO_TKL:
     for g in ("LB", "DB"):
         PROD[g] = [c for c in PROD[g] if c != "tkl_pg"]
@@ -180,22 +256,25 @@ df["not_yet"] = df.first_ap.isna() | (df.first_ap >= df.season)      # no All-Pr
 df["y"] = ((df.first_ap >= df.season) & (df.first_ap <= df.season + H - 1)).astype(int)   # this season's vote and the next two
 
 prodcols = [f"{g}_{c}" for g, cs in PROD.items() for c in cs]
-FEATS = (["age", "exp", "log_pick", "undrafted", "share", "snaps_pg", "games_frac", "start_frac", "prev_share", "d_share",
+FEATS = (["age", "exp", "log_pick", "undrafted", "snap_era", "share", "snaps_pg", "games_frac", "start_frac", "prev_share", "d_share",
           "cum_seasons_start"] + (["pos_top1", "pos_top3", "pos_top10", "pos_rank_log"] if RANKF else []) + [f"z_{c}" for c in ATH] + [f"is_{g}" for g in GROUPS] + prodcols)
-elig = df.not_yet & df.exp.between(1, 11) & (df.snaps >= 150) & (df.season >= FIRST)
+df["ap_known"] = (df.season >= FIRST) | (df.rookie >= AP_FIRST)   # every All-Pro team of his career is in the data
+elig = df.not_yet & df.exp.between(1, 11) & (df.snaps >= 150) & (df.season >= START) & df.ap_known
 df.to_pickle(f"{OUT}/all.pkl")
 
 def models():
     return {"logistic": make_pipeline(SimpleImputer(strategy="constant", fill_value=0), StandardScaler(),
-                                      LogisticRegression(C=0.1, max_iter=5000, class_weight="balanced")),
-            "boosting": HistGradientBoostingClassifier(max_iter=300, learning_rate=0.04, max_leaf_nodes=12,
-                                                       min_samples_leaf=40, l2_regularization=1.0,
+                                      LogisticRegression(C=LR_C, max_iter=5000, class_weight="balanced")),
+            "boosting": HistGradientBoostingClassifier(max_iter=HGB_ITER, learning_rate=0.04, max_leaf_nodes=12,
+                                                       min_samples_leaf=HGB_LEAF, l2_regularization=1.0,
                                                        class_weight="balanced", random_state=0)}
 lg = lambda p: np.log(np.clip(p, 1e-6, 1 - 1e-6) / (1 - np.clip(p, 1e-6, 1 - 1e-6)))
 
 lab = df[elig & (df.season <= LAST_LABELED)].copy()
 SPLIT = LAST_LABELED - 5
 tr, te = lab[lab.season <= SPLIT], lab[lab.season > SPLIT].copy()
+FEATS = [f for f in FEATS if tr[f].notna().sum() >= 50]          # drop columns with almost no training data
+print("features:", len(FEATS))
 M = models(); P = {}
 for k, m in M.items():
     m.fit(tr[FEATS], tr.y); P[k] = m.predict_proba(te[FEATS])[:, 1]

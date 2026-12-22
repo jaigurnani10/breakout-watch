@@ -5,7 +5,7 @@ import numpy as np, pandas as pd
 O = "nfl_out"
 SITE = "site"
 CUR = int(os.environ.get("NFL_SEASON", "2026"))
-LOCK = os.environ.get("NFL_LOCK", "nfl-2026-12-21-v3")    # archived list graded at the 2026 All-Pro reveal
+LOCK = os.environ.get("NFL_LOCK", "nfl-2026-12-21-v4")    # archived list graded at the 2026 All-Pro reveal
 m = json.load(open(f"{O}/metrics.json"))
 M = pickle.load(open(f"{O}/model.pkl", "rb"))
 df = pd.read_pickle(f"{O}/all.pkl")
@@ -32,7 +32,7 @@ PR = {"qb_epa_db": "passing efficiency", "qb_cpoe": "accuracy", "qb_ypa": "passi
       "wopr": "targets and receiving role", "pen_pg": "penalties", "pass_rush": "pass rush (sacks and QB hits)",
       "sacks_pg": "pass rush (sacks and QB hits)", "qbh_pg": "pass rush (sacks and QB hits)", "tfl_pg": "tackles for loss",
       "tkl_pg": "tackles", "ff_pg": "forced fumbles", "pd_pg": "ball production (INTs, passes defended)",
-      "int_pg": "ball production (INTs, passes defended)"}
+      "int_pg": "ball production (INTs, passes defended)", "prss_pg": "pressures", "cov_rat_neg": "coverage (passer rating allowed)", "cov_ydt_neg": "coverage (yards per target allowed)", "mtkl_neg": "missed tackles", "yac_r": "yards after catch", "brk_rec_pg": "broken tackles", "drop_neg": "drops", "yaco_att": "yards after contact", "brk_att": "broken tackles", "on_tgt": "accuracy", "bad_neg": "accuracy"}
 for g, cs in PROD.items():
     for c in cs: R[f"{g}_{c}"] = PR[c]
 
@@ -54,7 +54,7 @@ def reasons(i):
     return dict(up=up, down=dn)
 
 # historical base rate by position, career stage and draft range (test seasons 2013 onward, labeled rows)
-lab = df[(df.season >= 2013) & (df.season <= CUR - 3) & df.not_yet & df.exp.between(1, 11) & (df.snaps >= 150)].copy()
+lab = df[(df.season >= 2003) & (df.season <= CUR - 3) & df.not_yet & df.exp.between(1, 11) & (df.snaps >= 150) & df.ap_known].copy()
 tier = lambda p: np.select([p <= 10, p <= 32, p <= 100, p < 300], ["top-10 picks", "other first-rounders", "rounds 2–3", "later picks"], "undrafted players")
 lab["dt"] = tier(lab.pick); lab["st"] = lab.exp.clip(upper=5)
 BR = lab.groupby(["grp", "st", "dt"]).y.agg(["mean", "size"])

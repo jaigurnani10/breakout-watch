@@ -41,9 +41,13 @@ def main():
     os.makedirs(RAW, exist_ok=True)
     fetch("players/players.csv", "players.csv")
     fetch("combine/combine.csv", "combine.csv")
-    for y in range(2013, CUR + 1):
-        fetch(f"snap_counts/snap_counts_{y}.csv", f"snap_counts_{y}.csv")
+    for y in range(2003, CUR + 1):
         fetch(f"stats_player/stats_player_reg_{y}.csv", f"stats_player_reg_{y}.csv")
+        if y >= 2013:
+            fetch(f"snap_counts/snap_counts_{y}.csv", f"snap_counts_{y}.csv")
+        else:   # no snap counts before 2013: starts come from weekly depth charts (they don't change, so keep them)
+            if not os.path.exists(os.path.join(RAW, f"depth_charts_{y}.csv")):
+                fetch(f"depth_charts/depth_charts_{y}.csv", f"depth_charts_{y}.csv")
     stage = os.path.join(WORK, "site")
     shutil.rmtree(stage, ignore_errors=True)
     shutil.copytree(DOCS, stage)
