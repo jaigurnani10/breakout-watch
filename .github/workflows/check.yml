@@ -1,0 +1,25 @@
+name: Site check
+
+# Opens every page in a real browser on each change to the site. A broken page turns this red
+# (and GitHub emails the repo owner), so problems are caught before anyone sees them.
+on:
+  push:
+    paths: ["docs/**", "tests/**", ".github/workflows/check.yml"]
+  pull_request:
+  workflow_dispatch: {}
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.13"
+      - name: Install browser
+        run: |
+          pip install playwright
+          python -m playwright install --with-deps chromium
+      - name: Open every page
+        run: python tests/site_check.py

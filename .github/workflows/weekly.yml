@@ -27,7 +27,9 @@ jobs:
           cache: pip
 
       - name: Install
-        run: pip install -r requirements.txt
+        run: |
+          pip install -r requirements.txt playwright
+          python -m playwright install --with-deps chromium
 
       - name: Get base datasets
         run: |
@@ -42,6 +44,11 @@ jobs:
       - name: NFL update
         continue-on-error: true
         run: python pipeline/nfl/run_nfl.py
+
+      # If the new data breaks any page, stop here: nothing is saved, the live site keeps last week's version,
+      # and GitHub emails the repo owner that the run failed.
+      - name: Check every page before saving
+        run: python tests/site_check.py
 
       - name: Save the update
         run: |

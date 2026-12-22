@@ -983,13 +983,15 @@ $('q').addEventListener('input',e=>{q=e.target.value;shown=40;table()});
 document.querySelectorAll('.seg button').forEach(b=>b.addEventListener('click',()=>{filt=b.dataset.f;shown=40;document.querySelectorAll('.seg button').forEach(x=>x.setAttribute('aria-pressed',x===b));table()}));
 $('more').addEventListener('click',()=>{shown+=60;table()});
 addEventListener('claude:export',e=>e.detail.setRows('#list',rows().map(p=>({Rank:p.rank,Player:p.player,Team:p.team,'Star chance':pct(p.prob),Why:[...p.strengths,...p.concern].join('; ')}))));
-fetch('data.json').then(r=>r.json()).then(d=>{D=d;P=d.players;P.forEach(p=>p.key='p'+p.rank);(d.rookies||[]).forEach((p,i)=>{p.key='r'+i;p.rank=null});ALL=[...(d.rookies||[]),...P];hero();young();risers();spot();late();table();draft();record();tests();calib();receipts();labels();showPlayer(P[0]);initCompare();route();window.__ready=true}).catch(e=>{console.error('NBA load failed',e);$('board').innerHTML='<small>Couldn\'t load the rankings. Reload to try again.</small>'});
+// each section draws on its own: if one breaks, it logs an error (which the site check catches) and the rest still show
+function safe(fn){try{fn()}catch(e){console.error('section failed: '+(fn.name||'part'),e)}}
+fetch('data.json').then(r=>r.json()).then(d=>{D=d;P=d.players;P.forEach(p=>p.key='p'+p.rank);(d.rookies||[]).forEach((p,i)=>{p.key='r'+i;p.rank=null});ALL=[...(d.rookies||[]),...P];[hero,young,risers,spot,late,table,draft,record,tests,calib,receipts,labels,()=>showPlayer(P[0]),initCompare].forEach(safe);route();window.__ready=true}).catch(e=>{console.error('NBA load failed',e);$('board').innerHTML='<small>Couldn\'t load the rankings. Reload to try again.</small>'});
 
 // ===================== NFL =====================
 let N=null,NP=[],nfilt='all',nq='',nshown=40,ncur=null,nhi=-1;
 const NVIEWS=['nfl','nfl-young','nfl-late','nfl-rank','nfl-lookup','nfl-receipts','nfl-record'];
 const NG=['QB','RB','WR','TE','OL','DL','LB','DB'];
-function nload(){if(N)return Promise.resolve(N);return fetch('nfl.json').then(r=>r.json()).then(d=>{N=d;NP=d.players;nrender();return d})}
+function nload(){if(N)return Promise.resolve(N);return fetch('nfl.json').then(r=>r.json()).then(d=>{N=d;NP=d.players;nrender();return d}).catch(e=>{console.error('NFL load failed',e);$('n-board').innerHTML='<small>Couldn\'t load the NFL rankings. Reload to try again.</small>';throw e})}
 const nstage=p=>`${ord(p.exp)} season`;
 const npos=p=>N.pos[p.grp]||p.grp;
 function nmeta(p){return `${esc(p.team)} · ${esc(p.pos||p.grp)} · ${p.age!=null?'age '+p.age+' · ':''}${nstage(p)} · ${p.pick?'pick '+p.pick:'undrafted'}`}
@@ -1048,23 +1050,26 @@ function nDownload(p,btn){
   const a=document.createElement('a');a.download=fname;a.href=c.toDataURL('image/png');document.body.appendChild(a);a.click();a.remove()});
 }
 function nrender(){
- nboard('all');
- nchips('n-hf','all',g=>nboard(g));
- nchips('n-yf','all',g=>{$('n-ycards').innerHTML=NP.filter(p=>p.exp<=4&&nmatch(p,g)).slice(0,12).map(ncard).join('')||'<p class="lede">No players yet.</p>'});
- nchips('n-lf','all',g=>{$('n-lcards').innerHTML=NP.filter(p=>p.exp>=5&&nmatch(p,g)).slice(0,12).map(ncard).join('')||'<p class="lede">No players yet.</p>'});
-
- const n50=NP.filter(p=>Math.round(p.prob*100)>=50).length,NW=['No','One','Two','Three','Four','Five','Six','Seven','Eight','Nine','Ten','Eleven','Twelve'];
- $('n-headline').textContent=`${NW[n50]||n50} NFL player${n50===1?' has':'s have'} a better-than-even shot at a first All-Pro team`;
- $('n-f-n').textContent=NP.length.toLocaleString();
- $('n-f-auc').textContent=pct(N.metrics.top100||0);
- $('n-stamp').textContent=`Scored on the ${N.season} season through week ${N.weeks} · version of ${N.version_label}`+(N.odds&&N.odds.status==='live'?` · award odds as of ${new Date(N.odds.as_of+'T12:00').toLocaleDateString('en-US',{month:'short',day:'numeric'})}`:'');
- document.querySelectorAll('.nwin').forEach(x=>x.textContent=nwin(true));
- nmovers();
- $('n-poscards').innerHTML=NG.map(g=>NP.find(p=>p.grp===g)).filter(Boolean).map(p=>ncard(p).replace('<div class="meta">',`<div class="meta"><b style="font-weight:600">${esc(npos(p))}</b> · `)).join('');
- $('n-seg').innerHTML=nchipHTML(nfilt);
- $('n-seg').querySelectorAll('button').forEach(b=>b.addEventListener('click',()=>{nfilt=b.dataset.g;nshown=40;$('n-seg').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));ntable()}));
- ntable();nreceipts();nrecord();
- if(!ncur)nshow(NP[0],true);
+ [()=>nboard('all'),
+ ()=>nchips('n-hf','all',g=>nboard(g)),
+ ()=>nchips('n-yf','all',g=>{$('n-ycards').innerHTML=NP.filter(p=>p.exp<=4&&nmatch(p,g)).slice(0,12).map(ncard).join('')||'<p class="lede">No players yet.</p>'}),
+ ()=>nchips('n-lf','all',g=>{$('n-lcards').innerHTML=NP.filter(p=>p.exp>=5&&nmatch(p,g)).slice(0,12).map(ncard).join('')||'<p class="lede">No players yet.</p>'}),
+ function nhero(){
+  const n50=NP.filter(p=>Math.round(p.prob*100)>=50).length,NW=['No','One','Two','Three','Four','Five','Six','Seven','Eight','Nine','Ten','Eleven','Twelve'];
+  $('n-headline').textContent=`${NW[n50]||n50} NFL player${n50===1?' has':'s have'} a better-than-even shot at a first All-Pro team`;
+  $('n-f-n').textContent=NP.length.toLocaleString();
+  $('n-f-auc').textContent=pct(N.metrics.top100||0);
+  $('n-stamp').textContent=`Scored on the ${N.season} season through week ${N.weeks} · version of ${N.version_label}`+(N.odds&&N.odds.status==='live'?` · award odds as of ${new Date(N.odds.as_of+'T12:00').toLocaleDateString('en-US',{month:'short',day:'numeric'})}`:'');
+  document.querySelectorAll('.nwin').forEach(x=>x.textContent=nwin(true));
+ },
+ nmovers,
+ function nposcards(){$('n-poscards').innerHTML=NG.map(g=>NP.find(p=>p.grp===g)).filter(Boolean).map(p=>ncard(p).replace('<div class="meta">',`<div class="meta"><b style="font-weight:600">${esc(npos(p))}</b> · `)).join('')},
+ function nseg(){
+  $('n-seg').innerHTML=nchipHTML(nfilt);
+  $('n-seg').querySelectorAll('button').forEach(b=>b.addEventListener('click',()=>{nfilt=b.dataset.g;nshown=40;$('n-seg').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));ntable()}));
+ },
+ ntable,nreceipts,nrecord,
+ ()=>{if(!ncur)nshow(NP[0],true)}].forEach(safe);
 }
 const NOFF=['QB','RB','WR','TE','OL'],NDEF=['DL','LB','DB'];
 const nmatch=(p,g)=>g==='all'||(g==='off'?NOFF.includes(p.grp):g==='def'?NDEF.includes(p.grp):p.grp===g);
@@ -1072,7 +1077,7 @@ const NLAB={all:'All',off:'Offense',def:'Defense'};
 const NOPTS=['all','off','def',...NG];
 function nchipHTML(cur){return NOPTS.map(g=>`<button type="button" data-g="${g}" aria-pressed="${g===cur}"${g==='def'?' style="margin-right:10px"':''}>${NLAB[g]||g}</button>`).join('')}
 function nchips(id,cur,cb){const el=$(id);el.innerHTML=nchipHTML(cur);el.querySelectorAll('button').forEach(b=>b.addEventListener('click',()=>{el.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));cb(b.dataset.g)}));cb(cur)}
-function nboard(g){const top=NP.filter(p=>nmatch(p,g)).slice(0,10);$('n-board').innerHTML=top.map((p,i)=>`<div class="brow"><i>${g==='all'?p.rank:i+1}</i><span><button type="button" class="nm" data-nfl="${esc(p.id)}" style="color:inherit">${esc(p.player)}</button>${ntag(p)}${nir(p)}</span><em><u style="width:${p.prob*100}%"></u></em><b>${pct(p.prob)}</b></div>`).join('')+`<small>${g==='all'?'':g==='off'?'Offense · ':g==='def'?'Defense · ':esc(N.pos[g])+'s · '}Chance of a first AP All-Pro team (first or second) in the next three votes, starting with this season's</small>`}
+function nboard(g){const top=NP.filter(p=>nmatch(p,g)).slice(0,10);$('n-board').innerHTML=top.map((p,i)=>`<div class="brow"><i>${g==='all'?p.rank:i+1}</i><span><button type="button" class="nm" data-nfl="${esc(p.id)}" style="color:inherit">${esc(p.player)}</button>${ntag(p)}${nir(p)}</span><em><u style="width:${p.prob*100}%"></u></em><b>${pct(p.prob)}</b></div>`).join('')+`<small>${g==='all'?'':g==='off'?'Offense · ':g==='def'?'Defense · ':esc(N.pos[g])+'s · '}Chance of a first AP All-Pro team (first or second) in ${nwin()}</small>`}
 function nrows(){const t=nq.trim().toLowerCase();return NP.filter(p=>nmatch(p,nfilt)&&(!t||p.player.toLowerCase().includes(t)||(p.team||'').toLowerCase().includes(t)))}
 function ntable(){
  const r=nrows(),w=x=>x[1]>=1?'strong':x[1]>=.5?'moderate':'slight';

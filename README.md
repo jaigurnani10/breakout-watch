@@ -65,3 +65,10 @@ Stats from [Basketball-Reference](https://www.basketball-reference.com) (directl
 - A new lock (`docs/archive/nfl-<season>-lock.json`) is created once a new season reaches week 15.
 - Weekly snapshots of every player's stats-model chance go in `docs/archive/nfl-weekly/`; the page shows risers and fallers against the previous week.
 - Injured-reserve status comes from nflverse weekly rosters and is shown on player cards (tested as a model input: no gain, so it doesn't change scores).
+
+### Site check (keeps broken pages off the live site)
+`tests/site_check.py` opens all 20 pages (NBA, NFL and a player card for each) in a real browser at desktop and phone size, and fails on any JavaScript error, "Couldn't load" message, or nearly empty page.
+- It runs on every push (`.github/workflows/check.yml`); a failure shows a red X on the commit and GitHub emails you.
+- The weekly update runs it before saving; if the new data breaks a page, nothing is saved and the live site keeps the previous version.
+- Each section of a page draws on its own, so if one part ever breaks, the rest still shows.
+Run it yourself with `pip install playwright && python -m playwright install chromium && python tests/site_check.py`.
