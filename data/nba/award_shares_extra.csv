@@ -5,3 +5,13 @@ season,award,player,player_id,share,winner,source
 2026,nba roy,Dylan Harper,harpedy01,0.01,False,Basketball-Reference awards_2026 (ROY shares); NBA.com (MIP winner)
 2026,nba roy,Cedric Coward,cowarce01,0.002,False,Basketball-Reference awards_2026 (ROY shares); NBA.com (MIP winner)
 2026,nba mip,Nickeil Alexander-Walker,alexani01,,True,Basketball-Reference awards_2026 (ROY shares); NBA.com (MIP winner)
+2026,nba mvp,Shai Gilgeous-Alexander,gilgesh01,0.939,True,Basketball-Reference awards_2026 (MVP shares)
+2026,nba mvp,Nikola Jokić,jokicni01,0.634,False,Basketball-Reference awards_2026 (MVP shares)
+2026,nba mvp,Victor Wembanyama,wembavi01,0.569,False,Basketball-Reference awards_2026 (MVP shares)
+2026,nba mvp,Luka Dončić,doncilu01,0.25,False,Basketball-Reference awards_2026 (MVP shares)
+2026,nba mvp,Cade Cunningham,cunnica01,0.117,False,Basketball-Reference awards_2026 (MVP shares)
+2026,nba mvp,Jaylen Brown,brownja02,0.089,False,Basketball-Reference awards_2026 (MVP shares)
+2026,nba mvp,Kawhi Leonard,leonaka01,0.001,False,Basketball-Reference awards_2026 (MVP shares)
+2026,nba mvp,Donovan Mitchell,mitchdo01,0.001,False,Basketball-Reference awards_2026 (MVP shares)
+2026,nba dpoy,Victor Wembanyama,wembavi01,1.0,True,Unanimous winner (Bleacher Report); other shares not yet on Basketball-Reference
+2026,nba smoy,Keldon Johnson,johnske04,,True,Winner (Squawka awards page / FOX odds); shares not yet on Basketball-Reference

@@ -18,12 +18,12 @@ START = {"start": 600}
 NBA = {"awards": 1500, "home": 400, "teams": 1500, "watch": 100, "young": 3000, "late": 1000, "risers": 800, "rank": 3000, "draft": 2000,
        "lookup": 800, "compare": 1000, "record": 2000, "receipts": 1000, "methods": 2000}
 NFL = {"nfl": 1500, "nfl/young": 1500, "nfl/late": 1500, "nfl/rank": 3000, "nfl/lookup": 800, "nfl/teams": 1500, "nfl/watch": 100, "nfl/draft": 1500,
-       "nfl/receipts": 2000, "nfl/record": 3000}
+       "nfl/receipts": 2000, "nfl/record": 3000, "nfl/risers": 1500, "nfl/compare": 800, "nfl/methods": 1500}
 # parts that must be filled in: CSS selector -> least number of child elements
 MUST = {"awards": {".awt tbody": 5}, "start": {"#l-nba-b": 5, "#l-nfl-b": 5}, "teams": {"#t-list": 20}, "nfl/teams": {"#nt-list": 20}, "nfl/draft": {"#nd-list": 20},
         "home": {"#board": 5}, "rank": {"[data-v=rank] tbody": 10}, "compare": {"#slots": 1},
         "receipts": {"#rx-status": 1}, "nfl": {"#n-board": 5}, "nfl/rank": {"[data-v=nfl-rank] tbody": 10},
-        "nfl/record": {"#n-past-list": 5}}
+        "nfl/record": {"#n-past-list": 5}, "nfl/risers": {"#nr-sup": 5, "#nr-new": 3}, "nfl/compare": {"#n-ctab tbody": 10}, "nfl/methods": {"#n-s-how .notes": 5}}
 
 
 def serve(root):

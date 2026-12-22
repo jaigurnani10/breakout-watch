@@ -1,15 +1,18 @@
-"""NBA award odds: Rookie of the Year and Most Improved Player.
+"""NBA award odds: MVP, Rookie of the Year, Most Improved, Defensive Player of the Year and Sixth Man.
 
 How it works
-- Learns how voters have actually picked winners, from every vote since 1985 (ROY) / 1986 (MIP), using
+- Learns how voters have actually picked winners, from every vote since 1985 (MIP since 1986), using
   Basketball-Reference season stats and award voting (the same public data collection as the main model).
 - The model is a "conditional logit": within each season it compares the candidates against each other, so the
   win chances in a season always add up to 100%.
 - Mid-season, the rest of the season is simulated: each player's numbers so far can drift (role changes, slumps,
-  improvement) and he plays the remaining games at his current rate. Most Improved also needs 65 games
-  (the rule since 2023-24), so a player who can't reach 65 has no chance, and one who might miss it is discounted.
+  improvement) and he plays the remaining games at his current rate. MVP, Most Improved and Defensive Player
+  need 65 games (the rule since 2023-24), so a player who can't reach 65 has no chance, and one who might miss it is
+  discounted. Sixth Man needs more games off the bench than as a starter.
 - Backtest: every season from 2001 on is predicted by a model trained on all the other seasons (full-season
-  stats), and compared with a simple rule (ROY: the top-scoring rookie; MIP: the biggest jump in points per game).
+  stats), and compared with a simple rule (MVP: the most value by box plus-minus x minutes; ROY: the top-scoring
+  rookie; MIP: the biggest jump in points per game; DPOY: the best defensive plus-minus x minutes; Sixth Man: the
+  top-scoring bench player).
 
 Usage:  python awards.py <Data dir> <out json> [<odds csv>]
 """
@@ -44,7 +47,20 @@ if os.path.exists(os.path.join(FRESH, "per_game.csv")):
     FRESH_NOTE = "weekly scrape"
 if os.path.exists(os.path.join(FRESH, "teams.csv")):
     ft = pd.read_csv(os.path.join(FRESH, "teams.csv")); ft["season"], ft["lg"] = _cur, "NBA"
+    old_d = teams[teams.season == _cur].set_index("abbreviation").d_rtg          # keep a defensive rating if the scrape has none
+    if "d_rtg" not in ft or ft.d_rtg.isna().all(): ft["d_rtg"] = ft.abbreviation.map(old_d)
     teams = pd.concat([teams[teams.season != _cur], ft], ignore_index=True)
+# this season's advanced numbers from the same weekly scrape (written in the same run as per_game.csv)
+if FRESH_NOTE == "weekly scrape" and os.path.exists(os.path.join(FRESH, "fresh.pkl")):
+    fa = pd.read_pickle(os.path.join(FRESH, "fresh.pkl")).drop_duplicates("id").set_index("id")
+    m = adv.season == _cur
+    for col, src in (("ts_percent", "ts"), ("usg_percent", "usg"), ("bpm", "bpm"), ("dbpm", "dbpm"), ("ws_48", "ws48"), ("mp", "mp")):
+        if src in fa: adv.loc[m, col] = adv.loc[m, "player_id"].map(fa[src]).fillna(adv.loc[m, col])
+    new = fa.index.difference(adv.loc[m, "player_id"])                           # players the base data doesn't have yet
+    if len(new):
+        add = pd.DataFrame(dict(season=_cur, lg="NBA", player_id=new, team="?", mp=fa.loc[new, "mp"].values, ts_percent=fa.loc[new, "ts"].values,
+                                usg_percent=fa.loc[new, "usg"].values, bpm=fa.loc[new, "bpm"].values, dbpm=fa.loc[new, "dbpm"].values, ws_48=fa.loc[new, "ws48"].values))
+        adv = pd.concat([adv, add], ignore_index=True)
 # award votes the data collection doesn't have yet (added by hand from Basketball-Reference / NBA.com)
 EXTRA = os.environ.get("AW_EXTRA") or os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "data", "nba", "award_shares_extra.csv")
 if os.path.exists(EXTRA):
@@ -62,13 +78,15 @@ pg, adv = one(pg), one(adv)
 # a traded player's team for the record: the last team he played for
 last_team = (rd("Player Per Game").query("lg=='NBA'").loc[lambda d: ~d.team.astype(str).str.match(r"^(\dTM|TOT)$")]
              .groupby(["season", "player_id"]).team.last())
-df = pg.merge(adv[["season", "player_id", "mp", "per", "ts_percent", "usg_percent", "bpm", "vorp", "ws_48"]], on=["season", "player_id"], how="left")
+df = pg.merge(adv[["season", "player_id", "mp", "per", "ts_percent", "usg_percent", "bpm", "dbpm", "ws_48"]], on=["season", "player_id"], how="left")
 df["tm"] = [last_team.get((s, p), t) for s, p, t in zip(df.season, df.player_id, df.team)]
 df = df.merge(info.drop_duplicates(["season", "player_id"])[["season", "player_id", "experience"]], on=["season", "player_id"], how="left")
 first_season = df.groupby("player_id").season.transform("min")
 df["experience"] = df.experience.fillna((df.season == first_season).map({True: 1.0, False: np.nan}))
 teams = teams.assign(gp=teams.w + teams.l, wpct=teams.w / (teams.w + teams.l))
-df = df.merge(teams[["season", "abbreviation", "gp", "wpct"]].rename(columns={"abbreviation": "tm"}), on=["season", "tm"], how="left")
+teams["drtg_rel"] = teams.d_rtg - teams.groupby("season").d_rtg.transform("mean")
+df = df.merge(teams[["season", "abbreviation", "gp", "wpct", "drtg_rel"]].rename(columns={"abbreviation": "tm"}), on=["season", "tm"], how="left")
+df["drtg_rel"] = df.drtg_rel.fillna(0)
 df["gp"] = df.gp.fillna(df.groupby("season").gp.transform("median")); df["wpct"] = df.wpct.fillna(0.5)
 df["g_frac"] = (df.g / df.gp).clip(0, 1)
 lg_ts = df[df.mp > 500].groupby("season").ts_percent.median()
@@ -97,7 +115,16 @@ df["top5_young"] = ((df.log_pick <= np.log(5)) & (df.experience <= 3)).astype(fl
 
 roy_sh = aw[aw.award == "nba roy"].groupby(["season", "player_id"]).share.max()
 df["prev_roy_share"] = [float(roy_sh.get((S - 1, p), 0.0)) for S, p in zip(df.season, df.player_id)]   # last year's Rookie of the Year vote
-aw = aw[aw.award.isin(["nba roy", "nba mip"])]
+def last_share(award):                                       # last season's vote share (a winner with no share listed counts as 1)
+    t = aw[aw.award == award].copy(); t["share"] = t.share.fillna(t.winner.map({True: 1.0, False: 0.0}))
+    sh = t.groupby(["season", "player_id"]).share.max()
+    return np.array([float(sh.get((S - 1, p), 0.0)) for S, p in zip(df.season, df.player_id)])
+df["prev_mvp_share"], df["prev_dpoy_share"], df["prev_smoy_share"] = last_share("nba mvp"), last_share("nba dpoy"), last_share("nba smoy")
+mvps = aw[(aw.award == "nba mvp") & (aw.winner == True)].groupby("player_id").season.apply(sorted)
+df["n_mvp"] = [sum(1 for s in mvps.get(p, []) if s < S) for p, S in zip(df.player_id, df.season)]
+df["mvp_last"] = [float(S - 1 in mvps.get(p, [])) for p, S in zip(df.player_id, df.season)]   # voter fatigue: won it last year
+AWARDS = ["nba mvp", "nba roy", "nba mip", "nba dpoy", "nba smoy"]
+aw = aw[aw.award.isin(AWARDS)]
 winners = {a: dict(zip(t.season, t.player_id)) for a, t in aw[aw.winner == True].groupby("award")}
 shares = {a: {(s, p): sh for s, p, sh in zip(t.season, t.player_id, t.share)} for a, t in aw.groupby("award")}
 
@@ -134,6 +161,44 @@ def mip_frame(d):
     c["exp_c"] = c.experience.clip(2, 10)
     return c
 MIP_F = ["pts", "d_pts", "d_mpg", "d_ast", "d_reb", "d_usg", "d_bpm", "d_ts", "d_pts_rank", "pts_rank", "exp_c", "age", "g_frac", "wpct", "gap"] + (["top5_young"] if os.environ.get("AW_TOP5", "1") == "1" else []) + (["prev_roy_share"] if os.environ.get("AW_ROYS", "1") == "1" else [])
+
+def value(c):                                            # box plus-minus above replacement x minutes (VORP-like, per 82 games)
+    return (c.bpm.fillna(-2) + 2) * c.mp.fillna(0) / np.maximum(c.gp, 1)
+
+def mvp_frame(d):
+    c = d[(d.mp_per_game >= 25) & ((d.g >= 40) | (d.season == CUR))].copy()
+    c["pts"], c["reb"], c["ast"], c["mpg"] = c.pts_per_game, c.trb_per_game, c.ast_per_game, c.mp_per_game
+    c["bpm_c"] = c.bpm.clip(-5, 15).fillna(-2)
+    c["ws48"] = c.ws_48.clip(-0.1, 0.4).fillna(0)
+    c["ts_c"] = c.ts_rel.clip(-0.15, 0.15).fillna(0)
+    c["val"] = value(c)
+    c["val_rank"] = np.log(rank_desc(c.val, c.season))
+    c["pts_rank"] = np.log(rank_desc(c.pts, c.season))
+    c["seed"] = np.log(c.groupby("season").wpct.rank(ascending=False, method="dense"))   # team's place in the league
+    return c
+MVP_F = ["pts", "reb", "ast", "bpm_c", "ws48", "ts_c", "usg_percent", "g_frac", "wpct", "val_rank", "pts_rank", "seed", "n_mvp", "mvp_last", "prev_mvp_share"]
+
+def dpoy_frame(d):
+    c = d[(d.mp_per_game >= 20) & ((d.g >= 40) | (d.season == CUR))].copy()
+    c["blk"], c["stl"], c["reb"], c["mpg"] = c.blk_per_game, c.stl_per_game, c.trb_per_game, c.mp_per_game
+    c["dbpm_c"] = c.dbpm.clip(-4, 8).fillna(-1)
+    c["dval"] = c.dbpm.fillna(-1) * np.minimum(c.mp.fillna(0), 2400) / 2400
+    c["dval_rank"] = np.log(rank_desc(c.dval, c.season))
+    c["blk_rank"] = np.log(rank_desc(c.blk, c.season))
+    c["stl_rank"] = np.log(rank_desc(c.stl, c.season))
+    return c
+DPOY_F = ["blk", "stl", "reb", "mpg", "dbpm_c", "g_frac", "wpct", "drtg_rel", "dval_rank", "blk_rank", "stl_rank", "prev_dpoy_share"]
+
+def smoy_frame(d):
+    c = d[(d.gs.fillna(0) * 2 < d.g) & (d.mp_per_game >= 12) & ((d.g >= 30) | (d.season == CUR))].copy()   # more games off the bench
+    c["pts"], c["reb"], c["ast"], c["mpg"] = c.pts_per_game, c.trb_per_game, c.ast_per_game, c.mp_per_game
+    c["bpm_c"] = c.bpm.clip(-8, 10).fillna(-4)
+    c["ts_c"] = c.ts_rel.clip(-0.15, 0.15).fillna(0)
+    c["gs_frac"] = (c.gs.fillna(0) / np.maximum(c.g, 1)).clip(0, 0.5)
+    c["pts_rank"] = np.log(rank_desc(c.pts, c.season))
+    c["val_rank"] = np.log(rank_desc(value(c), c.season))
+    return c
+SMOY_F = ["pts", "reb", "ast", "mpg", "bpm_c", "ts_c", "usg_percent", "g_frac", "gs_frac", "wpct", "pts_rank", "val_rank", "prev_smoy_share"]
 
 # ---------------- conditional logit ----------------
 class CLogit:
@@ -182,7 +247,8 @@ def backtest(c, feats, win, base_col, first, lam):
                    fav_calib=dict(n=int(len(b)), fav_p=float(b.pick_p.mean()), fav_won=float((b["rank"] == 1).mean())))
 
 # ---------------- mid-season simulation ----------------
-RAW = ["pts_per_game", "trb_per_game", "ast_per_game", "stl_per_game", "blk_per_game", "mp_per_game", "usg_percent", "bpm", "ts_rel"]
+RAW = ["pts_per_game", "trb_per_game", "ast_per_game", "stl_per_game", "blk_per_game", "mp_per_game", "usg_percent", "bpm", "dbpm", "ws_48", "ts_rel"]
+ADD = {"bpm": 8, "dbpm": 4, "ws_48": 0.15, "ts_rel": 0.08}            # these drift by an amount, not a percentage
 def simulate(cur, frame_fn, model, needs65):
     """cur: this season's rows (all players, so ranks can be recomputed). Returns win chances and the chance of 65 games."""
     played = cur.gp.values
@@ -199,11 +265,13 @@ def simulate(cur, frame_fn, model, needs65):
         w_old = cur.g.values / np.maximum(G, 1)
         for col in RAW:
             x = cur[col].values.astype(float)
-            fut = x * (1 + drift) if col not in ("bpm", "ts_rel") else x + drift * (8 if col == "bpm" else 0.08)
+            fut = x * (1 + drift) if col not in ADD else x + drift * ADD[col]
             sim[col] = np.where(G > 0, w_old * x + (1 - w_old) * fut, x)
-        sim["g"] = G; sim["g_frac"] = (G / 82).clip(0, 1)
+        sim["g"] = G; sim["g_frac"] = (G / 82).clip(0, 1); sim["gp"] = 82
+        sim["gs"] = cur.gs.fillna(0).values * G / np.maximum(cur.g.values, 1)     # keeps starting the same share of games
         sim["mp"] = sim.mp_per_game * G
-        team_w = cur.wpct.values + rng.normal(0, 0.08, len(cur)) * np.sqrt(rem / 82)
+        tn = {t: rng.normal(0, 0.08) for t in set(cur.tm)}                        # one record change per team, shared by its players
+        team_w = cur.wpct.values + np.array([tn[t] for t in cur.tm]) * np.sqrt(rem / 82)
         sim["wpct"] = team_w.clip(0, 1)
         f = frame_fn(sim)
         s = model.score(f)
@@ -212,13 +280,16 @@ def simulate(cur, frame_fn, model, needs65):
         if np.isfinite(s).any():
             i = np.argmax(s + rng.gumbel(size=len(s)))                 # voters' own noise, as in the fitted model
             wins[base.index.get_loc(f.index.values[i])] += 1
-        elig[[base.index.get_loc(i) for i in f.index.values[f.g.values >= 65]]] += 1
+        elig += G >= 65                                                     # every player, not just this run's candidates
     return wins / SIMS, elig / SIMS
 
 # ---------------- run ----------------
 out = dict(season=CUR, generated=str(dt.date.today()), sims=SIMS, drift=DRIFT, stats_from=FRESH_NOTE, awards={})
-cfg = {"roy": ("nba roy", roy_frame, ROY_F, "pts", 2001, False, "Rookie of the Year"),
-       "mip": ("nba mip", mip_frame, MIP_F, "d_pts", 2001, True, "Most Improved Player")}
+cfg = {"mvp": ("nba mvp", mvp_frame, MVP_F, "val", 2001, True, "Most Valuable Player"),
+       "roy": ("nba roy", roy_frame, ROY_F, "pts", 2001, False, "Rookie of the Year"),
+       "mip": ("nba mip", mip_frame, MIP_F, "d_pts", 2001, True, "Most Improved Player"),
+       "dpoy": ("nba dpoy", dpoy_frame, DPOY_F, "dval", 2001, True, "Defensive Player of the Year"),
+       "smoy": ("nba smoy", smoy_frame, SMOY_F, "pts", 2001, False, "Sixth Man of the Year")}
 odds = pd.read_csv(ODDS) if ODDS and os.path.exists(ODDS) else None
 for key, (aname, fn, feats, basecol, first, needs65, title) in cfg.items():
     win = winners[aname]
@@ -258,14 +329,18 @@ for key, (aname, fn, feats, basecol, first, needs65, title) in cfg.items():
             if key == "mip" and r.prev_as > 0: why = "a past All-Star: no past All-Star has ever won Most Improved"
             elif key == "mip" and pd.isna(r.pts_per_game_prev): why = "no earlier season to compare with"
             elif key == "roy" and r.experience != 1: why = "not a rookie"
+            elif key == "smoy" and r.gs * 2 >= r.g: why = "has started at least half his games, so he isn't eligible"
+            elif key in ("mvp", "dpoy"): why = "not playing enough minutes to be a candidate"
         not_in.append(dict(player=nm, why=why, **ob[nm]))
     out["awards"][key] = dict(
         title=title, needs65=needs65, lam=lam, metrics=m, not_in=not_in, coef=[[f, round(float(b), 3)] for f, b in coef],
         backtest=[dict(season=int(r.season), winner=r.winner, p=round(r.p_win, 3), rank=int(r["rank"]), pick=r.pick) for _, r in bt.iterrows()],
         players=[dict(id=r.player_id, player=r.player, team=r.tm, age=None if pd.isna(r.age) else int(r.age), g=int(r.g), team_g=int(r.gp),
                       pts=round(float(r.pts_per_game), 1), reb=round(float(r.trb_per_game), 1), ast=round(float(r.ast_per_game), 1),
-                      d_pts=None if key == "roy" else round(float(r.pts_per_game - r.pts_per_game_prev), 1),
-                      prev_pts=None if key == "roy" else round(float(r.pts_per_game_prev), 1),
+                      stl=round(float(r.stl_per_game), 1), blk=round(float(r.blk_per_game), 1), gs=int(r.gs) if pd.notna(r.gs) else None,
+                      rec=round(float(r.wpct), 3), bpm=None if pd.isna(r.bpm) else round(float(r.bpm), 1),
+                      d_pts=None if key != "mip" else round(float(r.pts_per_game - r.pts_per_game_prev), 1),
+                      prev_pts=None if key != "mip" else round(float(r.pts_per_game_prev), 1),
                       pick=None if key != "roy" or r.log_pick >= np.log(61) - 1e-9 else int(round(np.exp(r.log_pick))),
                       p=round(float(r.p_sim), 3), p_today=round(float(r.p_today), 3),
                       p65=None if not needs65 else round(float(r.p65), 3), **ob.get(r.player, {}))
@@ -279,15 +354,20 @@ ARCH = os.path.join(os.path.dirname(os.path.abspath(OUT)), "archive")
 os.makedirs(ARCH, exist_ok=True)
 team_g = int(teams[teams.season == CUR].gp.median()) if (teams.season == CUR).any() else 0
 out["team_games"] = team_g
-def snapshot():
+def snapshot(keys):
     return dict(season=CUR, locked=str(dt.date.today()), team_games=team_g,
-                awards={k: [dict(id=p["id"], player=p["player"], p=p["p"]) for p in a["players"]] for k, a in out["awards"].items()})
+                awards={k: [dict(id=p["id"], player=p["player"], p=p["p"]) for p in out["awards"][k]["players"]] for k in keys})
+import glob, re as _re
 locks = []
 for tag, due in (("early", True), ("final", team_g >= 78)):
-    f = os.path.join(ARCH, f"nba-awards-{CUR}-{tag}.json")
-    if not os.path.exists(f) and due:
-        json.dump(snapshot(), open(f, "w"), separators=(",", ":"))
-    if os.path.exists(f):
+    files = sorted(glob.glob(os.path.join(ARCH, f"nba-awards-{CUR}-{tag}*.json")), key=lambda f: (len(f), f))
+    have = set()
+    for f in files: have |= set(json.load(open(f))["awards"])
+    missing = [k for k in out["awards"] if k not in have]       # an award added mid-season gets its own lock; old ones are never edited
+    if missing and due:
+        f = os.path.join(ARCH, f"nba-awards-{CUR}-{tag}" + (f"-{len(files) + 1}" if files else "") + ".json")
+        json.dump(snapshot(missing), open(f, "w"), separators=(",", ":")); files.append(f)
+    for f in files:
         L = json.load(open(f)); L["file"] = os.path.basename(f)[:-5]; L["tag"] = tag; locks.append(L)
 graded = {}
 for key, (aname, *_r) in cfg.items():
@@ -296,11 +376,12 @@ for key, (aname, *_r) in cfg.items():
     wn = df[(df.season == CUR) & (df.player_id == w)].player
     graded[key] = dict(winner=wn.iloc[0] if len(wn) else w, locks=[])
     for L in locks:
-        lst = L["awards"].get(key, [])
+        if key not in L["awards"]: continue
+        lst = L["awards"][key]
         hit = next((i for i, x in enumerate(lst) if x["id"] == w), None)
         graded[key]["locks"].append(dict(tag=L["tag"], locked=L["locked"], rank=None if hit is None else hit + 1,
                                          p=None if hit is None else lst[hit]["p"], favorite=lst[0]["player"] if lst else None))
-out["locks"] = [dict(file=L["file"], tag=L["tag"], locked=L["locked"], team_games=L.get("team_games")) for L in locks]
+out["locks"] = [dict(file=L["file"], tag=L["tag"], locked=L["locked"], team_games=L.get("team_games"), awards=sorted(L["awards"])) for L in locks]
 out["graded"] = graded
 json.dump(out, open(OUT, "w"), separators=(",", ":"))
 print("wrote", OUT)

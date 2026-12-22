@@ -87,7 +87,7 @@ button,input,select{font:inherit}
 .sport a{color:#fff;text-decoration:none;font:700 15px Barlow,sans-serif;padding:5px 14px;border-radius:999px;opacity:.8}
 .sport a[aria-current=true]{background:#fff;color:var(--orange);opacity:1}
 .topbar nav[hidden]{display:none!important}
-.irtag{font:600 10px/1 inherit;letter-spacing:.04em;text-transform:uppercase;color:#b3261e;border:1px solid currentColor;border-radius:4px;padding:2px 4px;margin-left:6px;vertical-align:2px}.mvgrid{display:grid;grid-template-columns:1fr 1fr;gap:28px}@media(max-width:700px){.mvgrid{grid-template-columns:1fr}}.comps{margin-top:22px}.comps h4{margin:0 0 4px;font-size:16px}.comps .rk .pst{font:600 15px Barlow,sans-serif}
+.rr small.irtag{display:inline-block;width:auto;margin:0 0 0 6px}.irtag{font:600 10px/1 inherit;letter-spacing:.04em;text-transform:uppercase;color:#b3261e;border:1px solid currentColor;border-radius:4px;padding:2px 4px;margin-left:6px;vertical-align:2px}.mvgrid{display:grid;grid-template-columns:1fr 1fr;gap:28px}@media(max-width:700px){.mvgrid{grid-template-columns:1fr}}.comps{margin-top:22px}.comps h4{margin:0 0 4px;font-size:16px}.comps .rk .pst{font:600 15px Barlow,sans-serif}
 .brand{color:inherit;text-decoration:none}
 .lgrid{display:grid;grid-template-columns:1fr 1fr;gap:22px}@media(max-width:820px){.lgrid{grid-template-columns:1fr}}
 .lcard{border:1px solid var(--line);border-radius:14px;padding:20px 22px;border-top:6px solid #d9541e}.lcard.lnfl{border-top-color:#2f7d32}
@@ -100,6 +100,7 @@ button,input,select{font:inherit}
 .wbtn{font:600 14px Barlow,sans-serif;border:1px solid var(--line);background:none;color:inherit;border-radius:999px;padding:6px 12px;cursor:pointer}.wbtn[aria-pressed=true]{background:#f2b705;border-color:#f2b705;color:#17120f}
 .wx{border:0;background:none;color:var(--mute);cursor:pointer;font-size:18px;padding:4px 8px}
 body.landing .mbtn{display:none}body.landing #foot-nba,body.landing #foot-nfl{display:none}.lhero p{max-width:760px;font-size:19px}
+.awj{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 4px}.awj a{border:1px solid var(--line);border-radius:999px;padding:5px 12px;font-weight:600;font-size:14px;text-decoration:none;color:var(--ink)}.awj a:hover{border-color:var(--ink)}.awg{scroll-margin-top:90px}
 .awt{width:100%;border-collapse:collapse;margin-top:10px}.awt th{font:600 13px Barlow,sans-serif;color:var(--mute);text-align:right;padding:6px 8px;border-bottom:1px solid var(--line)}.awt th:first-child,.awt td:first-child{text-align:left}
 .awt td{padding:9px 8px;border-bottom:1px solid var(--line);text-align:right;vertical-align:middle}.awt td b{font:700 19px "Barlow Condensed",sans-serif}.awt small{color:var(--mute)}
 .awt .bar{display:inline-block;height:8px;border-radius:4px;background:var(--orange);vertical-align:middle;margin-right:6px}.awt .bar.m{background:var(--mute)}
@@ -125,9 +126,9 @@ body.nfl .sport a[aria-current=true]{color:var(--hero)}
 <div class="ng"><span class="gl">Tools</span><a href="#lookup">Player lookup</a><a href="#compare">Compare</a><a href="#teams">Teams</a><a href="#watch">Watchlist</a></div>
 <div class="ng"><span class="gl">About</span><a href="#record">Track record</a><a href="#receipts">Receipts</a><a href="#methods">Methods</a></div>
 </nav><nav aria-label="NFL pages" id="pages-nfl" hidden>
-<div class="ng"><span class="gl">Players</span><a href="#nfl">Overview</a><a href="#nfl/young">Young breakouts</a><a href="#nfl/late">Late bloomers</a><a href="#nfl/rank">Full ranking</a><a href="#nfl/draft">Re-draft</a></div>
-<div class="ng"><span class="gl">Tools</span><a href="#nfl/lookup">Player lookup</a><a href="#nfl/teams">Teams</a><a href="#nfl/watch">Watchlist</a></div>
-<div class="ng"><span class="gl">About</span><a href="#nfl/receipts">Receipts</a><a href="#nfl/record">Track record &amp; methods</a></div>
+<div class="ng"><span class="gl">Players</span><a href="#nfl">Overview</a><a href="#nfl/young">Young breakouts</a><a href="#nfl/late">Late bloomers</a><a href="#nfl/risers">Risers &amp; fallers</a><a href="#nfl/rank">Full ranking</a><a href="#nfl/draft">Re-draft</a></div>
+<div class="ng"><span class="gl">Tools</span><a href="#nfl/lookup">Player lookup</a><a href="#nfl/compare">Compare</a><a href="#nfl/teams">Teams</a><a href="#nfl/watch">Watchlist</a></div>
+<div class="ng"><span class="gl">About</span><a href="#nfl/record">Track record</a><a href="#nfl/receipts">Receipts</a><a href="#nfl/methods">Methods</a></div>
 </nav></div></div>
 <div class="view" data-v="start" hidden>
 <header class="band hero lhero"><div class="wrap">
@@ -190,14 +191,15 @@ body.nfl .sport a[aria-current=true]{color:var(--hero)}
 </div>
 <div class="view" data-v="awards" hidden>
 <section class="band"><div class="wrap">
- <h2>Awards race: Rookie of the Year and Most Improved</h2>
+ <h2>Awards race: MVP, Rookie of the Year and more</h2>
  <p class="lede">A model that learned from every vote since 1985 picks each winner from the numbers, then plays out the rest of the season thousands of times. Next to it: what the betting market says. Both lists are locked and graded when the awards are announced.</p>
  <p class="note" id="aw-stamp"></p>
+ <nav class="awj" id="aw-jump" aria-label="Awards"></nav>
  <div id="aw-body"><p class="lede">Loading…</p></div>
  <div class="dx" id="aw-how" style="margin-top:34px">
-  <div><h4>How it picks</h4><p>For each award it compares the season's candidates against each other, the way voters do, using points, rebounds, assists, minutes, efficiency, games played, team record and, for Rookie of the Year, draft slot. Most Improved looks at the jump from his last full season and leaves out past All-Stars (none has ever won it).</p></div>
+  <div><h4>How it picks</h4><p>For each award it compares the season's candidates against each other, the way voters do, using points, rebounds, assists, minutes, efficiency, box plus-minus, games played and team record. MVP also weighs where his team ranks in the league and whether he won last year (voters rarely repeat without a reason). Defensive Player uses blocks, steals, defensive plus-minus and team defense. Sixth Man only counts players who've come off the bench in most games. Rookie of the Year adds draft slot. Most Improved looks at the jump from his last full season and leaves out past All-Stars (none has ever won it).</p></div>
   <div><h4>Mid-season</h4><p>The rest of the season is simulated: each player keeps playing at about his current rate, but his numbers can still move (about ±26% a quarter of the way in, less as the season goes) and he can miss games. That range is an assumption: there's no free history of mid-season stats to fit it on.</p></div>
-  <div><h4>The 65-game rule</h4><p>Most Improved needs 65 games (Rookie of the Year doesn't). The "65 games" column is how often he got there in the simulations. Games under 20 minutes can also not count; the model can't see minutes per game, so treat that column as an upper bound.</p></div>
+  <div><h4>The 65-game rule</h4><p>MVP, Defensive Player and Most Improved need 65 games (Rookie of the Year and Sixth Man don't). The "65 games" column is how often he got there in the simulations. Games under 20 minutes can also not count; the model can't see minutes per game, so treat that column as an upper bound.</p></div>
   <div><h4>Model vs market</h4><p>The market price is the bookmakers' odds with their margin taken out, shown for comparison only: it isn't used by the model. Markets also price reputation and expected growth, which the model doesn't see.</p></div>
  </div>
 </div></section>
@@ -633,6 +635,7 @@ td.n{font-variant-numeric:tabular-nums}
   <h2>This week's risers and fallers</h2>
   <p class="lede" id="n-move-l"></p>
   <div class="mvgrid"><div><h3>Rising</h3><div class="rc" id="n-up"></div></div><div><h3>Falling</h3><div class="rc" id="n-dn"></div></div></div>
+  <p class="note"><a href="#nfl/risers">All risers and fallers, by position and since last season →</a></p>
  </div>
 </section>
 </div>
@@ -708,6 +711,61 @@ td.n{font-variant-numeric:tabular-nums}
 </section>
 </div>
 
+<div class="view" data-v="nfl-methods" hidden>
+<section class="band vhead" id="n-s-how">
+ <div class="wrap">
+  <h2>How the NFL model works</h2>
+  <p class="lede">What it predicts, what it reads and what it can't see. For how well it does, see the <a href="#nfl/record">track record</a>.</p>
+  <div class="notes">
+   <div><h3>What it predicts</h3><p>The chance a player makes the AP All-Pro first or second team for the first time in the next three votes. During the season that window starts with the vote on the season being played (announced in January). Once that vote is in, the site rolls over: the window becomes the next three seasons' votes, scored on the season just finished, until the new season starts. Once a player is named, he leaves the list.</p></div>
+   <div><h3>Who it scores</h3><p>Players in their first eleven seasons with at least 150 snaps this season, at quarterback, running back, receiver, tight end, offensive line, defensive line, linebacker/edge and defensive back. Kickers, punters, returners and fullbacks are left out.</p></div>
+   <div><h3>What it reads</h3><p>Draft slot (it counts in a player's first three seasons, then fades out, so a proven late pick isn't marked down for where he was drafted), team record and point margin (weighted extra for quarterbacks, where voters lean hardest on winning), age and experience, snap share and starts, combine testing compared with others at the position, production per game at the player's position (pass rush, ball production, targets, yards, efficiency and more), and where he ranks at his position this season, since voters pick only the top two or three at each spot. Each stat is compared with others at the same position that season. Tackle counts are left out: they mostly pile up on bad defenses.</p></div>
+   <div><h3>How it scores</h3><p>The same approach as the NBA model: a logistic regression and a gradient-boosted model, combined and calibrated on seasons neither trained on. Trained on every season from 2001 to 2023; the 2019–2023 seasons were held out for testing. Snap counts start in 2013, so for 2001–2012 a player's role comes from weekly depth charts (games started) instead; those start in 2001, which is why earlier seasons aren't used. All-Pro teams go back to 1991, so even a 2001 veteran's earlier selections are known.</p></div>
+   <div><h3>Reasons</h3><p>"Pushed up by" and "held down by" come from the logistic half of the model, compared with others at the same position this season. "Typical for" is how often players at that position, career stage and draft range became first-time All-Pros historically.</p></div>
+   <div id="n-oddsm"><h3>Award odds (the "+odds" tag)</h3><p>Players in the betting markets for MVP, Offensive Player of the Year or Defensive Player of the Year get an extra step. Since 2003, winners of those awards were named All-Pro the same season 69 of 70 times, so a strong chance to win one is close to a guaranteed All-Pro spot. We take each player's chance to win from sportsbook odds (with the bookmaker's margin removed) and combine it with the stats model. Those players are marked "+odds" and their stats-only number is always shown next to it. Odds aren't part of the trained model: past mid-season odds aren't available to test on. If the odds file goes more than three weeks without an update, the site falls back to the stats model.</p></div>
+   <div><h3>What it can't see</h3><p>Offensive linemen and coverage defenders are hard to judge from public box scores, so their scores lean on snaps and draft slot. It also can't see scheme, coaching changes or injuries, and award races come in only through the odds step above. Pro Bowl selections switch on once each season's roster is named in late December: in testing, this season's Pro Bowl picks made the model clearly better (top-100 hit rate 55% → 58%), but past Pro Bowls alone didn't, so until the roster is out they aren't used. All-Pro voting also rewards reputation, which adds noise.</p></div>
+   <div><h3>Data</h3><p>Stats, snap counts, depth charts, draft and combine data from <a href="https://github.com/nflverse">nflverse</a> (updated weekly in season). All-Pro teams from <a href="https://www.pro-football-reference.com">Pro-Football-Reference</a>.</p></div>
+  </div>
+  <p class="note" id="n-arch"></p>
+ </div>
+</section>
+</div>
+
+<div class="view" data-v="nfl-risers" hidden>
+<section class="band vhead">
+ <div class="wrap">
+  <h2>Risers &amp; fallers</h2>
+  <p class="lede">Who has moved the most. All changes use the stats model only, so award betting odds don't move anyone here: it's all on-field.</p>
+  <div class="tools"><div class="seg" role="group" aria-label="Position" id="nr-pos"></div></div>
+  <h3 style="margin-top:28px">Since last season</h3>
+  <p class="lede" id="nr-season-l"></p>
+  <div class="mvgrid"><div><h4>Rising</h4><div class="rc" id="nr-sup"></div></div><div><h4>Falling</h4><div class="rc" id="nr-sdn"></div></div></div>
+  <h3 style="margin-top:34px">This week</h3>
+  <p class="lede" id="nr-week-l"></p>
+  <div class="mvgrid"><div><h4>Rising</h4><div class="rc" id="nr-wup"></div></div><div><h4>Falling</h4><div class="rc" id="nr-wdn"></div></div></div>
+  <h3 style="margin-top:34px">Breaking in</h3>
+  <p class="lede">Rookies and others with no score last season, highest first.</p>
+  <div class="rc" id="nr-new"></div>
+ </div>
+</section>
+</div>
+
+<div class="view" data-v="nfl-compare" hidden>
+<section class="band cmp vhead">
+ <div class="wrap">
+  <h2>Compare players</h2>
+  <p class="lede">Pick up to three players to line up their chances, roles, numbers and what's driving each score.</p>
+  <datalist id="n-cdl"></datalist>
+  <div class="slots" id="n-slots"></div>
+  <div class="presets" id="n-presets"></div>
+  <div class="cgrid">
+   <div id="n-ctab"></div>
+   <div><div class="dh">Chance over time</div><div id="n-cchart"></div><p class="note">Each point is what the model would have said after that season. "Now" is this season so far, stats model only.</p></div>
+  </div>
+ </div>
+</section>
+</div>
+
 <div class="view" data-v="nfl-record" hidden>
 <section class="band vhead" id="n-s-rec">
  <div class="wrap">
@@ -733,22 +791,7 @@ td.n{font-variant-numeric:tabular-nums}
   <div class="chips" id="n-caught"></div>
  </div>
 </section>
-<section class="band" id="n-s-how">
- <div class="wrap">
-  <h2>How the NFL model works</h2>
-  <div class="notes">
-   <div><h3>What it predicts</h3><p>The chance a player makes the AP All-Pro first or second team for the first time in the next three votes. During the season that window starts with the vote on the season being played (announced in January). Once that vote is in, the site rolls over: the window becomes the next three seasons' votes, scored on the season just finished, until the new season starts. Once a player is named, he leaves the list.</p></div>
-   <div><h3>Who it scores</h3><p>Players in their first eleven seasons with at least 150 snaps this season, at quarterback, running back, receiver, tight end, offensive line, defensive line, linebacker/edge and defensive back. Kickers, punters, returners and fullbacks are left out.</p></div>
-   <div><h3>What it reads</h3><p>Draft slot (it counts in a player's first three seasons, then fades out, so a proven late pick isn't marked down for where he was drafted), team record and point margin (weighted extra for quarterbacks, where voters lean hardest on winning), age and experience, snap share and starts, combine testing compared with others at the position, production per game at the player's position (pass rush, ball production, targets, yards, efficiency and more), and where he ranks at his position this season, since voters pick only the top two or three at each spot. Each stat is compared with others at the same position that season. Tackle counts are left out: they mostly pile up on bad defenses.</p></div>
-   <div><h3>How it scores</h3><p>The same approach as the NBA model: a logistic regression and a gradient-boosted model, combined and calibrated on seasons neither trained on. Trained on every season from 2001 to 2023; the 2019–2023 seasons were held out for testing. Snap counts start in 2013, so for 2001–2012 a player's role comes from weekly depth charts (games started) instead; those start in 2001, which is why earlier seasons aren't used. All-Pro teams go back to 1991, so even a 2001 veteran's earlier selections are known.</p></div>
-   <div><h3>Reasons</h3><p>"Pushed up by" and "held down by" come from the logistic half of the model, compared with others at the same position this season. "Typical for" is how often players at that position, career stage and draft range became first-time All-Pros historically.</p></div>
-   <div id="n-oddsm"><h3>Award odds (the "+odds" tag)</h3><p>Players in the betting markets for MVP, Offensive Player of the Year or Defensive Player of the Year get an extra step. Since 2003, winners of those awards were named All-Pro the same season 69 of 70 times, so a strong chance to win one is close to a guaranteed All-Pro spot. We take each player's chance to win from sportsbook odds (with the bookmaker's margin removed) and combine it with the stats model. Those players are marked "+odds" and their stats-only number is always shown next to it. Odds aren't part of the trained model: past mid-season odds aren't available to test on. If the odds file goes more than three weeks without an update, the site falls back to the stats model.</p></div>
-   <div><h3>What it can't see</h3><p>Offensive linemen and coverage defenders are hard to judge from public box scores, so their scores lean on snaps and draft slot. It also can't see scheme, coaching changes or injuries, and award races come in only through the odds step above. Pro Bowl selections switch on once each season's roster is named in late December: in testing, this season's Pro Bowl picks made the model clearly better (top-100 hit rate 55% → 58%), but past Pro Bowls alone didn't, so until the roster is out they aren't used. All-Pro voting also rewards reputation, which adds noise.</p></div>
-   <div><h3>Data</h3><p>Stats, snap counts, depth charts, draft and combine data from <a href="https://github.com/nflverse">nflverse</a> (updated weekly in season). All-Pro teams from <a href="https://www.pro-football-reference.com">Pro-Football-Reference</a>.</p></div>
-  </div>
-  <p class="note" id="n-arch"></p>
- </div>
-</section>
+
 </div>
 
 <style>
@@ -1149,26 +1192,109 @@ function lnfl(){const n=NP.filter(p=>Math.round(p.prob*100)>=50).length;
  $('l-nfl-b').innerHTML=lboard(NP,p=>'#nfl/p/'+encodeURIComponent(p.id));
  const S=N.past_summary;$('l-nfl-r').textContent=S?`${S.top10} of ${S.top10_n} of its past top-10 picks (${S.first}–${S.last_closed}) became All-Pros.`:''}
 
+
+// ===================== NFL risers & fallers =====================
+let nrg='all';
+const nsm=p=>p.model!=null?p.model:p.prob;            // stats-model chance (no award odds)
+function nrisers(){
+ if(!$('nr-pos').innerHTML){$('nr-pos').innerHTML=['all',...NG].map(g=>`<button type="button" data-g="${g}" aria-pressed="${g===nrg}">${g==='all'?'All':esc(N.pos[g]||g)}</button>`).join('');
+  $('nr-pos').querySelectorAll('button').forEach(b=>b.addEventListener('click',()=>{nrg=b.dataset.g;$('nr-pos').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));nrisers()}))}
+ const ok=p=>nrg==='all'||p.grp===nrg,L=NP.filter(ok);
+ const row=(p,d,sub)=>`<div class="rr rr2"><div><b><a href="#nfl/p/${encodeURIComponent(p.id)}">${esc(p.player)}</a></b>${nir(p)}<small>${esc(p.team)} · ${esc(p.pos||p.grp)} · ${sub}</small></div><div class="rk" style="color:var(${d>0?'--blue':'--orange'})">${d>0?'▲':'▼'}${Math.abs(Math.round(d*100))}</div></div>`;
+ const S=L.filter(p=>p.prev!=null).map(p=>({p,d:nsm(p)-p.prev}));
+ $('nr-season-l').textContent=`Change from his score after the ${N.season-1} season to now (${N.season} through week ${N.weeks}), in percentage points.`;
+ $('nr-sup').innerHTML=S.filter(x=>x.d>=.01).sort((a,b)=>b.d-a.d).slice(0,15).map(x=>row(x.p,x.d,`${pct(x.p.prev)} → ${pct(nsm(x.p))}`)).join('')||'<small>No big risers here.</small>';
+ $('nr-sdn').innerHTML=S.filter(x=>x.d<=-.01).sort((a,b)=>a.d-b.d).slice(0,15).map(x=>row(x.p,x.d,`${pct(x.p.prev)} → ${pct(nsm(x.p))}`)).join('')||'<small>No big fallers here.</small>';
+ const Wk=L.filter(p=>p.wk!=null&&Math.abs(p.wk)>=.01);
+ const W=N.weekly;
+ if(!Wk.length){$('nr-week-l').textContent=W?'Nobody here moved a full point this week.':`Week-to-week changes appear once two weeks of scores are saved. The first was saved after week ${N.weeks}, so next week's update will fill this in.`;$('nr-wup').innerHTML=$('nr-wdn').innerHTML=''}
+ else{$('nr-week-l').textContent=W?`From week ${W.prev_week} to week ${W.week}.`:'Since last week.';
+  $('nr-wup').innerHTML=Wk.filter(p=>p.wk>0).sort((a,b)=>b.wk-a.wk).slice(0,15).map(p=>row(p,p.wk,'now '+pct(nsm(p)))).join('')||'<small>No risers here.</small>';
+  $('nr-wdn').innerHTML=Wk.filter(p=>p.wk<0).sort((a,b)=>a.wk-b.wk).slice(0,15).map(p=>row(p,p.wk,'now '+pct(nsm(p)))).join('')||'<small>No fallers here.</small>'}
+ $('nr-new').innerHTML=L.filter(p=>p.prev==null).sort((a,b)=>nsm(b)-nsm(a)).slice(0,12).map(p=>`<div class="rr rr2"><div><b><a href="#nfl/p/${encodeURIComponent(p.id)}">${esc(p.player)}</a></b><small>${esc(p.team)} · ${esc(p.pos||p.grp)} · ${ord(p.exp)} season · ${p.pick?'pick '+p.pick:'undrafted'}</small></div><div class="rk">${pct(nsm(p))}</div></div>`).join('')||'<small>None at this position.</small>';
+}
+
+// ===================== NFL compare =====================
+let NCS=[null,null,null];const NCC=['var(--orange)','var(--blue)','#8a5cc8'];
+const nlab=p=>`${p.player} (${p.team} ${p.pos||p.grp})`;
+function ncInit(){
+ if(ncInit.done){ncDraw();return}ncInit.done=true;
+ $('n-cdl').innerHTML=NP.map(p=>`<option value="${esc(nlab(p))}"></option>`).join('');
+ const find=v=>{v=v.trim();return NP.find(p=>nlab(p)===v)||NP.find(p=>p.player.toLowerCase()===v.toLowerCase())};
+ $('n-slots').innerHTML=[0,1,2].map(i=>`<div class="slot" style="--c:${NCC[i]}"><label for="n-cs${i}">Player ${i+1}</label><input id="n-cs${i}" list="n-cdl" autocomplete="off" placeholder="Type a name"><button type="button" class="x" data-i="${i}" aria-label="Clear player ${i+1}">×</button></div>`).join('');
+ [0,1,2].forEach(i=>{const el=$('n-cs'+i);el.addEventListener('change',()=>{const p=find(el.value);if(p){NCS[i]=p;el.value=nlab(p)}else if(!el.value.trim())NCS[i]=null;ncDraw()})});
+ $('n-slots').querySelectorAll('.x').forEach(b=>b.addEventListener('click',()=>{NCS[+b.dataset.i]=null;$('n-cs'+b.dataset.i).value='';ncDraw()}));
+ const top=(g,n)=>NP.filter(p=>!g||p.grp===g).slice(0,n);
+ const pre=[['Top 3 overall',top(null,3)],...['QB','RB','WR','TE','DL','LB','DB'].map(g=>[`Top ${esc(N.pos[g]||g).toLowerCase()}`,top(g,3)])].filter(x=>x[1].length>=2);
+ $('n-presets').innerHTML=pre.map(([n],i)=>`<button type="button" data-p="${i}">${n}</button>`).join('');
+ $('n-presets').querySelectorAll('button').forEach(b=>b.addEventListener('click',()=>{const l=pre[+b.dataset.p][1];NCS=[l[0]||null,l[1]||null,l[2]||null];ncFill();ncDraw()}));
+ NCS=[NP[0]||null,NP[1]||null,null];ncFill();ncDraw();
+}
+function ncFill(){[0,1,2].forEach(i=>$('n-cs'+i).value=NCS[i]?nlab(NCS[i]):'')}
+function ncDraw(){
+ const ps=NCS.map((p,i)=>p?{p,c:NCC[i]}:null).filter(Boolean);
+ if(!ps.length){$('n-ctab').innerHTML='<p class="lede">Pick a player above.</p>';$('n-cchart').innerHTML='';return}
+ const anyOdds=ps.some(x=>x.p.odds);
+ const R=[['Chance',p=>p.prob,'hi',v=>pct(v)+''],
+  ...(anyOdds?[['Stats model only',p=>nsm(p),'hi',v=>pct(v)]]:[]),
+  ['Overall rank',p=>p.rank,'lo',v=>'#'+v],['Rank at position',p=>p.grank,'lo',v=>v==null?'—':'#'+v],
+  ['Last season',p=>p.prev,'hi',v=>v==null?'—':pct(v)],['This week',p=>p.wk,'hi',v=>v==null?'—':(v>0?'▲':v<0?'▼':'')+Math.abs(Math.round(v*100))],
+  ['Position',p=>p.pos||p.grp,null],['Team',p=>p.team,null],['Age',p=>p.age,null,v=>v??'—'],['Season',p=>p.exp,null,v=>ord(v)],
+  ['Drafted',p=>p.pick,null,v=>v?'pick '+v:'undrafted'],['Snap share',p=>p.share,'hi',v=>v==null?'—':pct(v)],['Games',p=>p.games,null,v=>v??'—']];
+ const stl=[];ps.forEach(x=>(x.p.stats||[]).forEach(s=>{if(!stl.includes(s[0]))stl.push(s[0])}));
+ stl.forEach(l=>R.push([l,p=>{const s=(p.stats||[]).find(s=>s[0]===l);return s?s[1]:null},null,v=>v==null?'—':esc(String(v))]));
+ R.push(['Pushed up by',p=>p.drivers?p.drivers.up.map(x=>x[0]).join(', '):'',null,v=>v?esc(v):'—'],['Held down by',p=>p.drivers?p.drivers.down.map(x=>x[0]).join(', '):'',null,v=>v?esc(v):'—'],
+  ['Typical for',p=>p.baseline&&p.baseline.rate!=null?`${pct(p.baseline.rate)} for ${p.baseline.label}`:'',null,v=>v?esc(v):'—'],
+  ['Closest past player',p=>p.comps&&p.comps[0]?`${p.comps[0].player} (${p.comps[0].season}): ${p.comps[0].made?'All-Pro '+p.comps[0].year:"didn't make it"}`:'',null,v=>v?esc(v):'—']);
+ const body=R.map(([lab,f,best,fmt])=>{const vals=ps.map(x=>f(x.p));const nums=vals.filter(v=>typeof v==='number');
+  const b=best&&nums.length>1&&new Set(nums).size>1?(best==='hi'?Math.max(...nums):Math.min(...nums)):null;
+  return `<tr><th scope="row">${esc(lab)}</th>${vals.map(v=>`<td${b!=null&&v===b?' class="top"':''}>${fmt?fmt(v):esc(String(v??'—'))}</td>`).join('')}</tr>`}).join('');
+ $('n-ctab').innerHTML=`<table class="ctab"><thead><tr><th></th>${ps.map(x=>`<th style="--c:${x.c}"><a href="#nfl/p/${encodeURIComponent(x.p.id)}">${esc(x.p.player)}</a>${ntag(x.p)}</th>`).join('')}</tr></thead><tbody>${body}</tbody></table>`;
+ // chart
+ const ser=ps.map(x=>({c:x.c,n:x.p.player,d:[...(x.p.h||[]),[N.season,nsm(x.p)]]}));
+ const yrs=ser.flatMap(s=>s.d.map(d=>d[0]));const x0=Math.min(...yrs),x1=Math.max(...yrs);
+ const W=380,H=200,L=36,Rr=14,T=14,B=26,mx=Math.min(1,Math.max(.3,...ser.flatMap(s=>s.d.map(d=>d[1])))*1.1);
+ const X=v=>x1===x0?(L+W-Rr)/2:L+(v-x0)*(W-L-Rr)/(x1-x0),Y=v=>T+(1-v/mx)*(H-T-B);
+ const ticks=(mx>.6?[0,.25,.5,.75,1]:[0,.1,.2,.3]).filter(v=>v<=mx+.001);
+ const yl=[];for(let y=x0;y<=x1;y++)yl.push(y);
+ $('n-cchart').innerHTML=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(ser.map(s=>s.n+': '+s.d.map(d=>d[0]+' '+pct(d[1])).join(', ')).join('; '))}">${ticks.map(v=>`<line x1="${L}" x2="${W-Rr}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--line)"/><text x="${L-6}" y="${Y(v)+4}" text-anchor="end" font-size="10" fill="var(--mute)">${Math.round(v*100)}%</text>`).join('')}
+  ${yl.map(y=>`<text x="${X(y)}" y="${H-8}" text-anchor="middle" font-size="10" fill="var(--mute)">${y===N.season?'Now':y}</text>`).join('')}
+  ${ser.map(s=>`<polyline points="${s.d.map(d=>X(d[0])+','+Y(d[1])).join(' ')}" fill="none" stroke="${s.c}" stroke-width="2.5"/>${s.d.map(d=>`<circle cx="${X(d[0])}" cy="${Y(d[1])}" r="3.5" fill="${s.c}"/>`).join('')}`).join('')}</svg>
+  <div class="presets" style="margin-top:6px">${ser.map(s=>`<small><i style="display:inline-block;width:10px;height:10px;border-radius:3px;background:${s.c};margin-right:5px"></i>${esc(s.n)}</small>`).join('')}</div>`;
+}
+
 // ===================== awards race =====================
 let AW=null;
+const AWK=['mvp','roy','mip','dpoy','smoy'];
+const AWS={mvp:'MVP',roy:'Rookie of the Year',mip:'Most Improved',dpoy:'Defensive Player',smoy:'Sixth Man'};
+const ABASE={mvp:'"Most value by box plus-minus"',roy:'"Top-scoring rookie"',mip:'"Biggest scoring jump"',dpoy:'"Best defensive plus-minus"',smoy:'"Top-scoring bench player"'};
+function astat(k,p){const rec=p.rec!=null?` · team wins ${Math.round(p.rec*100)}%`:'';
+ if(k==='dpoy')return `${p.blk} blk, ${p.stl} stl, ${p.reb} reb${rec}`;
+ if(k==='smoy')return `${p.pts} pts, ${p.reb} reb, ${p.ast} ast · ${p.gs??0} starts`;
+ if(k==='mip')return `${p.pts} pts, ${p.reb} reb, ${p.ast} ast${p.prev_pts!=null?` · up from ${p.prev_pts} pts`:''}`;
+ if(k==='roy')return `${p.pts} pts, ${p.reb} reb, ${p.ast} ast${p.pick?` · pick ${p.pick}`:''}`;
+ return `${p.pts} pts, ${p.reb} reb, ${p.ast} ast${rec}`}
+document.addEventListener('click',e=>{const a=e.target.closest('[data-aw]');if(!a)return;e.preventDefault();const t=$('aw-'+a.dataset.aw);if(t)t.scrollIntoView({behavior:'smooth',block:'start'})});
 function aload(){if(AW){safe(arender);return}fetch('awards.json').then(r=>r.json()).then(d=>{AW=d;safe(arender)}).catch(e=>{console.error('awards load failed',e);$('aw-body').innerHTML='<small>Couldn\'t load the awards race. Reload to try again.</small>'})}
 function arender(){
  const d=AW,fd=x=>new Date(x+'T12:00').toLocaleDateString('en-US',{month:'short',day:'numeric'});
- $('aw-stamp').textContent=`${d.season-1}–${String(d.season).slice(2)} season, about ${d.team_games} games in · updated ${fd(d.generated)}`+(d.odds_as_of?` · market prices: ${Object.entries(d.odds_as_of).map(([k,v])=>(k==='roy'?'Rookie of the Year':'Most Improved')+' as of '+fd(v)).join(', ')}`:'');
+ $('aw-stamp').textContent=`${d.season-1}–${String(d.season).slice(2)} season, about ${d.team_games} games in · updated ${fd(d.generated)}`+(d.odds_as_of?` · market prices: ${Object.entries(d.odds_as_of).map(([k,v])=>AWS[k]+' as of '+fd(v)).join(', ')}`:'');
  const pctx=x=>x==null?'—':x<.005&&x>0?'<1%':pct(x);
- $('aw-body').innerHTML=['roy','mip'].map(k=>{const a=d.awards[k];if(!a)return'';const m=a.metrics,mip=k==='mip';
-  const rows=a.players.filter((p,i)=>(i<10&&p.p>=.005)||p.market!=null).map(p=>`<tr><td><b>${esc(p.player)}</b><br><small>${esc(p.team)} · ${p.pts} pts, ${p.reb} reb, ${p.ast} ast${mip&&p.prev_pts!=null?` · up from ${p.prev_pts} pts`:''}${!mip&&p.pick?` · pick ${p.pick}`:''} · ${p.g} of ${p.team_g} games</small></td>
+ const ks=AWK.filter(k=>d.awards[k]);
+ $('aw-jump').innerHTML=ks.map(k=>`<a href="#awards" data-aw="${k}">${AWS[k]}</a>`).join('');
+ $('aw-body').innerHTML=ks.map(k=>{const a=d.awards[k];const m=a.metrics,mip=k==='mip',n65=a.needs65;
+  const rows=a.players.filter((p,i)=>(i<10&&p.p>=.005)||p.market!=null).map(p=>`<tr><td><b>${esc(p.player)}</b><br><small>${esc(p.team)} · ${astat(k,p)} · ${p.g} of ${p.team_g} games</small></td>
    <td><span class="bar" style="width:${Math.max(2,p.p*80)}px"></span><b>${pctx(p.p)}</b></td>
    <td class="hm">${p.market!=null?`<span class="bar m" style="width:${Math.max(2,p.market*80)}px"></span>${pctx(p.market)}<br><small>${p.odds>0?'+':''}${p.odds}</small>`:'<small>not listed</small>'}</td>
-   ${mip?`<td class="hm">${pctx(p.p65)}</td>`:''}</tr>`).join('');
+   ${n65?`<td class="hm">${pctx(p.p65)}</td>`:''}</tr>`).join('');
   const ni=(a.not_in||[]).length?`<p class="note">The market also lists ${a.not_in.map(x=>`${esc(x.player)} (${pctx(x.market)}): ${esc(x.why)}`).join('; ')}.</p>`:'';
   const g=d.graded&&d.graded[k];
   const gr=g?`<p class="awrec"><b>Result: ${esc(g.winner)} won.</b> ${g.locks.map(L=>`${L.tag==='early'?'Early':'Final'} list (${fd(L.locked)}): ${L.rank?'ranked him #'+L.rank+' at '+pctx(L.p):'didn\'t have him in its top 15'}${L.favorite&&L.rank!==1?', favorite was '+esc(L.favorite):''}.`).join(' ')}</p>`:'';
-  return `<div class="awg"><h3>${esc(a.title)}</h3>
-   <p class="awrec">Backtest: from full-season numbers it picked the winner in <b>${m.top1} of ${m.seasons}</b> seasons (${d.season-1-m.seasons+1}–${d.season-1}) and had him in its top 3 in ${m.top3}. ${mip?'"Biggest scoring jump"':'"Top-scoring rookie"'} picked ${m.base_top1}.</p>${gr}
-   <table class="awt"><thead><tr><th>Player</th><th>Model</th><th class="hm">Market</th>${mip?'<th class="hm">65 games</th>':''}</tr></thead><tbody>${rows}</tbody></table>${ni}
+  return `<div class="awg" id="aw-${k}"><h3>${esc(a.title)}</h3>
+   <p class="awrec">Backtest: from full-season numbers it picked the winner in <b>${m.top1} of ${m.seasons}</b> seasons (${d.season-1-m.seasons+1}–${d.season-1}) and had him in its top 3 in ${m.top3}. ${ABASE[k]} picked ${m.base_top1}.</p>${gr}
+   <table class="awt"><thead><tr><th>Player</th><th>Model</th><th class="hm">Market</th>${n65?'<th class="hm">65 games</th>':''}</tr></thead><tbody>${rows}</tbody></table>${ni}
    <p class="note">Misses in the backtest: ${a.backtest.filter(b=>b.rank>1).slice(-4).map(b=>`${b.season} ${esc(b.winner)} (it picked ${esc(b.pick)})`).join(', ')}.</p></div>`}).join('')
-  +(d.locks&&d.locks.length?`<p class="note">Locked lists: ${d.locks.map(L=>`<a href="archive/${esc(L.file)}.json">${L.tag==='early'?'early read':'final'}, ${fd(L.locked)}</a>`).join(' · ')}. The final list is locked once teams have played 78 games, before the votes.</p>`:'');
+  +(d.locks&&d.locks.length?`<p class="note">Locked lists: ${d.locks.map(L=>`<a href="archive/${esc(L.file)}.json">${L.tag==='early'?'early read':'final'}${L.awards?' ('+L.awards.map(k=>AWS[k]||k).join(', ')+')':''}, ${fd(L.locked)}</a>`).join(' · ')}. The final list is locked once teams have played 78 games, before the votes.</p>`:'');
 }
 
 function route(){const hh=location.hash.slice(1);if(hh===''||hh==='start'){routeStart();return}document.body.classList.remove('landing');const isN=hh==='nfl'||hh.startsWith('nfl/');$('pages').hidden=isN;$('pages-nfl').hidden=!isN;$('foot-nba').hidden=isN;$('foot-nfl').hidden=!isN;document.body.classList.toggle('nfl',isN);$('sp-nba').setAttribute('aria-current',!isN);$('sp-nfl').setAttribute('aria-current',isN);$('mbtn').setAttribute('aria-controls',isN?'pages-nfl':'pages');if(isN){setTimeout(()=>nflRoute(hh));return}routeNBA(hh)}
@@ -1186,7 +1312,7 @@ fetch('data.json').then(r=>r.json()).then(d=>{D=d;P=d.players;P.forEach(p=>p.key
 
 // ===================== NFL =====================
 let N=null,NP=[],nfilt='all',nq='',nshown=40,ncur=null,nhi=-1;
-const NVIEWS=['nfl','nfl-young','nfl-late','nfl-rank','nfl-draft','nfl-lookup','nfl-teams','nfl-watch','nfl-receipts','nfl-record'];
+const NVIEWS=['nfl','nfl-young','nfl-late','nfl-risers','nfl-rank','nfl-draft','nfl-lookup','nfl-compare','nfl-teams','nfl-watch','nfl-receipts','nfl-record','nfl-methods'];
 const NG=['QB','RB','WR','TE','OL','DL','LB','DB'];
 function nload(){if(N)return Promise.resolve(N);return fetch('nfl.json').then(r=>r.json()).then(d=>{N=d;NP=d.players;nrender();return d}).catch(e=>{console.error('NFL load failed',e);$('n-board').innerHTML='<small>Couldn\'t load the NFL rankings. Reload to try again.</small>';throw e})}
 const nstage=p=>`${ord(p.exp)} season`;
@@ -1196,8 +1322,8 @@ function nbase(p){return p.baseline&&p.baseline.rate!=null?`<div class="meta">Ty
 const NAW={MVP:'MVP',OPOY:'Offensive Player of the Year',DPOY:'Defensive Player of the Year'};
 const nawd=p=>p.odds.awards.map(a=>`${NAW[a[0]]||a[0]} ${pct(a[1])}`).join(', ');
 function nodds(p){return p.odds?`<div class="meta oddsl"><b>Stats model ${pct(p.model)}</b> · with award odds ${pct(p.prob)} <span class="mute">(win chance: ${esc(nawd(p))})</span></div>`:''}
-const ntag=p=>p.odds?' <a class="otag" href="#nfl/record" data-odds title="What +odds means: this number includes award betting odds">+odds</a>':'';
-document.addEventListener('click',e=>{const a=e.target.closest('[data-odds]');if(!a)return;e.preventDefault();if(location.hash!=='#nfl/record')location.hash='#nfl/record';setTimeout(()=>{const m=$('n-oddsm');m.scrollIntoView({behavior:'smooth',block:'center'});m.classList.remove('flash');void m.offsetWidth;m.classList.add('flash')},150)});
+const ntag=p=>p.odds?' <a class="otag" href="#nfl/methods" data-odds title="What +odds means: this number includes award betting odds">+odds</a>':'';
+document.addEventListener('click',e=>{const a=e.target.closest('[data-odds]');if(!a)return;e.preventDefault();if(location.hash!=='#nfl/methods')location.hash='#nfl/methods';setTimeout(()=>{const m=$('n-oddsm');m.scrollIntoView({behavior:'smooth',block:'center'});m.classList.remove('flash');void m.offsetWidth;m.classList.add('flash')},150)});
 const nir=p=>p.ir?' <small class="irtag" title="On injured reserve at the latest week">Injured reserve</small>':'';
 function nwin(long){const w=N.window||{off:0,start:N.season};return w.off?`the next three votes (${w.start}–${String(w.end).slice(2)} seasons), scored on the ${N.season} season`:(long?`the next three votes, starting with this season's in January`:`the next three votes, starting with this season's`)}
 function ncard(p){return `<article class="card"><div class="top"><h3><button type="button" class="nm" data-nfl="${esc(p.id)}">${esc(p.player)}</button>${nir(p)}</h3><span class="p">${pct(p.prob)}</span></div><div class="meta">${tierB(p.prob)} ${nmeta(p)}</div>${nodds(p)}${nbase(p)}${drivers(p)}</article>`}
@@ -1350,7 +1476,7 @@ function nflRoute(hh){
  const target=v==='nfl'?'#nfl':'#nfl/'+v.slice(4);
  document.querySelectorAll('#pages-nfl a').forEach(a=>a.setAttribute('aria-current',a.getAttribute('href')===target?'page':'false'));
  window.scrollTo(0,0);
- nload().then(()=>{if(pid){const p=NP.find(x=>x.id===pid);if(p)nshow(p)}if(v==='nfl-watch')safe(nwlist);if(v==='nfl-teams')safe(nteams);if(v==='nfl-draft')safe(ndraft)}).catch(()=>{$('n-board').innerHTML='<small>Couldn\'t load the NFL rankings. Reload to try again.</small>'});
+ nload().then(()=>{if(pid){const p=NP.find(x=>x.id===pid);if(p)nshow(p)}if(v==='nfl-watch')safe(nwlist);if(v==='nfl-teams')safe(nteams);if(v==='nfl-draft')safe(ndraft);if(v==='nfl-risers')safe(nrisers);if(v==='nfl-compare')safe(ncInit)}).catch(()=>{$('n-board').innerHTML='<small>Couldn\'t load the NFL rankings. Reload to try again.</small>'});
 }
 }
 </script>

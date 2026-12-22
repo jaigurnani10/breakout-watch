@@ -81,7 +81,7 @@ Run it yourself with `pip install playwright && python -m playwright install chr
 - Link previews: title, description and `docs/og.png` (redrawn by `pipeline/make_og.py` in the weekly update).
 
 ### NBA awards race (`#awards`)
-`pipeline/awards.py` models Rookie of the Year and Most Improved Player from every vote since 1985 (conditional logit within each season; leave-one-season-out backtest: ROY 23 of 26 winners, MIP 12 of 26), simulates the rest of the season (rate drift ±30% x sqrt(share of season left), availability, 65-game rule for MIP) and writes `docs/awards.json`. It runs in the weekly update.
+`pipeline/awards.py` models MVP, Rookie of the Year, Most Improved, Defensive Player of the Year and Sixth Man from every vote since 1985 (conditional logit within each season; leave-one-season-out backtest 2001–2026: MVP 18 of 26 winners vs 12 for the top value-by-BPM player, ROY 23, MIP 12, DPOY 16 vs 10, Sixth Man 18 vs 14), simulates the rest of the season (rate drift ±30% x sqrt(share of season left), availability, one team-record change per team, 65-game rule for MVP, MIP and DPOY; Sixth Man needs more bench games than starts) and writes `docs/awards.json`. An award added mid-season gets its own early lock file (`-early-2`), so earlier locks are never edited. It runs in the weekly update.
 - `data/nba/award_odds.csv`: market odds for comparison only (manual; hidden after 35 days).
 - `data/nba/award_shares_extra.csv`: award votes the data collection doesn't have yet (2025-26 ROY shares, MIP winner). Add each season's winners here if the collection lags, so the locked lists get graded.
 - Locks: `docs/archive/nba-awards-<season>-early.json` (first run of the season) and `-final.json` (once teams reach 78 games). Never edited.
