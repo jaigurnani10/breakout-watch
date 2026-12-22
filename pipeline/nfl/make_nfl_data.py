@@ -5,7 +5,7 @@ import numpy as np, pandas as pd
 O = "nfl_out"
 SITE = "site"
 CUR = int(os.environ.get("NFL_SEASON", "2026"))
-LOCK = os.environ.get("NFL_LOCK", "nfl-2026-12-21-v2")    # archived list graded at the 2026 All-Pro reveal
+LOCK = os.environ.get("NFL_LOCK", "nfl-2026-12-21-v3")    # archived list graded at the 2026 All-Pro reveal
 m = json.load(open(f"{O}/metrics.json"))
 M = pickle.load(open(f"{O}/model.pkl", "rb"))
 df = pd.read_pickle(f"{O}/all.pkl")
@@ -21,7 +21,7 @@ POS = {"QB": "Quarterback", "RB": "Running back", "WR": "Wide receiver", "TE": "
 R = {"age": "age and career stage", "exp": "age and career stage", "log_pick": "draft position", "undrafted": "draft position",
      "share": "role and snap share", "snaps_pg": "role and snap share", "games_frac": "availability (games played)",
      "start_frac": "role and snap share", "prev_share": "role and snap share", "d_share": "growth in role from last season",
-     "cum_seasons_start": "years as a starter"}
+     "cum_seasons_start": "years as a starter", "pos_top1": "where he ranks at his position", "pos_top3": "where he ranks at his position", "pos_top10": "where he ranks at his position", "pos_rank_log": "where he ranks at his position"}
 for c in ["forty", "vertical", "broad_jump", "cone", "shuttle", "bench"]: R[f"z_{c}"] = "athletic testing"
 R["z_ht_in"] = R["z_wt"] = "size for his position"
 PR = {"qb_epa_db": "passing efficiency", "qb_cpoe": "accuracy", "qb_ypa": "passing efficiency", "qb_td_rate": "touchdown passes",

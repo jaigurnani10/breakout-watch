@@ -84,6 +84,10 @@ body.nfl .comp[aria-pressed=true],body.nfl .seg button[aria-pressed=true]{border
 body.nfl footer a,body.nfl .note a,body.nfl .notes a{color:var(--blue)}
 body.nfl .hero,body.nfl .topbar{background-color:var(--hero);background-image:repeating-linear-gradient(90deg,rgba(255,255,255,0) 0 78px,rgba(255,255,255,.07) 78px 80px),repeating-linear-gradient(90deg,rgba(0,0,0,.05) 0 40px,rgba(0,0,0,0) 40px 80px)}
 body.nfl .sport a[aria-current=true]{color:var(--hero)}
+.pchips{display:flex;flex-wrap:wrap;gap:6px;margin-top:22px}
+.pchips button{font:600 14px Barlow,sans-serif;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:999px;padding:6px 12px;cursor:pointer;min-height:34px}
+.pchips button[aria-pressed=true]{background:var(--hero);border-color:var(--hero);color:#fff}
+.hchips{margin:0 0 10px}.hchips button{background:rgba(0,0,0,.18);border-color:transparent;color:#fff}.hchips button[aria-pressed=true]{background:#fff;color:var(--hero)}
 .view[hidden]{display:none}
 .vhead{padding-top:clamp(24px,4vw,48px)}
 </style>
@@ -509,7 +513,7 @@ td.n{font-variant-numeric:tabular-nums}
     </div>
     <div class="stamp" id="n-stamp"></div>
    </div>
-   <div class="board" id="n-board" aria-label="Top 10 NFL All-Pro chances"><small>Loading…</small></div>
+   <div><div class="pchips hchips" id="n-hf" role="group" aria-label="Position"></div><div class="board" id="n-board" aria-label="Top 10 NFL All-Pro chances"><small>Loading…</small></div></div>
   </div>
  </div>
 </header>
@@ -527,7 +531,7 @@ td.n{font-variant-numeric:tabular-nums}
  <div class="wrap">
   <h2>Young breakouts: seasons 1 to 4</h2>
   <p class="lede">Players on their rookie contracts. Most first-time All-Pros come from this group: about two in three since 2013.</p>
-  <div class="cards" id="n-ycards"></div>
+  <div class="pchips" id="n-yf" role="group" aria-label="Position"></div><div class="cards" id="n-ycards"></div>
  </div>
 </section>
 </div>
@@ -537,7 +541,7 @@ td.n{font-variant-numeric:tabular-nums}
  <div class="wrap">
   <h2>Late bloomers: seasons 5 to 11</h2>
   <p class="lede">Veterans who haven't made an All-Pro team yet. About one in three first-time All-Pros since 2013 came in seasons 5 to 11, often after a move to a new team or a bigger role. Past year 8 it gets rare: 22 non-specialists in 13 seasons.</p>
-  <div class="cards" id="n-lcards"></div>
+  <div class="pchips" id="n-lf" role="group" aria-label="Position"></div><div class="cards" id="n-lcards"></div>
  </div>
 </section>
 </div>
@@ -615,7 +619,7 @@ td.n{font-variant-numeric:tabular-nums}
   <div class="notes">
    <div><h3>What it predicts</h3><p>The chance a player makes the AP All-Pro first or second team for the first time in the next three votes, starting with the vote on the season being played (announced in January). Once a player is named, he leaves the list. Pro Bowls aren't used: fan voting makes them more about popularity.</p></div>
    <div><h3>Who it scores</h3><p>Players in their first eleven seasons with at least 150 snaps this season, at quarterback, running back, receiver, tight end, offensive line, defensive line, linebacker/edge and defensive back. Kickers, punters, returners and fullbacks are left out.</p></div>
-   <div><h3>What it reads</h3><p>Draft slot, age and experience, snap share and starts, combine testing compared with others at the position, and production per game at the player's position: pass rush, ball production, targets, yards, efficiency and more. Each stat is compared with others at the same position that season.</p></div>
+   <div><h3>What it reads</h3><p>Draft slot, age and experience, snap share and starts, combine testing compared with others at the position, production per game at the player's position (pass rush, ball production, targets, yards, efficiency and more), and where he ranks at his position this season, since voters pick only the top two or three at each spot. Each stat is compared with others at the same position that season. Tackle counts are left out: they mostly pile up on bad defenses.</p></div>
    <div><h3>How it scores</h3><p>The same approach as the NBA model: a logistic regression and a gradient-boosted model, combined and calibrated on seasons neither trained on. Trained on 2013–2023 (snap counts start in 2013); the 2019–2023 seasons were held out for testing.</p></div>
    <div><h3>Reasons</h3><p>"Pushed up by" and "held down by" come from the logistic half of the model, compared with others at the same position this season. "Typical for" is how often players at that position, career stage and draft range became first-time All-Pros historically.</p></div>
    <div><h3>What it can't see</h3><p>Offensive linemen and coverage defenders are hard to judge from public box scores, so their scores lean on snaps and draft slot. It also can't see scheme, coaching changes or injuries in detail. All-Pro voting rewards reputation and team success, which adds noise.</p></div>
@@ -980,21 +984,24 @@ function nhist(p){
  return `<div class="hist"><div class="dh">Chance over time</div><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="All-Pro chance by season: ${h.map(d=>d[0]+' '+pct(d[1])).join(', ')}">${grid}<polyline points="${pts}" fill="none" stroke="var(--orange)" stroke-width="2.5"/>${dots}</svg><small>Each point is what the model would have said after that season, using only seasons whose outcomes were already known. "Now" is ${N.season} so far.</small></div>`;
 }
 function nrender(){
- const top=NP.slice(0,10);
- $('n-board').innerHTML=top.map(p=>`<div class="brow"><i>${p.rank}</i><span>${esc(p.player)}</span><em><u style="width:${p.prob*100}%"></u></em><b>${pct(p.prob)}</b></div>`).join('')+'<small>Chance of a first AP All-Pro team (first or second) in the next three votes, starting with this season\'s</small>';
+ nboard('all');
+ nchips('n-hf','all',g=>nboard(g));
+ nchips('n-yf','all',g=>{$('n-ycards').innerHTML=NP.filter(p=>p.exp<=4&&(g==='all'||p.grp===g)).slice(0,12).map(ncard).join('')||'<p class="lede">No players yet.</p>'});
+ nchips('n-lf','all',g=>{$('n-lcards').innerHTML=NP.filter(p=>p.exp>=5&&(g==='all'||p.grp===g)).slice(0,12).map(ncard).join('')||'<p class="lede">No players yet.</p>'});
+
  const n50=NP.filter(p=>Math.round(p.prob*100)>=50).length,NW=['No','One','Two','Three','Four','Five','Six','Seven','Eight','Nine','Ten','Eleven','Twelve'];
  $('n-headline').textContent=`${NW[n50]||n50} NFL player${n50===1?' has':'s have'} a better-than-even shot at a first All-Pro team`;
  $('n-f-n').textContent=NP.length.toLocaleString();
  $('n-f-auc').textContent=pct(N.metrics.top100||0);
  $('n-stamp').textContent=`Scored on the ${N.season} season through week ${N.weeks} · version of ${N.version_label}`;
  $('n-poscards').innerHTML=NG.map(g=>NP.find(p=>p.grp===g)).filter(Boolean).map(p=>ncard(p).replace('<div class="meta">',`<div class="meta"><b style="font-weight:600">${esc(npos(p))}</b> · `)).join('');
- $('n-ycards').innerHTML=NP.filter(p=>p.exp<=4).slice(0,12).map(ncard).join('');
- $('n-lcards').innerHTML=NP.filter(p=>p.exp>=5).slice(0,12).map(ncard).join('');
  $('n-seg').innerHTML=['all',...NG].map(g=>`<button type="button" data-g="${g}" aria-pressed="${g===nfilt}">${g==='all'?'Everyone':g}</button>`).join('');
  $('n-seg').querySelectorAll('button').forEach(b=>b.addEventListener('click',()=>{nfilt=b.dataset.g;nshown=40;$('n-seg').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));ntable()}));
  ntable();nreceipts();nrecord();
  if(!ncur)nshow(NP[0],true);
 }
+function nchips(id,cur,cb){const el=$(id);el.innerHTML=['all',...NG].map(g=>`<button type="button" data-g="${g}" aria-pressed="${g===cur}">${g==='all'?'All':g}</button>`).join('');el.querySelectorAll('button').forEach(b=>b.addEventListener('click',()=>{el.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));cb(b.dataset.g)}));cb(cur)}
+function nboard(g){const top=NP.filter(p=>g==='all'||p.grp===g).slice(0,10);$('n-board').innerHTML=top.map((p,i)=>`<div class="brow"><i>${g==='all'?p.rank:i+1}</i><span><button type="button" class="nm" data-nfl="${esc(p.id)}" style="color:inherit">${esc(p.player)}</button></span><em><u style="width:${p.prob*100}%"></u></em><b>${pct(p.prob)}</b></div>`).join('')+`<small>${g==='all'?'':esc(N.pos[g])+'s · '}Chance of a first AP All-Pro team (first or second) in the next three votes, starting with this season's</small>`}
 function nrows(){const t=nq.trim().toLowerCase();return NP.filter(p=>(nfilt==='all'||p.grp===nfilt)&&(!t||p.player.toLowerCase().includes(t)||(p.team||'').toLowerCase().includes(t)))}
 function ntable(){
  const r=nrows(),w=x=>x[1]>=1?'strong':x[1]>=.5?'moderate':'slight';

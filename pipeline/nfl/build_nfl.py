@@ -24,6 +24,10 @@ H = 3                                              # horizon in seasons
 LAST_LABELED = CUR - H                             # window S..S+H-1 fully voted on by CUR-1
 os.makedirs(OUT, exist_ok=True)
 GROUPS = ["QB", "RB", "WR", "TE", "OL", "DL", "LB", "DB"]
+CLIP = float(os.environ.get("NFL_CLIP", "8"))            # let historic seasons count fully
+NO_TKL = os.environ.get("NFL_NO_TACKLES", "1") == "1"   # tackle counts mostly reflect bad defenses
+RANKF = os.environ.get("NFL_RANKFEAT", "1") == "1"      # where he ranks at his position this season
+FAST = os.environ.get("NFL_FAST") == "1"
 
 # ---------------- players, draft, combine
 pl = pd.read_csv(f"{RAW}/players.csv", low_memory=False)
@@ -127,6 +131,9 @@ PROD = {"QB": ["qb_epa_db", "qb_cpoe", "qb_ypa", "qb_td_rate", "qb_int_rate", "q
         "DL": ["pass_rush", "sacks_pg", "qbh_pg", "tfl_pg", "tkl_pg", "ff_pg"],
         "LB": ["pass_rush", "tfl_pg", "tkl_pg", "pd_pg", "int_pg", "ff_pg"],
         "DB": ["int_pg", "pd_pg", "tkl_pg", "tfl_pg", "ff_pg"]}
+if NO_TKL:
+    for g in ("LB", "DB"):
+        PROD[g] = [c for c in PROD[g] if c != "tkl_pg"]
 ATH = ["forty", "vertical", "broad_jump", "cone", "shuttle", "bench", "ht_in", "wt"]
 
 # within position group and season: production as z-scores among players with real snaps;
@@ -137,7 +144,19 @@ for gname, cols in PROD.items():
     for c in cols:
         ref = df[m & base].groupby("season")[c].agg(["mean", "std"])
         mu, sd = df.loc[m, "season"].map(ref["mean"]), df.loc[m, "season"].map(ref["std"]).replace(0, np.nan)
-        df.loc[m, f"{gname}_{c}"] = ((df.loc[m, c] - mu) / sd).clip(-4, 4)
+        df.loc[m, f"{gname}_{c}"] = ((df.loc[m, c] - mu) / sd).clip(-CLIP, CLIP)
+df["db_prod"] = df.int_pg.fillna(0) * 2 + df.pd_pg.fillna(0)
+df["qb_prod"] = df.qb_epa_db.fillna(-1) * df.db_pg.fillna(0)
+MAIN = {"QB": "qb_prod", "RB": "scrim_ypg", "WR": "rec_ypg", "TE": "rec_ypg", "DL": "pass_rush", "LB": "pass_rush", "DB": "db_prod"}
+reg = (df.snaps_pg >= 20) & (df.games_frac >= 0.5)
+df["pos_rank"] = np.nan
+for gname, c in MAIN.items():
+    m = (df.grp == gname) & reg
+    df.loc[m, "pos_rank"] = df[m].groupby("season")[c].rank(ascending=False, method="min")
+df["pos_top1"] = (df.pos_rank == 1).astype(int)
+df["pos_top3"] = (df.pos_rank <= 3).astype(int)
+df["pos_top10"] = (df.pos_rank <= 10).astype(int)
+df["pos_rank_log"] = -np.log(df.pos_rank.fillna(200))
 for c in ATH:
     ref = df.groupby("grp")[c].agg(["mean", "std"])
     df[f"z_{c}"] = ((df[c] - df.grp.map(ref["mean"])) / df.grp.map(ref["std"])).clip(-4, 4)
@@ -162,7 +181,7 @@ df["y"] = ((df.first_ap >= df.season) & (df.first_ap <= df.season + H - 1)).asty
 
 prodcols = [f"{g}_{c}" for g, cs in PROD.items() for c in cs]
 FEATS = (["age", "exp", "log_pick", "undrafted", "share", "snaps_pg", "games_frac", "start_frac", "prev_share", "d_share",
-          "cum_seasons_start"] + [f"z_{c}" for c in ATH] + [f"is_{g}" for g in GROUPS] + prodcols)
+          "cum_seasons_start"] + (["pos_top1", "pos_top3", "pos_top10", "pos_rank_log"] if RANKF else []) + [f"z_{c}" for c in ATH] + [f"is_{g}" for g in GROUPS] + prodcols)
 elig = df.not_yet & df.exp.between(1, 11) & (df.snaps >= 150) & (df.season >= FIRST)
 df.to_pickle(f"{OUT}/all.pkl")
 
@@ -216,12 +235,12 @@ import pickle; pickle.dump(dict(models=M, cal=cal, feats=FEATS, prod=PROD), open
 # outcome was known by then (season <= S - H)
 import copy
 hist = []
-for s in range(LAST_LABELED, CUR + 1):
+for s in ([] if FAST else range(LAST_LABELED, CUR + 1)):
     trs = df[elig & (df.season <= s - H)]
     ms = M if s - H >= LAST_LABELED else {k: copy.deepcopy(v).fit(trs[FEATS], trs.y) for k, v in models().items()}
     h = df[elig & (df.season == s)].copy(); h["p"] = score(h, ms)
     hist.append(h[["pfr_id", "display_name", "grp", "season", "exp", "pick", "p", "first_ap"]])
-pd.concat(hist).to_pickle(f"{OUT}/history.pkl")
+if hist: pd.concat(hist).to_pickle(f"{OUT}/history.pkl")
 res["weeks"] = int(sn[sn.season == CUR].week.max())
 json.dump(res, open(f"{OUT}/metrics.json", "w"), indent=1)
 # NFL first All-Pro timing (all players with a first All-Pro 2008+), for the young / late split
