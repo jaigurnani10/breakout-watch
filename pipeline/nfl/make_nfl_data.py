@@ -92,6 +92,39 @@ for k, r in now.iterrows():
         prob=round(float(r.p), 3), rank=k + 1, games=int(r.games), share=round(float(r.share), 3),
         prev=None if r.pfr_id not in prev.index else round(float(prev[r.pfr_id]), 3),
         h=H.get(r.pfr_id, []), drivers=reasons(i), baseline=base, stats=stat_line(r)))
+# ---------------- award-race adjustment (layer on top of the stats model, never trained on)
+# Since 2003, the MVP, Offensive and Defensive Player of the Year were named All-Pro the same season 69 of 70 times.
+# So a player's market chance of winning one of those awards is close to a floor on his All-Pro chance.
+AP_GIVEN_AWARD = 0.98
+ODDS = os.environ.get("NFL_ODDS") or os.path.join(os.path.dirname(os.environ.get("NFL_ALLPRO", "../data/nfl/allpro.csv")), "award_odds.csv")
+odds_info = dict(status="none")
+if os.path.exists(ODDS):
+    od = pd.read_csv(ODDS)
+    od = od[od.season == CUR]
+    import datetime as _dt
+    today = _dt.date.today()
+    if CUR in set(ap.season):
+        odds_info = dict(status="done", note="This season's All-Pro teams are out, so award odds no longer apply.")
+    elif len(od):
+        newest = pd.to_datetime(od.as_of).max().date()
+        if (today - newest).days > 21:
+            odds_info = dict(status="stale", as_of=str(newest))
+        else:
+            od["imp"] = np.where(od.odds < 0, -od.odds / (-od.odds + 100), 100 / (od.odds + 100))
+            od["q"] = od.imp / od.groupby("award").imp.transform(lambda x: max(x.sum(), 1.0))   # remove the bookmaker's margin
+            odds_info = dict(status="live", as_of=str(newest), sources=sorted(set(od.source)))
+            byp = {pid: g for pid, g in od.groupby("pfr_id")}
+            for p in players:
+                g = byp.get(p["id"])
+                if g is None: continue
+                q_any = 1 - float(np.prod(1 - g.q.values))
+                a_ = AP_GIVEN_AWARD * q_any
+                p["model"] = p["prob"]
+                p["prob"] = round(a_ + (1 - a_) * p["model"], 3)
+                p["odds"] = dict(awards=[[r.award, round(float(r.q), 3)] for r in g.sort_values("q", ascending=False).itertuples()],
+                                 as_of=str(pd.to_datetime(g.as_of).max().date()))
+            players.sort(key=lambda p: -p["prob"])
+            for k, p in enumerate(players): p["rank"] = k + 1
 for p in players:
     p["grank"] = 1 + sum(1 for q in players if q["grp"] == p["grp"] and q["prob"] > p["prob"])
 
@@ -122,11 +155,22 @@ else:
              prob=round(float(r.p), 3), rank=k + 1) for k, r in h25.iterrows()])
     json.dump(L, open(lock_path, "w"), separators=(",", ":"))
 Lp = {p["id"]: p for p in L["players"]}
+odds_lock = f"{SITE}/archive/{os.environ.get('NFL_ODDS_LOCK', 'nfl-odds-2026-12-21')}.json"        # award-odds version, locked once and graded beside the stats model
+if os.path.exists(odds_lock):
+    LO = json.load(open(odds_lock))
+elif odds_info.get("status") == "live":
+    LO = dict(locked=os.path.basename(odds_lock)[:-5], as_of=odds_info["as_of"], players=[dict(id=p["id"], player=p["player"], model=p["model"],
+              prob=p["prob"], awards=p["odds"]["awards"]) for p in players if "odds" in p])
+    json.dump(LO, open(odds_lock, "w"), separators=(",", ":"))
+else:
+    LO = None
+LOp = {p["id"]: p for p in LO["players"]} if LO else {}
 graded = []
 for pid in fa[fa == CUR].index:
     q = Lp.get(pid)
     graded.append(dict(player=names.display_name.get(pid, pid) if pid in names.index else pid, team=int(ap[(ap.pfr_id == pid) & (ap.season == CUR)].team.min()),
-                       prob=None if q is None else q["prob"], rank=None if q is None else q["rank"]))
+                       prob=None if q is None else q["prob"], rank=None if q is None else q["rank"],
+                       prob_odds=LOp[pid]["prob"] if pid in LOp else None))
 graded.sort(key=lambda x: (x["rank"] is None, x["rank"] or 9999))
 calls = [p for p in L["players"] if p["rank"] <= 40]
 
@@ -144,7 +188,8 @@ out = dict(season=CUR, weeks=m.get("weeks"), version_label=meta.get("version_lab
            players=players, metrics={k: v for k, v in m.items()}, calib=calib, years=yrs,
            caught=[dict(player=r.player, grp=r.grp, best=int(r.best), first_ap=int(r.first_ap), pick=None if r.pick >= 300 else int(r.pick)) for _, r in caught.iterrows()],
            receipts=dict(past=past, next=dict(season=CUR, locked=LOCK, status="graded" if graded else "pending", calls=calls, graded=graded,
-                         n_locked=len(L["players"]))), pos=POS)
+                         n_locked=len(L["players"]), odds_lock=None if not LO else dict(file=LO["locked"], as_of=LO["as_of"], players=LO["players"]))),
+           odds=odds_info, pos=POS)
 def clean(x):
     if isinstance(x, dict): return {k: clean(v) for k, v in x.items()}
     if isinstance(x, list): return [clean(v) for v in x]

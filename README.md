@@ -52,3 +52,6 @@ The season years are set in a few places (`BW_SEASON` in the workflow, `SCORE_SE
 ## Data and credit
 
 Stats from [Basketball-Reference](https://www.basketball-reference.com) (directly and via [bball-reference-datasets](https://github.com/sumitrodatta/bball-reference-datasets)). Combine measurements from [nba-draft-combine-anthro](https://github.com/sdhutchins/nba-draft-combine-anthro). Check Sports Reference's terms of use before increasing how often or how much the scraper reads.
+
+### NFL award odds (manual, in season)
+`data/nfl/award_odds.csv` holds sportsbook odds for MVP, Offensive and Defensive Player of the Year (one row per player per award, American odds, `as_of` date). The weekly update turns them into win chances (bookmaker margin removed) and combines them with the stats model for players who haven't made All-Pro yet. Update the file roughly weekly; if the newest `as_of` is more than 21 days old, the site falls back to the stats model. The first time odds are used each season, a separate lock (`docs/archive/nfl-odds-<date>.json`) is saved so the odds version is graded beside the stats model.
