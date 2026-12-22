@@ -163,7 +163,7 @@ df["y"] = ((df.first_ap > df.season) & (df.first_ap <= df.season + H)).astype(in
 prodcols = [f"{g}_{c}" for g, cs in PROD.items() for c in cs]
 FEATS = (["age", "exp", "log_pick", "undrafted", "share", "snaps_pg", "games_frac", "start_frac", "prev_share", "d_share",
           "cum_seasons_start"] + [f"z_{c}" for c in ATH] + [f"is_{g}" for g in GROUPS] + prodcols)
-elig = df.not_yet & df.exp.between(1, 10) & (df.snaps >= 150) & (df.season >= FIRST)
+elig = df.not_yet & df.exp.between(1, 11) & (df.snaps >= 150) & (df.season >= FIRST)
 df.to_pickle(f"{OUT}/all.pkl")
 
 def models():

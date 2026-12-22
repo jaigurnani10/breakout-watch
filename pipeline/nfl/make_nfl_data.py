@@ -54,7 +54,7 @@ def reasons(i):
     return dict(up=up, down=dn)
 
 # historical base rate by position, career stage and draft range (test seasons 2013 onward, labeled rows)
-lab = df[(df.season >= 2013) & (df.season <= CUR - 4) & df.not_yet & df.exp.between(1, 10) & (df.snaps >= 150)].copy()
+lab = df[(df.season >= 2013) & (df.season <= CUR - 4) & df.not_yet & df.exp.between(1, 11) & (df.snaps >= 150)].copy()
 tier = lambda p: np.select([p <= 10, p <= 32, p <= 100, p < 300], ["top-10 picks", "other first-rounders", "rounds 2–3", "later picks"], "undrafted players")
 lab["dt"] = tier(lab.pick); lab["st"] = lab.exp.clip(upper=5)
 BR = lab.groupby(["grp", "st", "dt"]).y.agg(["mean", "size"])
