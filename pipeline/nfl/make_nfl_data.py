@@ -5,7 +5,7 @@ import numpy as np, pandas as pd
 O = "nfl_out"
 SITE = "site"
 CUR = int(os.environ.get("NFL_SEASON", "2026"))
-LOCK = os.environ.get("NFL_LOCK", "nfl-2026-12-21-v5")    # archived list graded at the 2026 All-Pro reveal
+LOCK = os.environ.get("NFL_LOCK", "nfl-2026-12-22")    # archived list graded at the 2026 All-Pro reveal
 m = json.load(open(f"{O}/metrics.json"))
 M = pickle.load(open(f"{O}/model.pkl", "rb"))
 df = pd.read_pickle(f"{O}/all.pkl")

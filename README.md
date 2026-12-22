@@ -55,3 +55,6 @@ Stats from [Basketball-Reference](https://www.basketball-reference.com) (directl
 
 ### NFL award odds (manual, in season)
 `data/nfl/award_odds.csv` holds sportsbook odds for MVP, Offensive and Defensive Player of the Year (one row per player per award, American odds, `as_of` date). The weekly update turns them into win chances (bookmaker margin removed) and combines them with the stats model for players who haven't made All-Pro yet. Update the file roughly weekly; if the newest `as_of` is more than 21 days old, the site falls back to the stats model. The first time odds are used each season, a separate lock (`docs/archive/nfl-odds-<date>.json`) is saved so the odds version is graded beside the stats model.
+
+### NFL Pro Bowl (manual, late December)
+`data/nfl/probowl.csv` (season, pfr_id, replacement) holds Pro Bowl selections from 1991 on, from Pro-Football-Reference (replacements flagged and ignored). The Pro Bowl features switch on only when the current season's roster is in the file, so add it once the roster is announced (Pro-Football-Reference blocks GitHub's servers, so this is a manual step).

@@ -19,7 +19,7 @@ from sklearn.ensemble import HistGradientBoostingClassifier
 OUT = sys.argv[1] if len(sys.argv) > 1 else "nfl_out"
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 CUR = int(os.environ.get("NFL_SEASON", "2026")); H = 3
-FIRST = int(os.environ.get("NFL_PAST_FIRST", "2013"))
+FIRST = int(os.environ.get("NFL_PAST_FIRST", "2008"))
 HGB_ITER = int(os.environ.get("NFL_HGB_ITER", "300")); HGB_LEAF = int(os.environ.get("NFL_HGB_LEAF", "40")); LR_C = float(os.environ.get("NFL_C", "0.3"))
 
 df = pd.read_pickle(f"{OUT}/all.pkl")

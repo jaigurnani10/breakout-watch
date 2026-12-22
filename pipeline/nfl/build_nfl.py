@@ -20,8 +20,8 @@ ALLPRO = os.environ.get("NFL_ALLPRO", "data/nfl/allpro.csv")
 OUT = sys.argv[1] if len(sys.argv) > 1 else "nfl_out"
 CUR = int(os.environ.get("NFL_SEASON", "2026"))     # season being played
 FIRST = 2013                                       # first season with snap counts
-START = int(os.environ.get("NFL_START", "2003"))   # earliest season used (box stats + depth charts before 2013)
-AP_FIRST = 2003                                    # All-Pro history starts here
+START = int(os.environ.get("NFL_START", "2001"))   # earliest season used (box stats + depth charts before 2013)
+AP_FIRST = int(pd.read_csv(ALLPRO).season.min()) if os.path.exists(ALLPRO) else 2003   # All-Pro history starts here (1991)
 H = 3                                              # horizon in seasons
 LAST_LABELED = CUR - H                             # window S..S+H-1 fully voted on by CUR-1
 os.makedirs(OUT, exist_ok=True)
@@ -130,7 +130,7 @@ df = df[df.grp.isin(GROUPS)].copy()
 
 # experience and age
 first_seen = S.groupby("pfr_id").season.min()
-df["rookie"] = df.rookie_season.fillna(df.pfr_id.map(first_seen))
+df["rookie"] = df.rookie_season.fillna(df.draft_year).fillna(df.pfr_id.map(first_seen))
 df.loc[df.rookie > df.season, "rookie"] = df.pfr_id.map(first_seen)
 df["exp"] = (df.season - df.rookie + 1).clip(lower=1)
 df["age"] = (pd.to_datetime(df.season.astype(str) + "-09-01") - df.birth).dt.days / 365.25
@@ -278,11 +278,16 @@ df["undrafted_fade"] = df.undrafted * fade
 PBF = os.environ.get("NFL_PROBOWL", os.path.join(os.path.dirname(ALLPRO), "probowl.csv"))
 if PB and os.path.exists(PBF):
     pb = pd.read_csv(PBF)
+    if "replacement" in pb: pb = pb[pb.replacement == 0]   # original selections only: replacements are often named after the All-Pro vote
     pbs = pb.groupby("pfr_id").season.apply(sorted).to_dict()
     df["pb_prior"] = [sum(1 for y in pbs.get(p, []) if y < s) for p, s in zip(df.pfr_id, df.season)]
     have = set(pb.season)
     df["pb_this"] = [(1.0 if s in pbs.get(p, []) else 0.0) if s in have else np.nan for p, s in zip(df.pfr_id, df.season)]
-    df.loc[df.season < 2004, "pb_prior"] = np.nan          # history before 2003 not loaded
+    df.loc[df.rookie < pb.season.min(), "pb_prior"] = np.nan   # career starts before the Pro Bowl history
+    # Tested: past Pro Bowls alone didn't help; past + this season's picks clearly did (top-100 hit rate 54.6% -> 57.8%).
+    # So the Pro Bowl features switch on only once this season's roster (named in late December) is in probowl.csv.
+    if CUR not in have and os.environ.get("NFL_PB_FORCE") != "1":
+        print("Pro Bowl for", CUR, "not in probowl.csv yet: Pro Bowl features off", flush=True); PB = False
 else:
     PB = False
 
@@ -296,7 +301,7 @@ df["y"] = ((df.first_ap >= df.season) & (df.first_ap <= df.season + H - 1)).asty
 prodcols = [f"{g}_{c}" for g, cs in PROD.items() for c in cs]
 FEATS = (["age", "exp"] + (["log_pick_fade", "undrafted_fade"] if FADE else ["log_pick", "undrafted"]) + (["win_pct", "pdiff_pg", "qb_win", "qb_pdiff"] if WIN else []) + ["snap_era", "share", "snaps_pg", "games_frac", "start_frac", "prev_share", "d_share",
           "cum_seasons_start"] + (["pos_top1", "pos_top3", "pos_top10", "pos_rank_log"] if RANKF else []) + ((["pb_prior"] + (["pb_this"] if PB_THIS else [])) if PB else []) + [f"z_{c}" for c in ATH] + [f"is_{g}" for g in GROUPS] + prodcols)
-df["ap_known"] = (df.season >= FIRST) | (df.rookie >= AP_FIRST)   # every All-Pro team of his career is in the data
+df["ap_known"] = (df.season >= max(AP_FIRST + 10, START)) | (df.rookie >= AP_FIRST)   # every All-Pro team of his career is in the data
 elig = df.not_yet & df.exp.between(1, 11) & (df.snaps >= 150) & (df.season >= START) & df.ap_known
 df.to_pickle(f"{OUT}/all.pkl")
 

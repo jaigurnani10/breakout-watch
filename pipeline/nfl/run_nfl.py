@@ -45,7 +45,7 @@ def main():
         urllib.request.urlretrieve("https://github.com/nflverse/nfldata/raw/master/data/games.csv", os.path.join(RAW, "games.csv"))
     except Exception as e:
         print("games.csv download failed, using cached copy:", e)
-    for y in range(2003, CUR + 1):
+    for y in range(2001, CUR + 1):           # depth charts (and so start counts) begin in 2001
         fetch(f"stats_player/stats_player_reg_{y}.csv", f"stats_player_reg_{y}.csv")
         if y >= 2013:
             fetch(f"snap_counts/snap_counts_{y}.csv", f"snap_counts_{y}.csv")
