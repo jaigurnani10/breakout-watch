@@ -1,0 +1,224 @@
+{
+ "rookies": {
+  "dybanaj01": {
+   "p_college": 0.199,
+   "college_rank": 5
+  },
+  "peterda02": {
+   "p_college": 0.158,
+   "college_rank": 9
+  },
+  "boozeca02": {
+   "p_college": 0.35,
+   "college_rank": 1
+  },
+  "acuffda01": {
+   "p_college": 0.111,
+   "college_rank": 17
+  },
+  "wilsoca01": {
+   "p_college": 0.167,
+   "college_rank": 7
+  },
+  "wagleke01": {
+   "p_college": 0.152,
+   "college_rank": 10
+  },
+  "brownmi02": {
+   "p_college": 0.219,
+   "college_rank": 4
+  },
+  "lendeya01": {
+   "p_college": 0.047,
+   "college_rank": 34
+  },
+  "maraad01": {
+   "p_college": 0.104,
+   "college_rank": 19
+  },
+  "flemiki01": {
+   "p_college": 0.233,
+   "college_rank": 3
+  },
+  "burribr01": {
+   "p_college": 0.118,
+   "college_rank": 15
+  },
+  "johnsmo01": {
+   "p_college": 0.109,
+   "college_rank": 18
+  },
+  "anderch02": {
+   "p_college": 0.064,
+   "college_rank": 26
+  },
+  "okorieb01": {
+   "p_college": 0.278,
+   "college_rank": 2
+  },
+  "graveal01": {
+   "p_college": 0.086,
+   "college_rank": 21
+  },
+  "thomame01": {
+   "p_college": 0.129,
+   "college_rank": 12
+  },
+  "ejiofzu01": {
+   "p_college": 0.113,
+   "college_rank": 16
+  },
+  "amentna01": {
+   "p_college": 0.137,
+   "college_rank": 11
+  },
+  "philola01": {
+   "p_college": 0.087,
+   "college_rank": 20
+  },
+  "stirtbe01": {
+   "p_college": 0.042,
+   "college_rank": 40
+  },
+  "milleba01": {
+   "p_college": 0.044,
+   "college_rank": 37
+  },
+  "reedjta01": {
+   "p_college": 0.071,
+   "college_rank": 24
+  },
+  "smithbr01": {
+   "p_college": 0.04,
+   "college_rank": 42
+  },
+  "brazitr01": {
+   "p_college": 0.025,
+   "college_rank": 48
+  },
+  "conwery01": {
+   "p_college": 0.072,
+   "college_rank": 23
+  },
+  "sharpem01": {
+   "p_college": 0.046,
+   "college_rank": 36
+  },
+  "hopkibr01": {
+   "p_college": 0.02,
+   "college_rank": 54
+  }
+ },
+ "college_higher": [
+  {
+   "player": "Koa Peat",
+   "pick": 30,
+   "college_rank": 8,
+   "p_college": 0.163,
+   "college": "Arizona Wildcats",
+   "pts40": 20.3,
+   "ts": 0.564
+  },
+  {
+   "player": "Ebuka Okorie",
+   "pick": 17,
+   "college_rank": 2,
+   "p_college": 0.278,
+   "college": "Stanford Cardinal",
+   "pts40": 26.4,
+   "ts": 0.597
+  },
+  {
+   "player": "Chris Cenac Jr.",
+   "pick": 27,
+   "college_rank": 14,
+   "p_college": 0.119,
+   "college": "Houston Cougars",
+   "pts40": 15.3,
+   "ts": 0.549
+  },
+  {
+   "player": "Hannes Steinbach",
+   "pick": 14,
+   "college_rank": 6,
+   "p_college": 0.17,
+   "college": "Washington Huskies",
+   "pts40": 21.4,
+   "ts": 0.644
+  },
+  {
+   "player": "Zuby Ejiofor",
+   "pick": 23,
+   "college_rank": 16,
+   "p_college": 0.113,
+   "college": "St. John's Red Storm",
+   "pts40": 21.8,
+   "ts": 0.62
+  }
+ ],
+ "college_lower": [
+  {
+   "player": "Alex Karaban",
+   "pick": 29,
+   "college_rank": 52,
+   "p_college": 0.022,
+   "college": "UConn Huskies",
+   "pts40": 15.4,
+   "ts": 0.594
+  },
+  {
+   "player": "Bennett Stirtz",
+   "pick": 16,
+   "college_rank": 40,
+   "p_college": 0.042,
+   "college": "Iowa Hawkeyes",
+   "pts40": 21.0,
+   "ts": 0.613
+  },
+  {
+   "player": "Yaxel Lendeborg",
+   "pick": 11,
+   "college_rank": 34,
+   "p_college": 0.047,
+   "college": "Michigan Wolverines",
+   "pts40": 20.0,
+   "ts": 0.655
+  },
+  {
+   "player": "Jayden Quaintance",
+   "pick": 20,
+   "college_rank": 43,
+   "p_college": 0.038,
+   "college": "Arizona State Sun Devils",
+   "pts40": 12.7,
+   "ts": 0.543
+  },
+  {
+   "player": "Darius Acuff Jr.",
+   "pick": 7,
+   "college_rank": 17,
+   "p_college": 0.111,
+   "college": "Arkansas Razorbacks",
+   "pts40": 26.7,
+   "ts": 0.611
+  }
+ ],
+ "college_test": [
+  {
+   "label": "Draft slot + age",
+   "auc": 0.833
+  },
+  {
+   "label": "+ key college stats",
+   "auc": 0.823
+  },
+  {
+   "label": "+ all college stats",
+   "auc": 0.793
+  },
+  {
+   "label": "College stats alone (no draft slot)",
+   "auc": 0.679
+  }
+ ]
+}

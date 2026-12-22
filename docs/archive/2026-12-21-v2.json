@@ -1,0 +1,2385 @@
+{
+"version": "2026-12-21-v2",
+"data_through": "2026-11-30",
+"note": "Revision 2, same day: comparisons and training now start with the 1996-97 season (start of the play-by-play era). Star chance = probability of an All-Star or All-NBA selection within the next four seasons. Never edited after saving.",
+"players": [
+{
+"rank": 1,
+"player": "Stephon Castle",
+"team": "SAS",
+"prob": 0.83
+},
+{
+"rank": 2,
+"player": "Cooper Flagg",
+"team": "DAL",
+"prob": 0.817
+},
+{
+"rank": 3,
+"player": "Dylan Harper",
+"team": "SAS",
+"prob": 0.72
+},
+{
+"rank": 4,
+"player": "Donovan Clingan",
+"team": "POR",
+"prob": 0.644
+},
+{
+"rank": 5,
+"player": "Amen Thompson",
+"team": "HOU",
+"prob": 0.598
+},
+{
+"rank": 6,
+"player": "Keyonte George",
+"team": "UTA",
+"prob": 0.429
+},
+{
+"rank": 7,
+"player": "Austin Reaves",
+"team": "LAL",
+"prob": 0.364
+},
+{
+"rank": 8,
+"player": "Kon Knueppel",
+"team": "CHO",
+"prob": 0.358
+},
+{
+"rank": 9,
+"player": "VJ Edgecombe",
+"team": "PHI",
+"prob": 0.318
+},
+{
+"rank": 10,
+"player": "Shaedon Sharpe",
+"team": "POR",
+"prob": 0.305
+},
+{
+"rank": 11,
+"player": "Cedric Coward",
+"team": "MEM",
+"prob": 0.293
+},
+{
+"rank": 12,
+"player": "Kevin Porter Jr.",
+"team": "MIL",
+"prob": 0.289
+},
+{
+"rank": 13,
+"player": "Josh Giddey",
+"team": "CHI",
+"prob": 0.284
+},
+{
+"rank": 14,
+"player": "Ajay Mitchell",
+"team": "OKC",
+"prob": 0.252
+},
+{
+"rank": 15,
+"player": "Franz Wagner",
+"team": "ORL",
+"prob": 0.216
+},
+{
+"rank": 16,
+"player": "Brandon Miller",
+"team": "CHO",
+"prob": 0.209
+},
+{
+"rank": 17,
+"player": "Derik Queen",
+"team": "NOP",
+"prob": 0.209
+},
+{
+"rank": 18,
+"player": "Jeremiah Fears",
+"team": "NOP",
+"prob": 0.164
+},
+{
+"rank": 19,
+"player": "Jabari Smith Jr.",
+"team": "HOU",
+"prob": 0.158
+},
+{
+"rank": 20,
+"player": "Walker Kessler",
+"team": "LAL",
+"prob": 0.152
+},
+{
+"rank": 21,
+"player": "Ausar Thompson",
+"team": "DET",
+"prob": 0.131
+},
+{
+"rank": 22,
+"player": "Alex Sarr",
+"team": "WAS",
+"prob": 0.13
+},
+{
+"rank": 23,
+"player": "Ty Jerome",
+"team": "MEM",
+"prob": 0.127
+},
+{
+"rank": 24,
+"player": "Zach Edey",
+"team": "MEM",
+"prob": 0.124
+},
+{
+"rank": 25,
+"player": "Ryan Rollins",
+"team": "MIL",
+"prob": 0.122
+},
+{
+"rank": 26,
+"player": "RJ Barrett",
+"team": "TOR",
+"prob": 0.119
+},
+{
+"rank": 27,
+"player": "Kel'el Ware",
+"team": "MIL",
+"prob": 0.113
+},
+{
+"rank": 28,
+"player": "Isaiah Collier",
+"team": "UTA",
+"prob": 0.098
+},
+{
+"rank": 29,
+"player": "Reed Sheppard",
+"team": "HOU",
+"prob": 0.095
+},
+{
+"rank": 30,
+"player": "Cam Spencer",
+"team": "MEM",
+"prob": 0.094
+},
+{
+"rank": 31,
+"player": "Mark Williams",
+"team": "PHO",
+"prob": 0.092
+},
+{
+"rank": 32,
+"player": "Immanuel Quickley",
+"team": "TOR",
+"prob": 0.091
+},
+{
+"rank": 33,
+"player": "Ryan Nembhard",
+"team": "DAL",
+"prob": 0.082
+},
+{
+"rank": 34,
+"player": "Dyson Daniels",
+"team": "ATL",
+"prob": 0.079
+},
+{
+"rank": 35,
+"player": "Brandin Podziemski",
+"team": "GSW",
+"prob": 0.078
+},
+{
+"rank": 36,
+"player": "Jalen Green",
+"team": "PHO",
+"prob": 0.077
+},
+{
+"rank": 37,
+"player": "Jaylin Williams",
+"team": "OKC",
+"prob": 0.075
+},
+{
+"rank": 38,
+"player": "Desmond Bane",
+"team": "ORL",
+"prob": 0.075
+},
+{
+"rank": 39,
+"player": "Kyshawn George",
+"team": "WAS",
+"prob": 0.075
+},
+{
+"rank": 40,
+"player": "Trey Murphy III",
+"team": "NOP",
+"prob": 0.071
+},
+{
+"rank": 41,
+"player": "Anthony Black",
+"team": "ORL",
+"prob": 0.07
+},
+{
+"rank": 42,
+"player": "Jaden McDaniels",
+"team": "MIN",
+"prob": 0.065
+},
+{
+"rank": 43,
+"player": "Matas Buzelis",
+"team": "CHI",
+"prob": 0.061
+},
+{
+"rank": 44,
+"player": "Michael Porter Jr.",
+"team": "BRK",
+"prob": 0.06
+},
+{
+"rank": 45,
+"player": "Collin Murray-Boyles",
+"team": "TOR",
+"prob": 0.06
+},
+{
+"rank": 46,
+"player": "Maxime Raynaud",
+"team": "SAC",
+"prob": 0.06
+},
+{
+"rank": 47,
+"player": "Danny Wolf",
+"team": "BRK",
+"prob": 0.056
+},
+{
+"rank": 48,
+"player": "Ryan Kalkbrenner",
+"team": "CHO",
+"prob": 0.056
+},
+{
+"rank": 49,
+"player": "Julian Champagnie",
+"team": "SAS",
+"prob": 0.055
+},
+{
+"rank": 50,
+"player": "Isaiah Hartenstein",
+"team": "OKC",
+"prob": 0.053
+},
+{
+"rank": 51,
+"player": "Jaime Jaquez Jr.",
+"team": "MIL",
+"prob": 0.052
+},
+{
+"rank": 52,
+"player": "Ivica Zubac",
+"team": "IND",
+"prob": 0.052
+},
+{
+"rank": 53,
+"player": "Egor D\u0451min",
+"team": "BRK",
+"prob": 0.051
+},
+{
+"rank": 54,
+"player": "Hugo Gonz\u00e1lez",
+"team": "BOS",
+"prob": 0.05
+},
+{
+"rank": 55,
+"player": "Yanic Konan Niederh\u00e4user",
+"team": "LAC",
+"prob": 0.047
+},
+{
+"rank": 56,
+"player": "Kasparas Jaku\u010dionis",
+"team": "MIL",
+"prob": 0.046
+},
+{
+"rank": 57,
+"player": "Joan Beringer",
+"team": "MIN",
+"prob": 0.045
+},
+{
+"rank": 58,
+"player": "Ace Bailey",
+"team": "UTA",
+"prob": 0.044
+},
+{
+"rank": 59,
+"player": "Collin Gillespie",
+"team": "PHO",
+"prob": 0.043
+},
+{
+"rank": 60,
+"player": "Scoot Henderson",
+"team": "POR",
+"prob": 0.042
+},
+{
+"rank": 61,
+"player": "Onyeka Okongwu",
+"team": "ATL",
+"prob": 0.042
+},
+{
+"rank": 62,
+"player": "Bub Carrington",
+"team": "WAS",
+"prob": 0.041
+},
+{
+"rank": 63,
+"player": "Tre Johnson",
+"team": "WAS",
+"prob": 0.041
+},
+{
+"rank": 64,
+"player": "Khaman Maluach",
+"team": "PHO",
+"prob": 0.039
+},
+{
+"rank": 65,
+"player": "Ayo Dosunmu",
+"team": "MIN",
+"prob": 0.039
+},
+{
+"rank": 66,
+"player": "Jalen Suggs",
+"team": "ORL",
+"prob": 0.038
+},
+{
+"rank": 67,
+"player": "Cason Wallace",
+"team": "OKC",
+"prob": 0.038
+},
+{
+"rank": 68,
+"player": "Bennedict Mathurin",
+"team": "NOP",
+"prob": 0.037
+},
+{
+"rank": 69,
+"player": "Naz Reid",
+"team": "CHO",
+"prob": 0.037
+},
+{
+"rank": 70,
+"player": "Payton Pritchard",
+"team": "BOS",
+"prob": 0.034
+},
+{
+"rank": 71,
+"player": "Kyle Filipowski",
+"team": "UTA",
+"prob": 0.034
+},
+{
+"rank": 72,
+"player": "Coby White",
+"team": "CHO",
+"prob": 0.033
+},
+{
+"rank": 73,
+"player": "Ben Saraf",
+"team": "BRK",
+"prob": 0.032
+},
+{
+"rank": 74,
+"player": "Javon Small",
+"team": "MEM",
+"prob": 0.031
+},
+{
+"rank": 75,
+"player": "OG Anunoby",
+"team": "NYK",
+"prob": 0.031
+},
+{
+"rank": 76,
+"player": "Andrew Nembhard",
+"team": "IND",
+"prob": 0.03
+},
+{
+"rank": 77,
+"player": "Nic Claxton",
+"team": "CHI",
+"prob": 0.03
+},
+{
+"rank": 78,
+"player": "Ron Holland",
+"team": "DET",
+"prob": 0.03
+},
+{
+"rank": 79,
+"player": "Devin Vassell",
+"team": "SAS",
+"prob": 0.028
+},
+{
+"rank": 80,
+"player": "Jonathan Kuminga",
+"team": "MIN",
+"prob": 0.028
+},
+{
+"rank": 81,
+"player": "Jaylon Tyson",
+"team": "CLE",
+"prob": 0.027
+},
+{
+"rank": 82,
+"player": "Oso Ighodaro",
+"team": "PHO",
+"prob": 0.027
+},
+{
+"rank": 83,
+"player": "Santi Aldama",
+"team": "DAL",
+"prob": 0.026
+},
+{
+"rank": 84,
+"player": "Day'Ron Sharpe",
+"team": "BRK",
+"prob": 0.026
+},
+{
+"rank": 85,
+"player": "Moussa Diabat\u00e9",
+"team": "CHO",
+"prob": 0.024
+},
+{
+"rank": 86,
+"player": "Jaylen Wells",
+"team": "MEM",
+"prob": 0.024
+},
+{
+"rank": 87,
+"player": "Wendell Carter Jr.",
+"team": "ORL",
+"prob": 0.023
+},
+{
+"rank": 88,
+"player": "Bilal Coulibaly",
+"team": "WAS",
+"prob": 0.022
+},
+{
+"rank": 89,
+"player": "Adem Bona",
+"team": "PHI",
+"prob": 0.022
+},
+{
+"rank": 90,
+"player": "Christian Braun",
+"team": "DEN",
+"prob": 0.022
+},
+{
+"rank": 91,
+"player": "Miles Bridges",
+"team": "PHO",
+"prob": 0.022
+},
+{
+"rank": 92,
+"player": "Brice Sensabaugh",
+"team": "UTA",
+"prob": 0.021
+},
+{
+"rank": 93,
+"player": "Will Riley",
+"team": "WAS",
+"prob": 0.02
+},
+{
+"rank": 94,
+"player": "Tre Jones",
+"team": "CHI",
+"prob": 0.02
+},
+{
+"rank": 95,
+"player": "Mohamed Diawara",
+"team": "NYK",
+"prob": 0.02
+},
+{
+"rank": 96,
+"player": "Nolan Traor\u00e9",
+"team": "BRK",
+"prob": 0.02
+},
+{
+"rank": 97,
+"player": "Tari Eason",
+"team": "HOU",
+"prob": 0.019
+},
+{
+"rank": 98,
+"player": "Nickeil Alexander-Walker",
+"team": "ATL",
+"prob": 0.019
+},
+{
+"rank": 99,
+"player": "Derrick White",
+"team": "BOS",
+"prob": 0.018
+},
+{
+"rank": 100,
+"player": "Saddiq Bey",
+"team": "NOP",
+"prob": 0.018
+},
+{
+"rank": 101,
+"player": "Ja'Kobe Walter",
+"team": "TOR",
+"prob": 0.018
+},
+{
+"rank": 102,
+"player": "Lachlan Olbrich",
+"team": "CHI",
+"prob": 0.018
+},
+{
+"rank": 103,
+"player": "Rasheer Fleming",
+"team": "PHO",
+"prob": 0.018
+},
+{
+"rank": 104,
+"player": "Jarace Walker",
+"team": "IND",
+"prob": 0.017
+},
+{
+"rank": 105,
+"player": "Zaccharie Risacher",
+"team": "DAL",
+"prob": 0.017
+},
+{
+"rank": 106,
+"player": "Cam Thomas",
+"team": "2TM",
+"prob": 0.017
+},
+{
+"rank": 107,
+"player": "Moses Moody",
+"team": "GSW",
+"prob": 0.017
+},
+{
+"rank": 108,
+"player": "Isaiah Joe",
+"team": "DET",
+"prob": 0.016
+},
+{
+"rank": 109,
+"player": "Tyrese Proctor",
+"team": "CLE",
+"prob": 0.016
+},
+{
+"rank": 110,
+"player": "Neemias Queta",
+"team": "BOS",
+"prob": 0.016
+},
+{
+"rank": 111,
+"player": "Keegan Murray",
+"team": "SAC",
+"prob": 0.015
+},
+{
+"rank": 112,
+"player": "Peyton Watson",
+"team": "CLE",
+"prob": 0.015
+},
+{
+"rank": 113,
+"player": "Max Christie",
+"team": "DAL",
+"prob": 0.015
+},
+{
+"rank": 114,
+"player": "Gui Santos",
+"team": "GSW",
+"prob": 0.015
+},
+{
+"rank": 115,
+"player": "Yves Missi",
+"team": "NOP",
+"prob": 0.015
+},
+{
+"rank": 116,
+"player": "Daniss Jenkins",
+"team": "DET",
+"prob": 0.015
+},
+{
+"rank": 117,
+"player": "Moussa Cisse",
+"team": "DAL",
+"prob": 0.015
+},
+{
+"rank": 118,
+"player": "Daniel Gafford",
+"team": "DAL",
+"prob": 0.015
+},
+{
+"rank": 119,
+"player": "Josh Hart",
+"team": "NYK",
+"prob": 0.014
+},
+{
+"rank": 120,
+"player": "Toumani Camara",
+"team": "POR",
+"prob": 0.014
+},
+{
+"rank": 121,
+"player": "Noah Clowney",
+"team": "BRK",
+"prob": 0.014
+},
+{
+"rank": 122,
+"player": "Mikal Bridges",
+"team": "NYK",
+"prob": 0.014
+},
+{
+"rank": 123,
+"player": "Brandon Williams",
+"team": "GSW",
+"prob": 0.014
+},
+{
+"rank": 124,
+"player": "GG Jackson II",
+"team": "MEM",
+"prob": 0.014
+},
+{
+"rank": 125,
+"player": "Liam McNeeley",
+"team": "CHO",
+"prob": 0.014
+},
+{
+"rank": 126,
+"player": "Jamal Shead",
+"team": "TOR",
+"prob": 0.014
+},
+{
+"rank": 127,
+"player": "Julian Reese",
+"team": "WAS",
+"prob": 0.013
+},
+{
+"rank": 128,
+"player": "Drake Powell",
+"team": "BRK",
+"prob": 0.013
+},
+{
+"rank": 129,
+"player": "Sandro Mamukelashvili",
+"team": "LAL",
+"prob": 0.012
+},
+{
+"rank": 130,
+"player": "Tyler Kolek",
+"team": "NYK",
+"prob": 0.012
+},
+{
+"rank": 131,
+"player": "Anfernee Simons",
+"team": "PHI",
+"prob": 0.011
+},
+{
+"rank": 132,
+"player": "Deandre Ayton",
+"team": "WAS",
+"prob": 0.011
+},
+{
+"rank": 133,
+"player": "Craig Porter Jr.",
+"team": "CLE",
+"prob": 0.011
+},
+{
+"rank": 134,
+"player": "Jordan Walsh",
+"team": "BOS",
+"prob": 0.011
+},
+{
+"rank": 135,
+"player": "Tristan Da Silva",
+"team": "ORL",
+"prob": 0.011
+},
+{
+"rank": 136,
+"player": "Kennedy Chandler",
+"team": "UTA",
+"prob": 0.011
+},
+{
+"rank": 137,
+"player": "Davion Mitchell",
+"team": "MIA",
+"prob": 0.011
+},
+{
+"rank": 138,
+"player": "Baylor Scheierman",
+"team": "BOS",
+"prob": 0.01
+},
+{
+"rank": 139,
+"player": "Carter Bryant",
+"team": "SAS",
+"prob": 0.01
+},
+{
+"rank": 140,
+"player": "Dylan Cardwell",
+"team": "SAC",
+"prob": 0.01
+},
+{
+"rank": 141,
+"player": "Cody Williams",
+"team": "UTA",
+"prob": 0.01
+},
+{
+"rank": 142,
+"player": "Jaden Ivey",
+"team": "2TM",
+"prob": 0.01
+},
+{
+"rank": 143,
+"player": "Noah Penda",
+"team": "ORL",
+"prob": 0.01
+},
+{
+"rank": 144,
+"player": "Jordan Poole",
+"team": "NOP",
+"prob": 0.01
+},
+{
+"rank": 145,
+"player": "Paul Reed",
+"team": "DET",
+"prob": 0.01
+},
+{
+"rank": 146,
+"player": "Sion James",
+"team": "CHO",
+"prob": 0.009
+},
+{
+"rank": 147,
+"player": "Quinten Post",
+"team": "MEM",
+"prob": 0.009
+},
+{
+"rank": 148,
+"player": "Ousmane Dieng",
+"team": "MIL",
+"prob": 0.009
+},
+{
+"rank": 149,
+"player": "Leonard Miller",
+"team": "CHI",
+"prob": 0.009
+},
+{
+"rank": 150,
+"player": "Nique Clifford",
+"team": "2TM",
+"prob": 0.009
+},
+{
+"rank": 151,
+"player": "Yang Hansen",
+"team": "POR",
+"prob": 0.009
+},
+{
+"rank": 152,
+"player": "Julian Strawther",
+"team": "DEN",
+"prob": 0.009
+},
+{
+"rank": 153,
+"player": "Mitchell Robinson",
+"team": "BOS",
+"prob": 0.009
+},
+{
+"rank": 154,
+"player": "Pelle Larsson",
+"team": "MIA",
+"prob": 0.009
+},
+{
+"rank": 155,
+"player": "Dominick Barlow",
+"team": "PHI",
+"prob": 0.009
+},
+{
+"rank": 156,
+"player": "Bez Mbeng",
+"team": "UTA",
+"prob": 0.009
+},
+{
+"rank": 157,
+"player": "Jared McCain",
+"team": "OKC",
+"prob": 0.009
+},
+{
+"rank": 158,
+"player": "Naji Marshall",
+"team": "DAL",
+"prob": 0.008
+},
+{
+"rank": 159,
+"player": "Chaney Johnson",
+"team": "BRK",
+"prob": 0.008
+},
+{
+"rank": 160,
+"player": "Gradey Dick",
+"team": "LAC",
+"prob": 0.008
+},
+{
+"rank": 161,
+"player": "Kobe Sanders",
+"team": "LAC",
+"prob": 0.008
+},
+{
+"rank": 162,
+"player": "Ryan Dunn",
+"team": "PHO",
+"prob": 0.008
+},
+{
+"rank": 163,
+"player": "Myron Gardner",
+"team": "MIA",
+"prob": 0.008
+},
+{
+"rank": 164,
+"player": "Sharife Cooper",
+"team": "WAS",
+"prob": 0.008
+},
+{
+"rank": 165,
+"player": "Nikola Jovi\u0107",
+"team": "MIA",
+"prob": 0.008
+},
+{
+"rank": 166,
+"player": "Luka Garza",
+"team": "BOS",
+"prob": 0.008
+},
+{
+"rank": 167,
+"player": "Jordan Miller",
+"team": "LAC",
+"prob": 0.008
+},
+{
+"rank": 168,
+"player": "Walter Clayton",
+"team": "DAL",
+"prob": 0.008
+},
+{
+"rank": 169,
+"player": "Tristan Vukcevic",
+"team": "WAS",
+"prob": 0.008
+},
+{
+"rank": 170,
+"player": "Trendon Watford",
+"team": "NOP",
+"prob": 0.008
+},
+{
+"rank": 171,
+"player": "Terrence Shannon Jr.",
+"team": "MIN",
+"prob": 0.008
+},
+{
+"rank": 172,
+"player": "Dillon Brooks",
+"team": "PHO",
+"prob": 0.007
+},
+{
+"rank": 173,
+"player": "Isaiah Jackson",
+"team": "LAC",
+"prob": 0.007
+},
+{
+"rank": 174,
+"player": "Luke Kornet",
+"team": "SAS",
+"prob": 0.007
+},
+{
+"rank": 175,
+"player": "Miles McBride",
+"team": "NYK",
+"prob": 0.007
+},
+{
+"rank": 176,
+"player": "Karlo Matkovi\u0107",
+"team": "NOP",
+"prob": 0.007
+},
+{
+"rank": 177,
+"player": "Sam Hauser",
+"team": "BOS",
+"prob": 0.007
+},
+{
+"rank": 178,
+"player": "Quentin Grimes",
+"team": "LAL",
+"prob": 0.007
+},
+{
+"rank": 179,
+"player": "Adama-Alpha Bal",
+"team": "MEM",
+"prob": 0.007
+},
+{
+"rank": 180,
+"player": "Aaron Wiggins",
+"team": "ATL",
+"prob": 0.007
+},
+{
+"rank": 181,
+"player": "Justin Edwards",
+"team": "PHI",
+"prob": 0.007
+},
+{
+"rank": 182,
+"player": "Rayan Rupert",
+"team": "2TM",
+"prob": 0.007
+},
+{
+"rank": 183,
+"player": "Devin Carter",
+"team": "SAC",
+"prob": 0.007
+},
+{
+"rank": 184,
+"player": "Collin Sexton",
+"team": "LAL",
+"prob": 0.006
+},
+{
+"rank": 185,
+"player": "P.J. Washington",
+"team": "DAL",
+"prob": 0.006
+},
+{
+"rank": 186,
+"player": "Goga Bitadze",
+"team": "ORL",
+"prob": 0.006
+},
+{
+"rank": 187,
+"player": "Isaiah Stewart",
+"team": "MEM",
+"prob": 0.006
+},
+{
+"rank": 188,
+"player": "Donte DiVincenzo",
+"team": "MIN",
+"prob": 0.006
+},
+{
+"rank": 189,
+"player": "Mouhamed Gueye",
+"team": "ATL",
+"prob": 0.006
+},
+{
+"rank": 190,
+"player": "Josh Minott",
+"team": "2TM",
+"prob": 0.006
+},
+{
+"rank": 191,
+"player": "Jeremy Sochan",
+"team": "2TM",
+"prob": 0.006
+},
+{
+"rank": 192,
+"player": "John Collins",
+"team": "DET",
+"prob": 0.006
+},
+{
+"rank": 193,
+"player": "Scotty Pippen Jr.",
+"team": "MEM",
+"prob": 0.006
+},
+{
+"rank": 194,
+"player": "Sidy Cissoko",
+"team": "POR",
+"prob": 0.006
+},
+{
+"rank": 195,
+"player": "Bones Hyland",
+"team": "MIN",
+"prob": 0.006
+},
+{
+"rank": 196,
+"player": "Luguentz Dort",
+"team": "ATL",
+"prob": 0.005
+},
+{
+"rank": 197,
+"player": "Jase Richardson",
+"team": "ORL",
+"prob": 0.005
+},
+{
+"rank": 198,
+"player": "Keldon Johnson",
+"team": "SAS",
+"prob": 0.005
+},
+{
+"rank": 199,
+"player": "Tidjane Sala\u00fcn",
+"team": "CHO",
+"prob": 0.005
+},
+{
+"rank": 200,
+"player": "Robert Williams",
+"team": "POR",
+"prob": 0.005
+},
+{
+"rank": 201,
+"player": "Will Richard",
+"team": "GSW",
+"prob": 0.005
+},
+{
+"rank": 202,
+"player": "Jakob Poeltl",
+"team": "TOR",
+"prob": 0.005
+},
+{
+"rank": 203,
+"player": "Brooks Barnhizer",
+"team": "OKC",
+"prob": 0.005
+},
+{
+"rank": 204,
+"player": "Cole Anthony",
+"team": "MIL",
+"prob": 0.005
+},
+{
+"rank": 205,
+"player": "Olivier-Maxence Prosper",
+"team": "MEM",
+"prob": 0.005
+},
+{
+"rank": 206,
+"player": "Nick Smith Jr.",
+"team": "LAL",
+"prob": 0.005
+},
+{
+"rank": 207,
+"player": "PJ Hall",
+"team": "2TM",
+"prob": 0.005
+},
+{
+"rank": 208,
+"player": "Caleb Love",
+"team": "POR",
+"prob": 0.005
+},
+{
+"rank": 209,
+"player": "Taylor Hendricks",
+"team": "MEM",
+"prob": 0.005
+},
+{
+"rank": 210,
+"player": "A.J. Green",
+"team": "MIL",
+"prob": 0.004
+},
+{
+"rank": 211,
+"player": "Cameron Johnson",
+"team": "DEN",
+"prob": 0.004
+},
+{
+"rank": 212,
+"player": "Malik Monk",
+"team": "SAC",
+"prob": 0.004
+},
+{
+"rank": 213,
+"player": "Aaron Nesmith",
+"team": "IND",
+"prob": 0.004
+},
+{
+"rank": 214,
+"player": "Jake LaRavia",
+"team": "LAL",
+"prob": 0.004
+},
+{
+"rank": 215,
+"player": "De'Andre Hunter",
+"team": "SAC",
+"prob": 0.004
+},
+{
+"rank": 216,
+"player": "Jalen Smith",
+"team": "CHI",
+"prob": 0.004
+},
+{
+"rank": 217,
+"player": "Isaac Okoro",
+"team": "CHI",
+"prob": 0.004
+},
+{
+"rank": 218,
+"player": "Cam Christie",
+"team": "LAC",
+"prob": 0.004
+},
+{
+"rank": 219,
+"player": "Malachi Smith",
+"team": "BRK",
+"prob": 0.004
+},
+{
+"rank": 220,
+"player": "Rob Dillingham",
+"team": "2TM",
+"prob": 0.004
+},
+{
+"rank": 221,
+"player": "Vince Williams Jr.",
+"team": "2TM",
+"prob": 0.004
+},
+{
+"rank": 222,
+"player": "Ziaire Williams",
+"team": "LAL",
+"prob": 0.004
+},
+{
+"rank": 223,
+"player": "Dru Smith",
+"team": "MIA",
+"prob": 0.004
+},
+{
+"rank": 224,
+"player": "John Poulakidas",
+"team": "DAL",
+"prob": 0.004
+},
+{
+"rank": 225,
+"player": "Asa Newell",
+"team": "ATL",
+"prob": 0.004
+},
+{
+"rank": 226,
+"player": "Bryce McGowens",
+"team": "NOP",
+"prob": 0.004
+},
+{
+"rank": 227,
+"player": "Trayce Jackson-Davis",
+"team": "TOR",
+"prob": 0.004
+},
+{
+"rank": 228,
+"player": "Jamir Watkins",
+"team": "WAS",
+"prob": 0.004
+},
+{
+"rank": 229,
+"player": "Jose Alvarado",
+"team": "NYK",
+"prob": 0.004
+},
+{
+"rank": 230,
+"player": "Ariel Hukporti",
+"team": "NYK",
+"prob": 0.004
+},
+{
+"rank": 231,
+"player": "Marvin Bagley III",
+"team": "DEN",
+"prob": 0.004
+},
+{
+"rank": 232,
+"player": "V\u00edt Krej\u010d\u00ed",
+"team": "2TM",
+"prob": 0.004
+},
+{
+"rank": 233,
+"player": "Rui Hachimura",
+"team": "LAC",
+"prob": 0.004
+},
+{
+"rank": 234,
+"player": "Jordan Goodwin",
+"team": "PHO",
+"prob": 0.004
+},
+{
+"rank": 235,
+"player": "Jay Huff",
+"team": "IND",
+"prob": 0.004
+},
+{
+"rank": 236,
+"player": "Duncan Robinson",
+"team": "DET",
+"prob": 0.004
+},
+{
+"rank": 237,
+"player": "Terance Mann",
+"team": "BRK",
+"prob": 0.003
+},
+{
+"rank": 238,
+"player": "Jamison Battle",
+"team": "TOR",
+"prob": 0.003
+},
+{
+"rank": 239,
+"player": "DaRon Holmes",
+"team": "DEN",
+"prob": 0.003
+},
+{
+"rank": 240,
+"player": "Jaxson Hayes",
+"team": "UTA",
+"prob": 0.003
+},
+{
+"rank": 241,
+"player": "Jabari Walker",
+"team": "PHI",
+"prob": 0.003
+},
+{
+"rank": 242,
+"player": "Nae'Qwan Tomlin",
+"team": "CLE",
+"prob": 0.003
+},
+{
+"rank": 243,
+"player": "Johnny Furphy",
+"team": "IND",
+"prob": 0.003
+},
+{
+"rank": 244,
+"player": "Marcus Sasser",
+"team": "DAL",
+"prob": 0.003
+},
+{
+"rank": 245,
+"player": "Justin Champagnie",
+"team": "WAS",
+"prob": 0.003
+},
+{
+"rank": 246,
+"player": "Ben Sheppard",
+"team": "IND",
+"prob": 0.003
+},
+{
+"rank": 247,
+"player": "Jalen Pickett",
+"team": "DEN",
+"prob": 0.003
+},
+{
+"rank": 248,
+"player": "Jonathan Mogbo",
+"team": "TOR",
+"prob": 0.003
+},
+{
+"rank": 249,
+"player": "Luke Kennard",
+"team": "PHO",
+"prob": 0.002
+},
+{
+"rank": 250,
+"player": "Jericho Sims",
+"team": "MIL",
+"prob": 0.002
+},
+{
+"rank": 251,
+"player": "Sam Merrill",
+"team": "CLE",
+"prob": 0.002
+},
+{
+"rank": 252,
+"player": "Royce O'Neale",
+"team": "CHO",
+"prob": 0.002
+},
+{
+"rank": 253,
+"player": "Herbert Jones",
+"team": "NOP",
+"prob": 0.002
+},
+{
+"rank": 254,
+"player": "Precious Achiuwa",
+"team": "SAC",
+"prob": 0.002
+},
+{
+"rank": 255,
+"player": "Drew Timme",
+"team": "LAL",
+"prob": 0.002
+},
+{
+"rank": 256,
+"player": "Obi Toppin",
+"team": "IND",
+"prob": 0.002
+},
+{
+"rank": 257,
+"player": "Patrick Williams",
+"team": "CHI",
+"prob": 0.002
+},
+{
+"rank": 258,
+"player": "JD Davison",
+"team": "HOU",
+"prob": 0.002
+},
+{
+"rank": 259,
+"player": "Nick Richards",
+"team": "2TM",
+"prob": 0.002
+},
+{
+"rank": 260,
+"player": "Keon Ellis",
+"team": "BRK",
+"prob": 0.002
+},
+{
+"rank": 261,
+"player": "Micah Peavy",
+"team": "OKC",
+"prob": 0.002
+},
+{
+"rank": 262,
+"player": "Toby Okani",
+"team": "MEM",
+"prob": 0.002
+},
+{
+"rank": 263,
+"player": "De'Anthony Melton",
+"team": "GSW",
+"prob": 0.002
+},
+{
+"rank": 264,
+"player": "Micah Potter",
+"team": "IND",
+"prob": 0.002
+},
+{
+"rank": 265,
+"player": "Simone Fontecchio",
+"team": "MIA",
+"prob": 0.002
+},
+{
+"rank": 266,
+"player": "Jaylen Clark",
+"team": "MIN",
+"prob": 0.002
+},
+{
+"rank": 267,
+"player": "Branden Carlson",
+"team": "POR",
+"prob": 0.002
+},
+{
+"rank": 268,
+"player": "Lucas Williamson",
+"team": "MEM",
+"prob": 0.002
+},
+{
+"rank": 269,
+"player": "Grayson Allen",
+"team": "CHO",
+"prob": 0.002
+},
+{
+"rank": 270,
+"player": "Max Strus",
+"team": "LAC",
+"prob": 0.002
+},
+{
+"rank": 271,
+"player": "KJ Simpson",
+"team": "2TM",
+"prob": 0.002
+},
+{
+"rank": 272,
+"player": "Pat Spencer",
+"team": "GSW",
+"prob": 0.002
+},
+{
+"rank": 273,
+"player": "Oscar Tshiebwe",
+"team": "UTA",
+"prob": 0.002
+},
+{
+"rank": 274,
+"player": "Ochai Agbaji",
+"team": "2TM",
+"prob": 0.002
+},
+{
+"rank": 275,
+"player": "Corey Kispert",
+"team": "ATL",
+"prob": 0.002
+},
+{
+"rank": 276,
+"player": "Dalton Knecht",
+"team": "LAL",
+"prob": 0.002
+},
+{
+"rank": 277,
+"player": "Javonte Green",
+"team": "DET",
+"prob": 0.002
+},
+{
+"rank": 278,
+"player": "Blake Wesley",
+"team": "POR",
+"prob": 0.002
+},
+{
+"rank": 279,
+"player": "Bronny James",
+"team": "LAL",
+"prob": 0.002
+},
+{
+"rank": 280,
+"player": "Kevin Huerter",
+"team": "DET",
+"prob": 0.002
+},
+{
+"rank": 281,
+"player": "Cam Whitmore",
+"team": "WAS",
+"prob": 0.002
+},
+{
+"rank": 282,
+"player": "Jock Landale",
+"team": "ATL",
+"prob": 0.002
+},
+{
+"rank": 283,
+"player": "Leaky Black",
+"team": "SAC",
+"prob": 0.002
+},
+{
+"rank": 284,
+"player": "Thomas Bryant",
+"team": "CLE",
+"prob": 0.002
+},
+{
+"rank": 285,
+"player": "Malaki Branham",
+"team": "WAS",
+"prob": 0.002
+},
+{
+"rank": 286,
+"player": "Grant Williams",
+"team": "CHO",
+"prob": 0.002
+},
+{
+"rank": 287,
+"player": "Bruce Brown",
+"team": "DEN",
+"prob": 0.002
+},
+{
+"rank": 288,
+"player": "Tyler Burton",
+"team": "MEM",
+"prob": 0.002
+},
+{
+"rank": 289,
+"player": "Jarred Vanderbilt",
+"team": "LAL",
+"prob": 0.002
+},
+{
+"rank": 290,
+"player": "Spencer Jones",
+"team": "DEN",
+"prob": 0.002
+},
+{
+"rank": 291,
+"player": "Yuki Kawamura",
+"team": "CHI",
+"prob": 0.002
+},
+{
+"rank": 292,
+"player": "Tre Mann",
+"team": "CHO",
+"prob": 0.002
+},
+{
+"rank": 293,
+"player": "Killian Hayes",
+"team": "SAC",
+"prob": 0.002
+},
+{
+"rank": 294,
+"player": "Jaden Hardy",
+"team": "2TM",
+"prob": 0.002
+},
+{
+"rank": 295,
+"player": "Ron Harper Jr.",
+"team": "BOS",
+"prob": 0.002
+},
+{
+"rank": 296,
+"player": "Jett Howard",
+"team": "ORL",
+"prob": 0.002
+},
+{
+"rank": 297,
+"player": "Jalen Slawson",
+"team": "IND",
+"prob": 0.002
+},
+{
+"rank": 298,
+"player": "Lonzo Ball",
+"team": "CLE",
+"prob": 0.001
+},
+{
+"rank": 299,
+"player": "Quenton Jackson",
+"team": "IND",
+"prob": 0.001
+},
+{
+"rank": 300,
+"player": "Jamaree Bouyea",
+"team": "PHO",
+"prob": 0.001
+},
+{
+"rank": 301,
+"player": "Kobe Brown",
+"team": "2TM",
+"prob": 0.001
+},
+{
+"rank": 302,
+"player": "Tony Bradley",
+"team": "2TM",
+"prob": 0.001
+},
+{
+"rank": 303,
+"player": "Moritz Wagner",
+"team": "BRK",
+"prob": 0.001
+},
+{
+"rank": 304,
+"player": "Keaton Wallace",
+"team": "ATL",
+"prob": 0.001
+},
+{
+"rank": 305,
+"player": "Dean Wade",
+"team": "PHI",
+"prob": 0.001
+},
+{
+"rank": 306,
+"player": "Andre Jackson Jr.",
+"team": "MIL",
+"prob": 0.001
+},
+{
+"rank": 307,
+"player": "LJ Cryer",
+"team": "GSW",
+"prob": 0.001
+},
+{
+"rank": 308,
+"player": "Alex Caruso",
+"team": "OKC",
+"prob": 0.001
+},
+{
+"rank": 309,
+"player": "Jevon Carter",
+"team": "ORL",
+"prob": 0.001
+},
+{
+"rank": 310,
+"player": "RayJ Dennis",
+"team": "3TM",
+"prob": 0.001
+},
+{
+"rank": 311,
+"player": "Taurean Prince",
+"team": "MIL",
+"prob": 0.001
+},
+{
+"rank": 312,
+"player": "Drew Eubanks",
+"team": "SAC",
+"prob": 0.001
+},
+{
+"rank": 313,
+"player": "Tyson Etienne",
+"team": "BRK",
+"prob": 0.001
+},
+{
+"rank": 314,
+"player": "Josh Okogie",
+"team": "UTA",
+"prob": 0.001
+},
+{
+"rank": 315,
+"player": "Zeke Nnaji",
+"team": "DEN",
+"prob": 0.001
+},
+{
+"rank": 316,
+"player": "Pete Nance",
+"team": "MIL",
+"prob": 0.001
+},
+{
+"rank": 317,
+"player": "Taelon Peter",
+"team": "IND",
+"prob": 0.001
+},
+{
+"rank": 318,
+"player": "Daeqwon Plowden",
+"team": "SAC",
+"prob": 0.001
+},
+{
+"rank": 319,
+"player": "Elijah Harkless",
+"team": "UTA",
+"prob": 0.001
+},
+{
+"rank": 320,
+"player": "Josh Green",
+"team": "UTA",
+"prob": 0.001
+},
+{
+"rank": 321,
+"player": "Jordan Hawkins",
+"team": "CHI",
+"prob": 0.001
+},
+{
+"rank": 322,
+"player": "Caris LeVert",
+"team": "DET",
+"prob": 0.001
+},
+{
+"rank": 323,
+"player": "Kyle Kuzma",
+"team": "MIL",
+"prob": 0.001
+},
+{
+"rank": 324,
+"player": "John Konchar",
+"team": "2TM",
+"prob": 0.001
+},
+{
+"rank": 325,
+"player": "Chaz Lanier",
+"team": "DET",
+"prob": 0.001
+},
+{
+"rank": 326,
+"player": "Keshad Johnson",
+"team": "MIA",
+"prob": 0.001
+},
+{
+"rank": 327,
+"player": "Christian Koloko",
+"team": "3TM",
+"prob": 0.001
+},
+{
+"rank": 328,
+"player": "Derrick Jones Jr.",
+"team": "LAC",
+"prob": 0.001
+},
+{
+"rank": 329,
+"player": "Kam Jones",
+"team": "IND",
+"prob": 0.001
+},
+{
+"rank": 330,
+"player": "AJ Johnson",
+"team": "2TM",
+"prob": 0.001
+},
+{
+"rank": 331,
+"player": "Jonathan Isaac",
+"team": "ORL",
+"prob": 0.001
+},
+{
+"rank": 332,
+"player": "DeJon Jarreau",
+"team": "MEM",
+"prob": 0.001
+},
+{
+"rank": 333,
+"player": "A.J. Lawson",
+"team": "TOR",
+"prob": 0.001
+},
+{
+"rank": 334,
+"player": "E.J. Liddell",
+"team": "BRK",
+"prob": 0.001
+},
+{
+"rank": 335,
+"player": "Blake Hinson",
+"team": "UTA",
+"prob": 0.001
+},
+{
+"rank": 336,
+"player": "Jahmai Mashack",
+"team": "MEM",
+"prob": 0.001
+},
+{
+"rank": 337,
+"player": "Tyrese Martin",
+"team": "2TM",
+"prob": 0.001
+},
+{
+"rank": 338,
+"player": "Jalen Wilson",
+"team": "BRK",
+"prob": 0.001
+},
+{
+"rank": 339,
+"player": "Gary Trent Jr.",
+"team": "MIL",
+"prob": 0.001
+},
+{
+"rank": 340,
+"player": "Ethan Thompson",
+"team": "IND",
+"prob": 0.001
+},
+{
+"rank": 341,
+"player": "Dalen Terry",
+"team": "2TM",
+"prob": 0.001
+},
+{
+"rank": 342,
+"player": "Cormac Ryan",
+"team": "MIL",
+"prob": 0.001
+},
+{
+"rank": 343,
+"player": "Jeremiah Robinson-Earl",
+"team": "2TM",
+"prob": 0.001
+},
+{
+"rank": 344,
+"player": "Landry Shamet",
+"team": "NYK",
+"prob": 0.001
+},
+{
+"rank": 345,
+"player": "Jamal Cain",
+"team": "ORL",
+"prob": 0.001
+},
+{
+"rank": 346,
+"player": "Guerschon Yabusele",
+"team": "2TM",
+"prob": 0.001
+},
+{
+"rank": 347,
+"player": "Julian Phillips",
+"team": "2TM",
+"prob": 0.001
+},
+{
+"rank": 348,
+"player": "Kris Dunn",
+"team": "LAC",
+"prob": 0.001
+},
+{
+"rank": 349,
+"player": "Kris Murray",
+"team": "MEM",
+"prob": 0.001
+},
+{
+"rank": 350,
+"player": "Nate Williams",
+"team": "GSW",
+"prob": 0.0
+},
+{
+"rank": 351,
+"player": "Kenrich Williams",
+"team": "OKC",
+"prob": 0.0
+},
+{
+"rank": 352,
+"player": "Lindy Waters III",
+"team": "SAS",
+"prob": 0.0
+},
+{
+"rank": 353,
+"player": "Bogdan Bogdanovi\u0107",
+"team": "HOU",
+"prob": 0.0
+},
+{
+"rank": 354,
+"player": "Jordan McLaughlin",
+"team": "SAS",
+"prob": 0.0
+},
+{
+"rank": 355,
+"player": "Aaron Holiday",
+"team": "HOU",
+"prob": 0.0
+},
+{
+"rank": 356,
+"player": "Buddy Hield",
+"team": "CHI",
+"prob": 0.0
+},
+{
+"rank": 357,
+"player": "Anthony Gill",
+"team": "WAS",
+"prob": 0.0
+},
+{
+"rank": 358,
+"player": "Caleb Martin",
+"team": "DAL",
+"prob": 0.0
+},
+{
+"rank": 359,
+"player": "Maxi Kleber",
+"team": "LAL",
+"prob": 0.0
+},
+{
+"rank": 360,
+"player": "Malevy Leons",
+"team": "GSW",
+"prob": 0.0
+},
+{
+"rank": 361,
+"player": "Isaiah Livers",
+"team": "PHO",
+"prob": 0.0
+},
+{
+"rank": 362,
+"player": "Gabe Vincent",
+"team": "2TM",
+"prob": 0.0
+},
+{
+"rank": 363,
+"player": "Dorian Finney-Smith",
+"team": "HOU",
+"prob": 0.0
+},
+{
+"rank": 364,
+"player": "Svi Mykhailiuk",
+"team": "UTA",
+"prob": 0.0
+},
+{
+"rank": 365,
+"player": "Gary Payton II",
+"team": "GSW",
+"prob": 0.0
+},
+{
+"rank": 366,
+"player": "Duop Reath",
+"team": "POR",
+"prob": 0.0
+},
+{
+"rank": 367,
+"player": "Amir Coffey",
+"team": "2TM",
+"prob": 0.0
+},
+{
+"rank": 368,
+"player": "Matisse Thybulle",
+"team": "LAL",
+"prob": 0.0
+},
+{
+"rank": 369,
+"player": "Jae'Sean Tate",
+"team": "HOU",
+"prob": 0.0
+}
+],
+"rookies": [
+{
+"player": "Darryn Peterson",
+"team": "UTA",
+"pick": 2,
+"prob": 0.431
+},
+{
+"player": "AJ Dybantsa",
+"team": "WAS",
+"pick": 1,
+"prob": 0.427
+},
+{
+"player": "Cameron Boozer",
+"team": "MEM",
+"pick": 3,
+"prob": 0.385
+},
+{
+"player": "Darius Acuff Jr.",
+"team": "SAC",
+"pick": 7,
+"prob": 0.256
+},
+{
+"player": "Caleb Wilson",
+"team": "CHI",
+"pick": 4,
+"prob": 0.16
+},
+{
+"player": "Keaton Wagler",
+"team": "LAC",
+"pick": 5,
+"prob": 0.116
+},
+{
+"player": "Yaxel Lendeborg",
+"team": "GSW",
+"pick": 11,
+"prob": 0.09
+},
+{
+"player": "Aday Mara",
+"team": "OKC",
+"pick": 12,
+"prob": 0.084
+},
+{
+"player": "Kingston Flemings",
+"team": "ATL",
+"pick": 8,
+"prob": 0.083
+},
+{
+"player": "Brayden Burries",
+"team": "MIL",
+"pick": 10,
+"prob": 0.075
+},
+{
+"player": "Mikel Brown Jr.",
+"team": "BRK",
+"pick": 6,
+"prob": 0.073
+},
+{
+"player": "Morez Johnson Jr.",
+"team": "DAL",
+"pick": 9,
+"prob": 0.058
+},
+{
+"player": "Christian Anderson Jr.",
+"team": "CHO",
+"pick": 18,
+"prob": 0.037
+},
+{
+"player": "Allen Graves",
+"team": "TOR",
+"pick": 19,
+"prob": 0.03
+},
+{
+"player": "Nate Ament",
+"team": "MIL",
+"pick": 13,
+"prob": 0.029
+},
+{
+"player": "Meleek Thomas",
+"team": "CLE",
+"pick": 34,
+"prob": 0.027
+},
+{
+"player": "Bennett Stirtz",
+"team": "OKC",
+"pick": 16,
+"prob": 0.024
+},
+{
+"player": "Labaron Philon Jr.",
+"team": "PHI",
+"pick": 22,
+"prob": 0.021
+},
+{
+"player": "Zuby Ejiofor",
+"team": "ATL",
+"pick": 23,
+"prob": 0.019
+},
+{
+"player": "Baba Miller",
+"team": "LAC",
+"pick": 36,
+"prob": 0.015
+},
+{
+"player": "Braden Smith",
+"team": "IND",
+"pick": 38,
+"prob": 0.009
+},
+{
+"player": "Trevon Brazile",
+"team": "DEN",
+"pick": 35,
+"prob": 0.009
+},
+{
+"player": "Ryan Conwell",
+"team": "MIA",
+"pick": 37,
+"prob": 0.009
+},
+{
+"player": "Emanuel Sharp",
+"team": "SAC",
+"pick": 45,
+"prob": 0.007
+},
+{
+"player": "Graham Ike",
+"team": "GSW",
+"pick": null,
+"prob": 0.006
+},
+{
+"player": "Josh Dix",
+"team": "OKC",
+"pick": null,
+"prob": 0.005
+},
+{
+"player": "Bryce Hopkins",
+"team": "DEN",
+"pick": 49,
+"prob": 0.005
+}
+]
+}

@@ -1,0 +1,813 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Breakout Watch</title>
+<meta name="claude:search" content="An NBA analytics site with separate pages for young players poised for a breakout (including an early read on this season's rookies) and late bloomers, a Called it early spotlight of stars it ranked near the top years before their first All-Star season, a compare page that overlays up to three current players or past stars at the same career stage, a risers-and-fallers page, a re-draft page that re-orders each draft class by star chance next to actual draft position on one hexagon chart, a player lookup that shows each player's closest past-star comparisons on a hexagon chart, and that ranks every player who is not yet a star by his chance of making an All-Star or All-NBA team in the next four seasons. It shows the top candidates as a bar chart, a late-bloomer watch list, a searchable full ranking with the reasons behind each score, where the model disagrees with the draft, and its historical track record. Similar to a draft big board or a prospect projection model.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#141110);--ink:light-dark(#17120f,#f3eee9);--mute:light-dark(#6b625b,#a99f96);--line:light-dark(#e7e0d9,#2e2825);--orange:#d9541e;--hero:light-dark(#d9541e,#7a2a0c);--blue:light-dark(#1747c9,#7fa2ff);--soft:light-dark(#f6f1ec,#1e1a18);--good:light-dark(#1747c9,#7fa2ff);--warn:light-dark(#b23a12,#ff9b72)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Barlow,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Barlow Condensed",Barlow,sans-serif;font-weight:700;line-height:1.05;margin:0}
+h2{font-size:clamp(30px,4vw,44px)}h3{font-size:24px}
+.band{padding-block:clamp(32px,5vw,72px);padding-inline:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.lede{font-size:17px;max-width:68ch;color:var(--mute);margin:10px 0 0}
+.scroll{overflow-x:auto}
+button,input,select{font:inherit}
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute)}.stack td:empty{display:none}}
+.hist{margin:16px 0 6px}.hist svg{width:100%;max-width:380px;display:block;overflow:visible}.hist small{display:block;color:var(--mute);font-size:12px;max-width:380px}
+.acts{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 4px}.acts button{font:inherit;font-size:14px;border:1px solid var(--line);background:var(--soft);color:var(--ink);border-radius:999px;padding:6px 12px;cursor:pointer}.acts button:hover{border-color:var(--orange)}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+
+<style>
+.hero{background:var(--hero);color:#fff}
+.hero nav{display:flex;flex-wrap:wrap;gap:6px 20px;align-items:baseline;margin-bottom:clamp(24px,4vw,48px)}
+.hero nav b{font:700 22px "Barlow Condensed",sans-serif;margin-right:auto}
+.hero nav a{color:#fff;opacity:.85;text-decoration:none;font-weight:500}
+.hero nav a:hover{opacity:1;text-decoration:underline}
+.hgrid{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(24px,4vw,56px);align-items:center}
+@media(max-width:860px){.hgrid{grid-template-columns:minmax(0,1fr)}}
+.hero h1{font-size:clamp(36px,5vw,52px)}
+.hero p{font-size:17px;max-width:46ch;opacity:.92}
+.stamp{font-size:14px;opacity:.85;margin-top:18px}
+.figs{display:flex;flex-wrap:wrap;gap:12px 28px;margin-top:22px}
+.figs div{font-size:14px;opacity:.9}.figs strong{display:block;font:700 40px/1 "Barlow Condensed",sans-serif}
+.board{background:rgba(0,0,0,.22);border-radius:14px;padding:clamp(14px,2vw,24px)}
+.brow{display:grid;grid-template-columns:2ch minmax(0,9em) minmax(0,1fr) 3.2em;gap:10px;align-items:center;padding:7px 0}
+.brow i{font-style:normal;opacity:.7;font-size:14px}
+.brow span{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.brow em{display:block;height:14px;border-radius:7px;background:rgba(255,255,255,.18);position:relative;overflow:hidden}
+.brow em u{position:absolute;inset:0 auto 0 0;background:#fff;border-radius:7px}
+.brow b{text-align:right;font:700 22px "Barlow Condensed",sans-serif}
+.board small{display:block;font-size:13px;opacity:.8;margin-top:8px}
+</style>
+<style>
+.topbar{position:sticky;top:0;z-index:20;background:var(--hero);color:#fff;padding:10px max(5vw,16px)}
+.topbar .in{max-width:1240px;margin:0 auto;display:flex;flex-wrap:wrap;gap:4px 18px;align-items:center}
+.topbar b{font:700 22px "Barlow Condensed",sans-serif;margin-right:auto}
+.topbar nav{display:flex;gap:4px;overflow-x:auto;max-width:100%;scrollbar-width:none}
+.topbar nav a{flex:none;color:#fff;text-decoration:none;font-weight:500;padding:10px 12px;border-radius:8px;white-space:nowrap;opacity:.85}
+.topbar nav a:hover{opacity:1}
+.topbar nav a[aria-current=page]{background:rgba(0,0,0,.25);opacity:1}
+.topbar .ng{display:contents}
+@media (min-width:1261px){.topbar nav a{padding:9px 9px}}@media (min-width:1261px) and (max-width:1360px){.topbar nav a{padding:8px 7px;font-size:15px}}.topbar .gl{display:none}
+.mbtn{display:none;font:600 16px Barlow,sans-serif;color:#fff;background:rgba(0,0,0,.22);border:0;border-radius:8px;padding:8px 14px;cursor:pointer}
+@media (max-width:1260px){
+ .mbtn{display:block}
+ .topbar nav{display:none;width:100%;flex-direction:column;gap:14px;padding:12px 0 8px;overflow:visible}
+ .topbar nav.open{display:flex}
+ .topbar .ng{display:flex;flex-wrap:wrap;gap:4px}
+ .topbar .gl{display:block;width:100%;font-size:12px;letter-spacing:.06em;text-transform:uppercase;opacity:.75;padding:0 12px}
+ .topbar nav a{padding:8px 12px;background:rgba(0,0,0,.12)}
+}
+
+.view[hidden]{display:none}
+.vhead{padding-top:clamp(24px,4vw,48px)}
+</style>
+<div class="topbar"><div class="in"><b>Breakout Watch</b><button type="button" class="mbtn" id="mbtn" aria-expanded="false" aria-controls="pages">Menu</button><nav aria-label="Pages" id="pages">
+<div class="ng"><span class="gl">Players</span><a href="#home">Overview</a><a href="#young">Young breakouts</a><a href="#late">Late bloomers</a><a href="#risers">Risers &amp; fallers</a><a href="#rank">Full ranking</a><a href="#draft">Re-draft</a></div>
+<div class="ng"><span class="gl">Tools</span><a href="#lookup">Player lookup</a><a href="#compare">Compare</a></div>
+<div class="ng"><span class="gl">About</span><a href="#record">Track record</a><a href="#receipts">Receipts</a><a href="#methods">Methods</a></div>
+</nav></div></div>
+<div class="view" data-v="home">
+<header class="band hero">
+ <div class="wrap">
+  <div class="hgrid">
+   <div>
+    <h1 id="headline">Five young players have a better-than-even shot at stardom</h1>
+    <p>Every NBA player who isn't a star yet, scored on his chance of making an All-Star or All-NBA team in the next four seasons.</p>
+    <div class="figs">
+     <div><strong id="f-n">—</strong>players scored</div>
+     <div><strong id="f-hit">—</strong>of future stars in its top 30, in testing</div>
+    </div>
+    <div class="stamp" id="stamp">Scored on the 2025–26 season plus 2026–27 games through December 20 · version of December 21, 2026, archived</div>
+   </div>
+   <div class="board" id="board" aria-label="Top 10 star probabilities"><small>Loading…</small></div>
+  </div>
+ </div>
+</header>
+</div>
+
+<style>
+.look{background:var(--soft)}
+.lk{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:clamp(20px,4vw,48px);margin-top:24px;align-items:start}
+@media(max-width:860px){.lk{grid-template-columns:minmax(0,1fr)}}
+.lsearch{position:relative;max-width:520px;margin-top:20px}
+.lsearch input{width:100%;min-height:48px;padding:10px 14px;border:2px solid var(--ink);border-radius:10px;background:var(--bg);color:var(--ink);font-size:17px}
+.sug{position:absolute;z-index:5;left:0;right:0;top:100%;margin:4px 0 0;padding:4px;list-style:none;background:var(--bg);border:1px solid var(--line);border-radius:10px;box-shadow:0 10px 30px rgba(0,0,0,.15);max-height:320px;overflow:auto}
+.sug li{padding:10px 12px;border-radius:7px;cursor:pointer;display:flex;justify-content:space-between;gap:10px}
+.sug li small{color:var(--mute)}
+.sug li[aria-selected=true],.sug li:hover{background:var(--soft)}
+.pc h3{font-size:34px}
+.pc .p{font:700 56px/1 "Barlow Condensed",sans-serif;color:var(--orange);margin:10px 0 2px}
+.comps{display:grid;gap:10px;margin-top:20px}
+.comp{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;text-align:left;padding:12px 14px;border:2px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);cursor:pointer;min-height:44px}
+.comp[aria-pressed=true]{border-color:var(--blue)}
+.comp b{font-size:17px}.comp span{font:700 22px "Barlow Condensed",sans-serif;color:var(--blue)}
+.comp small{grid-column:1/-1;color:var(--mute);font-size:14px}
+.hexbox{background:var(--bg);border-radius:14px;padding:12px}
+.hexbox svg{display:block;width:100%;height:auto}
+.key{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:14px;padding:4px 8px 8px}
+.key i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+.note{font-size:14px;color:var(--mute);margin-top:10px}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,270px),1fr));gap:16px;margin-top:28px}
+.card{background:var(--soft);border-radius:12px;padding:18px}
+.card .top{display:flex;justify-content:space-between;gap:10px;align-items:baseline}
+.card h3{font-size:24px}
+.card .p{font:700 32px/1 "Barlow Condensed",sans-serif;color:var(--orange)}
+.meta{color:var(--mute);font-size:14px;margin:2px 0 10px}
+.why{list-style:none;margin:0;padding:0;font-size:15px}
+.why li{padding:3px 0 3px 18px;position:relative}
+.why li::before{content:"+";position:absolute;left:0;color:var(--good);font-weight:700}
+.why li.c::before{content:"–";color:var(--warn)}
+</style>
+<div class="view" data-v="young" hidden>
+<section class="band" id="s-young">
+ <div class="wrap">
+  <h2>Young players poised for a breakout</h2>
+  <p class="lede">Players in their first three NBA seasons, plus an early read on this year's rookies. Most future stars show up here first.</p>
+  <h3 style="margin-top:32px">This year's rookies: early read</h3>
+  <style>
+.why-box{margin-top:18px;background:var(--soft);border-radius:12px;padding:18px 20px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px}
+@media(max-width:760px){.why-box{grid-template-columns:minmax(0,1fr)}}
+.why-box h4{margin:0 0 6px;font:700 22px "Barlow Condensed",sans-serif}
+.why-box p{margin:0;font-size:15px;color:var(--mute)}
+.ab{display:grid;grid-template-columns:minmax(0,13em) minmax(0,1fr) 3em;gap:10px;align-items:center;font-size:14px;padding:4px 0}
+.ab em{height:12px;background:var(--line);border-radius:6px;overflow:hidden}.ab em u{display:block;height:100%;background:var(--ink)}
+.ab.best em u{background:var(--orange)}
+.cs{font-size:14px;margin:6px 0 10px;padding:8px 10px;border-left:3px solid var(--blue);background:var(--bg);border-radius:0 6px 6px 0}
+</style>
+  <div class="why-box" id="whycol">
+   <div><h4>Why college stats don't change the score</h4><p>We matched every drafted player since 2005 to his final college season and tested whether those numbers predicted stardom, holding out one draft class at a time. Once a player's draft slot and age are known, college stats didn't help: teams have already watched those games, so the draft order reflects them. College stats are shown as a second opinion instead.</p></div>
+   <div id="coltest" aria-label="Accuracy by what the model used"></div>
+  </div>
+  <p class="note" id="rk-note">Rookies are scored from their draft slot and age, then shifted toward their NBA numbers as minutes pile up. With only about 20 games played, expect these to move.</p>
+  <div class="cards" id="rkcards"></div>
+  <h3 style="margin-top:44px">Where college stats and the draft disagree</h3>
+  <p class="note">First-round picks from the 2026 draft, ranked by their college numbers alone and compared with where they were picked.</p>
+  <div class="two">
+   <div class="dl up"><h3>College numbers rate higher than his pick</h3><div id="chi"></div></div>
+   <div class="dl down"><h3>College numbers rate lower than his pick</h3><div id="clo"></div></div>
+  </div>
+  <h3 style="margin-top:44px">In their 2nd to 5th season</h3>
+  <div class="cards" id="ycards"></div>
+ </div>
+</section>
+</div>
+<div class="view" data-v="risers" hidden>
+<section class="band" id="s-risers">
+ <div class="wrap">
+  <h2>Who's moving this season</h2>
+  <p class="lede">Change in star chance once 2026–27 games are blended in, compared with 2025–26 alone. Players with at least 300 minutes this season. The more a player plays, the more this season counts.</p>
+  <div class="two">
+   <div class="dl up"><h3>Rising</h3><div id="rise"></div></div>
+   <div class="dl down"><h3>Falling</h3><div id="fall"></div></div>
+  </div>
+  <p class="note" id="thru"></p>
+ </div>
+</section>
+</div>
+<div class="view" data-v="lookup" hidden>
+<section class="band look" id="s-lookup">
+ <div class="wrap">
+  <h2>Look up a player</h2>
+  <p class="lede">See his star chance, the past stars he most resembles at the same point in their careers, and where their profiles overlap.</p>
+  <div class="lsearch">
+   <label for="ls" style="position:absolute;left:-9999px">Search for a player</label>
+   <input id="ls" type="search" placeholder="Type a player's name" autocomplete="off" role="combobox" aria-expanded="false" aria-controls="sug" aria-autocomplete="list">
+   <ul class="sug" id="sug" role="listbox" hidden></ul>
+  </div>
+  <div class="lk">
+   <div class="pc" id="pcard"></div>
+   <div>
+    <div class="hexbox"><div class="key" id="hkey"></div><svg id="hex" viewBox="-60 0 640 440" role="img" aria-label="Hexagon chart comparing player profiles"></svg></div>
+    <p class="note">Each corner is a percentile against every player at the same career stage since the start of the play-by-play era. Comparisons use the past star's season in the same career year, with position and age taken into account.</p>
+   </div>
+  </div>
+ </div>
+</section>
+</div>
+
+<div class="view" data-v="compare" hidden>
+<style>
+.cmp{background:var(--soft)}
+.slots{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:12px;margin-top:22px}
+.slot{position:relative;border-radius:10px;background:var(--bg);padding:10px 12px 12px;border-top:5px solid var(--c)}
+.slot label{display:block;font-size:13px;color:var(--mute);margin-bottom:4px}
+.slot input{width:100%;min-height:44px;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);font-size:16px}
+.slot .x{position:absolute;top:8px;right:8px;border:0;background:none;color:var(--mute);cursor:pointer;min-width:32px;min-height:32px;font-size:18px}
+.cgrid{display:grid;grid-template-columns:minmax(0,6fr) minmax(0,5fr);gap:clamp(20px,3vw,40px);margin-top:22px;align-items:start}
+@media(max-width:900px){.cgrid{grid-template-columns:minmax(0,1fr)}}
+.ctab{width:100%;border-collapse:collapse;background:var(--bg);border-radius:10px;overflow:hidden;font-size:15px}
+.ctab th,.ctab td{padding:9px 10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+.ctab thead th{font-size:15px;color:var(--ink);border-top:5px solid var(--c)}
+.ctab tbody th{color:var(--mute);font-weight:500;font-size:14px;white-space:nowrap}
+.ctab td.top{font-weight:700;color:var(--ink)}
+.ctab td.top::after{content:" ▲";font-size:11px;color:var(--orange)}
+.presets{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.presets button{min-height:40px;padding:0 12px;border:1px solid var(--line);border-radius:999px;background:var(--bg);color:var(--ink);cursor:pointer;font-size:14px}
+</style>
+<section class="band cmp" id="s-compare">
+ <div class="wrap">
+  <h2>Compare players</h2>
+  <p class="lede">Pick up to three players, rookies or past stars at the same point in their careers, to overlay their hexagons and line up their numbers.</p>
+  <div class="slots" id="slots"></div>
+  <div class="presets" id="presets"></div>
+  <div class="tools" style="margin:16px 0 0"><span style="font-weight:600">Compare against</span>
+   <div class="seg" role="group" aria-label="Percentile scale" id="scale"><button type="button" data-s="stage" aria-pressed="true">Same career stage</button><button type="button" data-s="all" aria-pressed="false">All players</button></div></div>
+  <p class="note" id="cscale"></p>
+  <style>
+  .pairs{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px;align-items:flex-start}
+  .pr{background:var(--bg);border-radius:10px;padding:12px 14px;flex:1 1 260px;max-width:420px}
+  .ph{display:flex;align-items:center;gap:8px}
+  .wd{margin-top:8px}.wd summary{cursor:pointer;color:var(--blue);font-weight:600;min-height:32px;display:flex;align-items:center}.wd p{color:var(--mute);margin:6px 0}.wd table{font-size:13px;margin-top:4px}.wd th,.wd td{padding:5px 6px}.wd .tot td{font-weight:700;color:var(--ink)}
+  .pe{font-size:14px;margin-top:8px}.pe>b{display:block;font-weight:600}.pe ul{list-style:none;margin:4px 0 0;padding:0;color:var(--mute)}.pe li{padding:2px 0}.pe li i{margin-right:6px;vertical-align:-1px}
+  .pr i{display:inline-block;width:12px;height:12px;border-radius:3px}
+  .ph span{font-size:15px}.ph b{font:700 26px/1 "Barlow Condensed",sans-serif;margin-left:6px}
+  </style>
+  <div class="pairs" id="pairs" aria-label="How similar each pair of players is"></div>
+  <div class="cgrid">
+   <div class="hexbox"><div class="key" id="ckey"></div><svg id="chex" viewBox="-60 0 640 440" role="img" aria-label="Hexagon chart comparing the selected players"></svg></div>
+   <div class="scroll"><table class="ctab" id="ctab"></table></div>
+  </div>
+  <p class="note" id="cwarn" style="color:var(--warn)"></p>
+  <p class="note">Match % says how alike two profiles are, not who is better. The headline under it compares overall impact, the best single measure of total value here; the lines below it show who is ahead in each category. On the same-career-stage scale, match percentages use the same formula as Player lookup: how close the six hexagon numbers are, adjusted for age and position (guard, forward or center). Past stars: type any All-Star or All-NBA player since the start of the play-by-play era. His season at the same career year as your first player is picked automatically, and you can change it. Current stars also have their 2026–27 season so far (games through December 20, players with 300+ minutes); treat those as partial-season numbers. Hexagon corners are percentiles against players at the same career stage since the start of the play-by-play era, so a rookie is measured against rookies and a veteran against veterans. Rookies use their 2026–27 games so far; everyone else uses 2025–26.</p>
+ </div>
+</section>
+</div>
+<div class="view" data-v="late" hidden>
+<section class="band" id="s-late">
+ <div class="wrap">
+  <h2>Late bloomers: veterans the model still believes in</h2>
+  <p class="lede">Players in their 6th to 12th season who haven't made an All-Star or All-NBA team. Most stars break out early, so anyone ranked here is showing something unusual.</p>
+  <div class="cards" id="lbcards"></div>
+ </div>
+</section>
+</div>
+
+<style>
+.rank{background:var(--soft)}
+.tools{display:flex;flex-wrap:wrap;gap:10px;margin:22px 0 14px;align-items:center}
+.tools input{flex:1 1 220px;min-height:44px;padding:8px 12px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);font-size:16px}
+.seg{display:flex;flex-wrap:wrap;gap:6px}
+.seg button{min-height:44px;padding:0 14px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+table{width:100%;border-collapse:collapse;background:var(--bg);border-radius:10px;overflow:hidden}
+th,td{padding:10px 12px;text-align:left;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:13px;color:var(--mute);font-weight:600}
+td.n{font-variant-numeric:tabular-nums}
+.pb{display:flex;align-items:center;gap:8px}.pb span{flex:none;white-space:nowrap}.chg{font-size:13px;margin-top:4px;white-space:nowrap}.pb em{flex:0 0 70px;height:8px;border-radius:4px;background:var(--line);overflow:hidden}.pb em u{display:block;height:100%;background:var(--orange)}
+.rwhy{font-size:14px;color:var(--mute)}
+.tier{display:inline-block;font-size:12px;font-weight:600;border-radius:999px;padding:2px 9px;margin-left:6px;vertical-align:middle;white-space:nowrap}
+.t1{background:var(--orange);color:#fff}.t2{background:light-dark(#fbd9c8,#5a2a14);color:light-dark(#7a2a0c,#ffc7a8)}.t3{background:light-dark(#dfe7fb,#1c2a55);color:light-dark(#1747c9,#a9c0ff)}.t4{background:var(--soft);color:var(--mute)}.t5{background:transparent;color:var(--mute);border:1px solid var(--line)}
+.dh{font-size:13px;font-weight:600;color:var(--mute);margin:8px 0 2px}
+.facts{font-size:13px;color:var(--mute);margin-top:6px}
+
+.nm{all:unset;cursor:pointer;font-weight:700;color:inherit;text-decoration:underline;text-decoration-color:var(--line);text-underline-offset:3px}.nm:hover{text-decoration-color:var(--orange)}.nm:focus-visible{outline:3px solid var(--blue)}
+.more{margin-top:14px;min-height:44px;padding:0 18px;border:0;border-radius:8px;background:var(--ink);color:var(--bg);cursor:pointer}
+</style>
+<div class="view" data-v="rank" hidden>
+<section class="band rank" id="s-rank">
+ <div class="wrap">
+  <h2>The full ranking</h2>
+  <p class="lede">This season's rookies are included as early reads: they've played about 20 games, so their scores move more than anyone else's. Reasons compare each player with everyone at the same career stage since the start of the play-by-play era: rookies with rookies, veterans with veterans.</p>
+  <div class="tools">
+   <label for="q" class="sr" style="position:absolute;left:-9999px">Search players</label>
+   <input id="q" type="search" placeholder="Search a player or team" autocomplete="off">
+   <div class="seg" role="group" aria-label="Filter">
+    <button type="button" data-f="all" aria-pressed="true">Everyone</button>
+    <button type="button" data-f="rook" aria-pressed="false">Rookies</button><button type="button" data-f="young" aria-pressed="false">Seasons 2–5</button>
+    <button type="button" data-f="late" aria-pressed="false">Seasons 6–12</button>
+   </div>
+  </div>
+  <div class="scroll"><table class="stack" id="list"><thead><tr><th>#</th><th>Player</th><th>Star chance</th><th>What drives the score</th></tr></thead><tbody id="tb"></tbody></table></div>
+  <button class="more" id="more" type="button">Show more</button>
+ </div>
+</section>
+</div>
+
+<style>
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:28px;margin-top:28px}
+.dl h3{margin-bottom:10px}
+.drow{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:14px;padding:10px 0;border-bottom:1px solid var(--line);align-items:baseline}
+.drow small{color:var(--mute);font-size:14px}
+.drow b{font:700 22px "Barlow Condensed",sans-serif}
+.up b{color:var(--good)}.down b{color:var(--warn)}
+</style>
+<div class="view" data-v="draft" hidden>
+<style>
+.dx{background:var(--soft);border-radius:12px;padding:18px 20px;margin-top:18px;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:16px 28px}
+.dx h4{margin:0 0 4px;font:700 20px "Barlow Condensed",sans-serif}.dx p{margin:0;font-size:15px;color:var(--mute)}
+.gap{font-weight:700;white-space:nowrap}.gap.u{color:var(--good)}.gap.d{color:var(--warn)}
+.call{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:12px;margin:22px 0 6px}
+.call div{background:var(--soft);border-radius:10px;padding:14px 16px}.call b{display:block;font:700 24px "Barlow Condensed",sans-serif}.call small{color:var(--mute);font-size:14px}
+#dtable td,#dtable th{vertical-align:middle}
+</style>
+<section class="band" id="s-draft">
+ <div class="wrap">
+  <h2>The model's re-draft</h2>
+  <p class="lede">Pick a draft class. The model re-orders its players by their chance of becoming a star, next to where each one was actually picked.</p>
+  <div class="dx">
+   <div><h4>What the re-draft rank means</h4><p>Players who have already made an All-Star or All-NBA team go first, marked ★. Everyone else from the class who has played enough to be scored follows, sorted by star chance. #1 is the player the model would take first today, knowing what we know now.</p></div>
+   <div><h4>What the gap means</h4><p>Actual pick minus re-draft rank. <span class="gap u">▲ 12</span> means he'd go 12 spots higher in a re-draft; <span class="gap d">▼ 8</span> means 8 spots lower. Undrafted players have no gap, but they're re-drafted like everyone else.</p></div>
+   <div><h4>Who's missing</h4><p>Only players with enough NBA minutes are scored: 200+ last season, or 100+ this season for rookies. Picks who barely play drop off the list, so every class looks a little better here than it really is. Classes go by actual draft year; undrafted players are grouped by the year before their NBA debut.</p></div>
+   <div><h4>How much to trust it</h4><p>Star chance is the probability of an All-Star or All-NBA selection within the next four seasons. Players a few points apart are effectively tied, so watch the groups and big gaps, not small ones. Rookie scores rest on about 20 games.</p></div>
+  </div>
+  <div class="tools">
+   <div class="seg" role="group" aria-label="Draft class" id="dclass"></div>
+   <label for="dq" style="position:absolute;left:-9999px">Search this class</label>
+   <input id="dq" type="search" placeholder="Search a player in this class" autocomplete="off">
+  </div>
+  <div class="call" id="dcall"></div>
+  <div class="scroll"><table class="stack" id="dtable"><thead><tr><th>Re-draft</th><th>Player</th><th>Actual pick</th><th>Gap</th><th>Star chance</th></tr></thead><tbody id="dtb"></tbody></table></div>
+ </div>
+</section>
+</div>
+
+<style>
+.rec{background:var(--soft)}
+.bars{display:grid;gap:8px;margin-top:26px}
+.yr{display:grid;grid-template-columns:3.5em minmax(0,1fr) 5.5em;gap:12px;align-items:center;font-size:15px}
+.yr em{height:22px;background:var(--line);border-radius:5px;position:relative;overflow:hidden}
+.yr em u{position:absolute;inset:0 auto 0 0;background:var(--orange);border-radius:5px}
+.yr span{font-variant-numeric:tabular-nums;color:var(--mute);text-align:right}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.chips span{background:var(--bg);border:1px solid var(--line);border-radius:999px;padding:5px 12px;font-size:15px}
+.chips span small{color:var(--mute)}
+</style>
+<div class="view" data-v="record" hidden>
+<style>
+.spot{background:var(--hero);color:#fff}
+.spot .lede{color:#fff;opacity:.9}
+.sgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,280px),1fr));gap:14px;margin-top:26px}
+.sc{background:rgba(0,0,0,.2);border-radius:12px;padding:16px}
+.sc h3{font-size:26px;color:#fff}
+.sc .m{font-size:14px;opacity:.85;margin:2px 0 12px}
+.tl{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.tl span{background:#fff;color:#17120f;border-radius:8px;padding:5px 8px;font-size:13px;line-height:1.2;text-align:center}
+.tl span b{display:block;font:700 18px "Barlow Condensed",sans-serif}
+.tl span.hot{background:#1747c9;color:#fff}
+.tl span.star{background:#17120f;color:#fff}
+.tl i{opacity:.7;font-style:normal}
+.tl em.rk{font-style:normal;font-weight:700;font-size:12px;text-transform:lowercase}
+</style>
+<section class="band spot" id="s-spot">
+ <div class="wrap">
+  <h2>Called it early</h2>
+  <p class="lede">Stars the model ranked near the top before anyone named them an All-Star, tested on seasons it never trained on. Each tile is one season: his rank among every non-star in the league, ending with his first All-Star or All-NBA year. One caveat: some of the model's ingredients were chosen with these test seasons in view, so the cleanest proof will be the archived lists, graded in future seasons.</p>
+  <div class="sgrid" id="spot"></div>
+ </div>
+</section>
+
+<section class="band rec" id="s-record">
+ <div class="wrap">
+  <h2 id="rec-h">It flagged most future stars a year ahead</h2>
+  <p class="lede">The model was trained on seasons from the start of the play-by-play era through 2012 and then asked to predict 2013–2022 without seeing the answers. Each bar shows how many of that season's future stars were already in its top 30.</p>
+  <div class="bars" id="yrs"></div>
+  <div class="two">
+   <div><h3>Late bloomers it caught</h3><p class="lede">Players whose first All-Star or All-NBA season came in year 6 or later. Best rank before that season.</p><div class="chips" id="caught"></div></div>
+   <div><h3>Late bloomers it missed</h3><p class="lede">Breakouts with little warning in the numbers. These are what the model needs to get better at.</p><div class="chips" id="missed"></div></div>
+  </div>
+   <h3 style="margin-top:44px">Late picks it caught</h3>
+  <p class="lede">Future stars drafted 15th or later, or not drafted at all, that the model had in its top 30 before their first All-Star or All-NBA season. ★ marks a top-10 ranking.</p>
+  <div class="chips" id="latepicks"></div>
+  <p class="note" id="arch"></p>
+  <p class="note"><a href="#methods">How the model works, what it reads, and how well its percentages hold up →</a></p>
+</div>
+</section>
+
+</div>
+
+<div class="view" data-v="receipts" hidden>
+<style>
+.rc{display:grid;gap:10px;margin-top:22px}
+.rr{display:grid;grid-template-columns:minmax(0,1fr) 9em 8em;gap:12px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
+.rr b{font-weight:600}.rr small{color:var(--mute);display:block}
+.rr .rk{font:700 22px "Barlow Condensed",sans-serif;text-align:right}
+.rr .pp{text-align:right;font-variant-numeric:tabular-nums}
+.rgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr));gap:30px;margin-top:10px}
+.big{font:700 clamp(40px,6vw,64px)/1 "Barlow Condensed",sans-serif}
+.rr2{grid-template-columns:minmax(0,1fr) auto}.rr2 .rk small{font:400 13px Barlow,sans-serif;color:var(--mute)}
+.pend{background:var(--soft);border-radius:12px;padding:18px;margin-top:22px}
+</style>
+<section class="band" id="s-next">
+ <div class="wrap">
+  <h2 id="rx-h">Grading ourselves at the 2027 All-Star reveal</h2>
+  <p class="lede" id="rx-l"></p>
+  <div class="pend" id="rx-status"></div>
+  <h3 style="margin-top:34px">Our calls going in</h3>
+  <p class="lede">Everyone at 25% or higher in the locked version, before any 2027 All-Star votes were counted.</p>
+  <div class="rc" id="rx-calls"></div>
+ </div>
+</section>
+<section class="band rec" id="s-past">
+ <div class="wrap">
+  <h2 id="rp-h">The last three classes of first-time stars</h2>
+  <p class="lede">Every player who made his first All-Star or All-NBA team in each of the last three seasons, and where the model ranked him among all non-stars one season earlier. Each season was scored by a version trained only on seasons whose outcomes were already known by then, so none of these are hindsight.</p>
+  <div class="rgrid" id="rp"></div>
+ </div>
+</section>
+</div>
+<div class="view" data-v="methods" hidden>
+<style>
+.who{display:flex;gap:18px;align-items:flex-start;margin-top:22px}
+.who .av{flex:none;width:56px;height:56px;border-radius:50%;background:var(--hero);color:#fff;display:grid;place-items:center;font:700 26px "Barlow Condensed",sans-serif}
+.who p{margin:0}
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:14px;margin-top:26px}
+.facts div{background:var(--soft);border-radius:12px;padding:16px}
+.facts b{display:block;font:700 15px "Barlow",sans-serif;text-transform:uppercase;letter-spacing:.04em;color:var(--mute);margin-bottom:4px}
+.cal{display:grid;gap:16px;margin-top:26px}
+.cr{display:grid;grid-template-columns:11em minmax(0,1fr) 7.5em;gap:14px;align-items:center}
+.cr .tn b{display:block}.cr .tn small{color:var(--mute)}
+.cr .bx{display:grid;gap:5px}
+.cr .bx div{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--mute)}
+.cr .bx em{display:block;height:12px;border-radius:6px;background:var(--line);flex:1;position:relative;overflow:hidden}
+.cr .bx em u{position:absolute;inset:0 auto 0 0;border-radius:6px}
+.cr .bx .p u{background:var(--mute);opacity:.55}.cr .bx .a u{background:var(--hero)}
+.cr .bx span{width:7.6em;flex:none;white-space:nowrap}
+
+.cr .res{text-align:right;font-variant-numeric:tabular-nums}
+.cr .res b{display:block;font:700 22px "Barlow Condensed",sans-serif}
+@media (max-width:640px){.cr{grid-template-columns:1fr}.cr .res{text-align:left}}
+</style>
+<section class="band" id="s-about">
+ <div class="wrap">
+  <h2>How Breakout Watch works</h2>
+  <div class="who"><div class="av" aria-hidden="true">J</div><p class="lede" style="margin:0">Built by <b>Jai</b>, a student who wanted a model that keeps watching players after the draft, including the ones who break out late. Everything below is the full method, the data it uses, and how well it has done on seasons it never saw.</p></div>
+  <div class="facts">
+   <div><b>What it predicts</b>The chance a player makes his first All-Star or All-NBA team within the next four seasons.</div>
+   <div><b>Who it scores</b>Every player who hasn't made either yet, from rookies through his 12th season, with real minutes.</div>
+   <div><b>When it updates</b>About monthly during the season, plus the All-Star break, season's end, the combine and the draft.</div>
+   <div><b>What's kept</b>Every version is archived with its date and never edited, so the predictions can be graded later.</div>
+  </div>
+ </div>
+</section>
+<section class="band rec" id="s-cal">
+ <div class="wrap">
+  <h2 id="cal-h">When it says 30%, does that hold up?</h2>
+  <p class="lede" id="cal-l"></p>
+  <div class="cal" id="cal"></div>
+  <p class="note" id="cal-n"></p>
+ </div>
+</section>
+<section class="band" id="how">
+ <div class="wrap">
+  <h2>What made the cut, and what didn't</h2>
+  <p class="lede">Each idea was added to the model and tested on seasons it hadn't seen. The number is the change in future stars caught in the top 30. Only ideas that helped on every measure, in more than one test period, were kept.</p>
+  <div class="tests" id="tests"></div>
+  <div class="notes">
+   <div><h3>What it reads</h3><p>Age and experience, draft slot, minutes, box plus-minus and other advanced stats, year-over-year change, combine wingspan and standing reach, and shot creation: how much of a player's scoring he makes without an assist.</p></div>
+   <div><h3>Groups and reasons</h3><p>Groups: Likely star (70%+), Strong candidate (45–70%), Real shot (25–45%), Long shot (10–25%), Unlikely (under 10%). Scores a few points apart are effectively tied, so the group is often the better guide. "Pushed up by" and "held down by" come from the model itself: how far each group of stats moves a player's score compared with other non-stars at the same career stage. They combine both halves of the model, weighted the same way as the final score. Draft position is left out of these reasons because it overlaps too much with minutes and role to read on its own. "Typical for" is how often players with the same draft range at the same career stage became stars historically.</p></div>
+   <div><h3>The play-by-play era</h3><p>Every comparison on this site starts with the 1996–97 season, the first with play-by-play data. That's when it became possible to tell assisted baskets from self-created ones, which shot creation depends on.</p></div>
+   <div><h3>How it scores</h3><p>A logistic regression and a gradient-boosted model, combined and then calibrated on seasons neither model trained on, so the percentages mean what they say. The calibration check above shows how closely that holds.</p></div>
+   <div><h3>Rookies and college stats</h3><p>For this year's rookies, college box-score stats were tested against draft slot and age, holding out one draft class at a time (2005–2018). They didn't help: draft position already reflects what scouts saw in college. So rookies start from a draft-slot baseline and move toward their NBA numbers as minutes add up. College lines are shown for context only.</p></div>
+   <div><h3>What it can't see</h3><p>Injuries in detail, work ethic, coaching and contracts. All-Star voting also carries popularity, which adds noise.</p></div>
+  </div>
+ </div>
+</section>
+</div>
+
+<style>
+.tests{display:grid;gap:10px;margin-top:26px}
+.t{display:grid;grid-template-columns:minmax(0,1fr) 6em 5.5em;gap:12px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
+.t b{font-weight:600}.t .d{font-variant-numeric:tabular-nums;text-align:right}
+.t .k{font-size:14px;border-radius:999px;padding:3px 10px;text-align:center;background:var(--soft)}
+.t .k.y{background:var(--ink);color:var(--bg)}
+.notes{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:24px;margin-top:36px}
+.notes p{margin:6px 0 0;color:var(--mute)}
+footer{border-top:1px solid var(--line);color:var(--mute);font-size:14px}
+footer a{color:var(--blue)}
+</style>
+
+
+<footer class="band">
+ <div class="wrap">
+ <p><b>"Early read"</b> marks this season's rookies. They've played only about <span id="fgames">25–30</span> NBA games (through <span id="fthru">December 20</span>), so they get no regular rank. Their score starts from what players with the same draft slot and age have historically become, then shifts toward their actual NBA numbers as their minutes add up. Treat it as provisional: it will move more than anyone else's as the season goes on.</p>
+
+  <p>Stats from Basketball-Reference via the public <a href="https://github.com/sumitrodatta/bball-reference-datasets">bball-reference-datasets</a> collection. Combine measurements are NBA.com's official numbers via the public <a href="https://github.com/sdhutchins/nba-draft-combine-anthro">nba-draft-combine-anthro</a> collection. This list will be graded publicly; past predictions won't be edited.</p>
+  <p>Built by Jai. <a href="#methods">Methods</a></p>
+ </div>
+</footer>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pct=p=>p>0&&p<.01?'<1%':Math.round(p*100)+'%';
+const ord=n=>n+(['th','st','nd','rd'][(n%100-20)%10]||['th','st','nd','rd'][n%100]||'th');
+const yrs=e=>e===1?'Rookie':ord(e)+' year';
+let ALL=[],D,P=[],filt='all',q='',shown=40;
+
+const TIERS=[[.70,'Likely star','t1'],[.45,'Strong candidate','t2'],[.25,'Real shot','t3'],[.10,'Long shot','t4'],[0,'Unlikely','t5']];
+const tierOf=p=>TIERS.find(t=>p>=t[0]);
+const tierB=p=>{const t=tierOf(p);return `<span class="tier ${t[2]}">${t[1]}</span>`};
+const stageNow=p=>p.rookie?1:p.exp+1;
+const stageTxt=p=>p.rookie?'rookie':`${ord(stageNow(p))} season`;
+function drivers(p){
+ if(!p.drivers)return '';
+ const w=x=>x[1]>=1?'strong':x[1]>=.5?'moderate':'slight';
+ const up=p.drivers.up.map(x=>`<li>${esc(x[0])} <small>(${w(x)})</small></li>`).join(''),dn=p.drivers.down.map(x=>`<li class="c">${esc(x[0])} <small>(${w(x)})</small></li>`).join('');
+ return `${up?`<div class="dh">Pushed up by</div><ul class="why">${up}</ul>`:''}${dn?`<div class="dh">Held down by</div><ul class="why">${dn}</ul>`:''}`;
+}
+function base(p){return p.baseline?`<div class="meta">Typical for ${esc(p.baseline.label)}: ${pct(p.baseline.rate)}</div>`:''}
+function why(p){return [...p.strengths.map(s=>`<li>${esc(s)}</li>`),...p.concern.map(s=>`<li class="c">${esc(s)}</li>`)].join('')}
+
+function hero(){
+ const top=P.slice(0,10);
+ $('board').innerHTML=top.map(p=>`<div class="brow"><i>${p.rank}</i><span>${esc(p.player)}</span><em><u style="width:${p.prob*100}%"></u></em><b>${pct(p.prob)}</b></div>`).join('')+'<small>Chance of an All-Star or All-NBA selection within the next four seasons</small>';
+ const n=P.filter(p=>Math.round(p.prob*100)>=50).length;
+ const W=['No','One','Two','Three','Four','Five','Six','Seven','Eight','Nine','Ten','Eleven','Twelve'];
+ const yg=P.filter(p=>Math.round(p.prob*100)>=50).every(p=>p.exp<=4)?'young ':'';
+ $('headline').textContent=`${W[n]||n} ${yg}player${n===1?' has':'s have'} a better-than-even shot at stardom`;
+ $('f-n').textContent=P.length;
+ $('f-hit').textContent=pct(D.metrics.top30_recall);
+}
+function late(){
+ $('lbcards').innerHTML=P.filter(p=>p.exp>=5).slice(0,12).map(p=>card(p)).join('');
+}
+function card(p,extra){return `<article class="card"><div class="top"><h3><button type="button" class="nm" data-look="${p.key}">${esc(p.player)}</button></h3><span class="p">${pct(p.prob)}</span></div><div class="meta">${tierB(p.prob)} ${esc(p.team)} · ${esc(p.pos)} · age ${p.age} · ${stageTxt(p)}${p.pick?` · pick ${p.pick}`:' · undrafted'}</div>${base(p)}${extra||''}${drivers(p)||`<ul class="why">${why(p)}</ul>`}</article>`}
+function spot(){
+ const pick=['Nikola Jokić','Giannis Antetokounmpo','Kawhi Leonard','Rudy Gobert','Shai Gilgeous-Alexander','Khris Middleton','Isaiah Thomas',"De'Aaron Fox",'Tyrese Haliburton','Devin Booker','Donovan Mitchell','Bam Adebayo'];
+ const by=Object.fromEntries((D.spot||[]).map(x=>[x.player,x]));
+ $('spot').innerHTML=pick.map(n=>by[n]).filter(Boolean).map(x=>`<article class="sc"><h3>${esc(x.player)}</h3><div class="m">${x.pick?'Pick '+x.pick:'Undrafted'} · first All-Star or All-NBA in ${x.first_star-1}–${String(x.first_star).slice(2)} · ${x.allstar}× All-Star</div><div class="tl">${x.tl.map(t=>`<span class="${t.rank<=10?'hot':''}"><b>#${t.rank}</b>${sy(t.season)}${t.yr===1?'<br><em class="rk">rookie</em>':''}</span><i>→</i>`).join('')}<span class="star"><b>★</b>Star</span></div></article>`).join('');
+}
+function risers(){
+ const row=r=>`<div class="drow"><div><button type="button" class="nm" data-look="${(ALL.find(p=>p.player===r.player)||{}).key||''}">${esc(r.player)}</button><br><small>${esc(r.team)} · ${r.g} games, ${r.mp} min this season · BPM ${r.bpm>0?'+':''}${r.bpm}</small></div><b>${pct(r.prev)} → ${pct(r.now)}</b></div>`;
+ $('rise').innerHTML=(D.risers||[]).map(row).join('');$('fall').innerHTML=(D.fallers||[]).map(row).join('');
+ $('thru').textContent=`2026–27 stats run through ${D.data_through_label||'December 20, 2026'} for every player with 100+ minutes this season (from Basketball-Reference).`;
+ $('latepicks').innerHTML=(D.late_picks||[]).map(x=>`<span${x.best<=10?' style="border-color:var(--blue);border-width:2px"':''}>${x.best<=10?'★ ':''}${esc(x.player)} <small>${x.pick?'pick '+x.pick:'undrafted'} · ranked #${x.best}</small></span>`).join('');
+ $('arch').innerHTML='Archived versions, never edited: '+(D.archives||[]).map(a=>`<a href="archive/${esc(a.file)}">${esc(a.label)}</a>${a.note?` (${esc(a.note)})`:''}`).join('; ')+'.';
+}
+function young(){
+ $('rkcards').innerHTML=(D.rookies||[]).slice(0,12).map(p=>card(p,`<div class="meta">${p.g} games, ${p.mp} minutes · draft-slot baseline ${pct(p.p_prior)}, NBA games so far ${pct(p.p_nba)} (${Math.round(p.w_nba*100)}% weight)</div>${p.coll?`<div class="cs"><b>College second opinion:</b> his ${esc(p.college)} numbers alone rank him #${p.college_rank??'–'} in his draft class (he went #${p.pick??'–'}). ${p.coll.pts40} pts, ${p.coll.reb40} reb, ${p.coll.ast40} ast per 40, ${Math.round(p.coll.ts*1000)/10}% TS.</div>`:''}`)).join('');
+ const mx=Math.max(...(D.college_test||[]).map(t=>t.auc));
+ $('coltest').innerHTML='<h4>Accuracy in testing</h4>'+(D.college_test||[]).map((t,i)=>`<div class="ab ${i===0?'best':''}"><span>${esc(t.label)}</span><em><u style="width:${(t.auc-.5)/.5*100}%"></u></em><b>${t.auc.toFixed(2)}</b></div>`).join('')+'<p style="margin-top:8px">Higher is better (0.5 is a coin flip, 1.0 is perfect).</p>';
+ const cl=x=>`<div class="drow"><div>${esc(x.player)}<br><small>Pick ${x.pick} · college numbers rank #${x.college_rank} · ${esc(x.college)}, ${x.pts40} pts per 40, ${Math.round(x.ts*1000)/10}% TS</small></div><b>#${x.college_rank}</b></div>`;
+ $('chi').innerHTML=(D.college_higher||[]).map(cl).join('');$('clo').innerHTML=(D.college_lower||[]).map(cl).join('');
+ $('ycards').innerHTML=P.filter(p=>p.exp<=4).slice(0,12).map(p=>card(p)).join('');
+}
+function rows(){
+ const t=q.toLowerCase();
+ return [...P,...(D.rookies||[])].sort((a,b)=>b.prob-a.prob).filter(p=>(filt==='all'||(filt==='rook'?p.rookie:filt==='young'?(!p.rookie&&p.exp<=4):(!p.rookie&&p.exp>=5)))&&(!t||p.player.toLowerCase().includes(t)||String(p.team).toLowerCase().includes(t)));
+}
+function table(){
+ const r=rows();
+ $('tb').innerHTML=r.slice(0,shown).map(p=>`<tr><td class="n">${p.rookie?'<small>early read</small>':p.rank}</td><td><button type="button" class="nm" data-look="${p.key}">${esc(p.player)}</button><div class="rwhy">${esc(p.team)} · ${esc(p.pos)} · age ${p.age} · ${stageTxt(p)}${p.pick?` · pick ${p.pick}`:' · undrafted'}</div></td><td><div class="pb"><em><u style="width:${p.prob*100}%"></u></em><span class="n">${p.prob<.01?'<1%':pct(p.prob)}</span></div><div style="margin-top:4px">${tierB(p.prob)}</div>${p.chg&&Math.abs(p.chg)>=.01?`<div class="chg" style="color:${p.chg>0?'var(--good)':'var(--warn)'}">${p.chg>0?'▲':'▼'} ${Math.round(Math.abs(p.chg)*100)} pts this season</div>`:''}</td><td class="rwhy">${drivers(p)||`<ul class="why">${why(p)}</ul>`}</td></tr>`).join('')||'<tr><td colspan="4">No players match.</td></tr>';
+ $('more').hidden=r.length<=shown;
+ $('more').textContent=`Show more (${r.length-shown} left)`;
+}
+function draft(){
+ const yr=p=>p.dy;
+ const all=[...P,...(D.rookies||[])];
+ const classes=[2026,2025,2024,2023,2022];
+ let cy=2025,dq='';
+ const lab=y=>y===2026?'2026 (rookies)':String(y);
+ $('dclass').innerHTML=classes.map(y=>`<button type="button" data-y="${y}" aria-pressed="${y===cy}">${lab(y)}</button>`).join('');
+ function draw(){
+  const st=(D.already||[]).filter(x=>x.dy===cy).sort((a,b)=>(b.allstar+b.allnba)-(a.allstar+a.allnba)).map((x,i)=>({p:{...x,star:true},rd:i+1,gap:x.pick?x.pick-(i+1):null}));
+  const c=[...st,...all.filter(p=>yr(p)===cy).sort((a,b)=>b.prob-a.prob).map((p,i)=>({p,rd:st.length+i+1,gap:p.pick?p.pick-(st.length+i+1):null}))];
+  const up=c.filter(x=>x.gap!=null&&!x.p.star).sort((a,b)=>b.gap-a.gap)[0],dn=c.filter(x=>x.gap!=null&&!x.p.star).sort((a,b)=>a.gap-b.gap)[0],ud=c.find(x=>!x.p.pick&&!x.p.star);
+  $('dcall').innerHTML=c.length?[
+   up&&up.gap>0?`<div><small>Biggest riser in the ${cy} class</small><b>${esc(up.p.player)}</b><small>Picked #${up.p.pick}, re-drafted #${up.rd} (<span class="gap u">▲ ${up.gap}</span>)</small></div>`:'',
+   dn&&dn.gap<0?`<div><small>Biggest faller in the ${cy} class</small><b>${esc(dn.p.player)}</b><small>Picked #${dn.p.pick}, re-drafted #${dn.rd} (<span class="gap d">▼ ${-dn.gap}</span>)</small></div>`:'',
+   ud?`<div><small>Best undrafted player</small><b>${esc(ud.p.player)}</b><small>Undrafted, re-drafted #${ud.rd}</small></div>`:''].join(''):'';
+  const t=dq.toLowerCase(),rows=c.filter(x=>!t||x.p.player.toLowerCase().includes(t));
+  $('dtb').innerHTML=rows.map(x=>`<tr><td class="n"><b>#${x.rd}</b></td><td>${x.p.star?`<b>${esc(x.p.player)}</b><div class="rwhy">already a star: ${x.p.allstar}× All-Star${x.p.allnba?`, ${x.p.allnba}× All-NBA`:''}</div>`:`<button type="button" class="nm" data-look="${x.p.key}">${esc(x.p.player)}</button><div class="rwhy">${esc(x.p.team)} · ${esc(x.p.pos)} · ${stageTxt(x.p)}</div>`}</td><td class="n">${x.p.pick?'#'+x.p.pick:'Undrafted'}</td><td>${x.gap==null?'–':x.gap>0?`<span class="gap u">▲ ${x.gap}</span>`:x.gap<0?`<span class="gap d">▼ ${-x.gap}</span>`:'<span class="gap">even</span>'}</td><td>${x.p.star?'<span class="tier t1">★ Already a star</span>':`<span class="n">${pct(x.p.prob)}</span> ${tierB(x.p.prob)}`}</td></tr>`).join('')||`<tr><td colspan="5">${c.length?'No player in this class matches.':'No scored players in this class.'}</td></tr>`;
+ }
+ $('dclass').querySelectorAll('button').forEach(b=>b.addEventListener('click',()=>{cy=+b.dataset.y;$('dclass').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));draw()}));
+ $('dq').addEventListener('input',e=>{dq=e.target.value;draw()});
+ draw();
+}
+function record(){
+ $('yrs').innerHTML=D.backtest.map(b=>`<div class="yr"><b>${b.season}</b><em><u style="width:${b.caught_in_top30/b.future_stars*100}%"></u></em><span>${b.caught_in_top30} of ${b.future_stars}</span></div>`).join('');
+ const lh=D.late_hist;
+ $('caught').innerHTML=lh.filter(x=>x.seasons_flagged>0).sort((a,b)=>a.best_rank-b.best_rank).slice(0,14).map(x=>`<span>${esc(x.player)} <small>#${Math.round(x.best_rank)}</small></span>`).join('');
+ $('missed').innerHTML=lh.filter(x=>x.seasons_flagged===0).sort((a,b)=>a.best_rank-b.best_rank).map(x=>`<span>${esc(x.player)} <small>best #${Math.round(x.best_rank)}</small></span>`).join('');
+}
+function calib(){
+ const C=D.calib,T=C.tiers,pc=x=>Math.round(x*100)+'%';
+ const top=T[0],tot=T.reduce((a,t)=>a+t.n,0);
+ $('cal-h').textContent=`When it says ${pc(top.lo)}+, ${top.stars} of ${top.n} became stars`;
+ $('cal-l').textContent=`Every non-star season from 2013 to 2022 (${tot.toLocaleString()} in all) was scored by a model trained only on earlier years. Players are grouped by their score, then checked against what actually happened over the next four seasons. If the percentages are honest, the two bars in each row should be close.`;
+ $('cal').innerHTML=T.map(t=>{const a=t.stars/t.n;return `<div class="cr"><div class="tn"><b>${esc(t.name)}</b><small>${t.lo===0?'under '+pc(t.hi):pc(t.lo)+(t.hi>=1?'+':'–'+pc(t.hi))} · ${t.n.toLocaleString()} players</small></div><div class="bx"><div class="p"><span>Predicted ${pc(t.pred)}</span><em><u style="width:${t.pred*100}%"></u></em></div><div class="a"><span>Actual ${pc(a)}</span><em><u style="width:${a*100}%"></u></em></div></div><div class="res"><b>${t.stars} of ${t.n.toLocaleString()}</b>became stars</div></div>`}).join('');
+ $('cal-n').textContent=`The groups line up closely, and the top group did better than predicted. The calibration step was refit with each test season left out, so no season grades itself. Brier score ${C.brier.toFixed(3)}, against ${C.brier_base.toFixed(3)} for guessing the league-wide star rate for everyone (lower is better). Caveat: some of the model's ingredients were chosen with these seasons in view, so the archived lists graded in future seasons are the real test.`;
+}
+function receipts(){
+ const R=D.receipts,N=R.next;
+ const done=N.first_timers&&N.first_timers.length;
+ $('rx-l').textContent=`First-time All-Stars for ${N.season-1}–${String(N.season).slice(2)} are announced in late January. When they are, each one gets checked against the version of this site locked on December 21, 2026, which won't be edited. Misses get listed too.`;
+ $('rx-status').innerHTML=done?`<b>Graded.</b> ${N.first_timers.filter(x=>x.rank&&x.rank<=30).length} of ${N.first_timers.filter(x=>!x.rookie).length} first-time All-Stars were in the locked top 30.<div class="rc">${N.first_timers.map(r=>`<div class="rr rr2"><div><b>${esc(r.player)}</b><small>${r.rookie?'rookie, early read':r.prob==null?'not on the locked list':'locked chance '+pct(r.prob)}</small></div><div class="rk">${r.rank?'#'+r.rank:r.rookie&&r.prob!=null?pct(r.prob):'—'}</div></div>`).join('')}</div>`:`<b>Not graded yet.</b> The locked list is <a href="archive/${N.locked}.json">archived here</a>. This page fills in once the rosters are out.`;
+ $('rx-calls').innerHTML=N.calls.slice().sort((a,b)=>b.prob-a.prob).map(c=>{const p=ALL.find(x=>x.pid===c.pid);return `<div class="rr"><div><b>${p?`<button type="button" class="nm" data-look="${p.key}">${esc(c.player)}</button>`:esc(c.player)}</b><small>${c.rookie?'rookie, early read':ord(c.exp+1)+' season'}</small></div><div class="pp">${tierB(c.prob)}</div><div class="rk">${pct(c.prob)}</div></div>`}).join('');
+ const tot=R.past.reduce((a,x)=>a+x.rows.length,0),t25=R.past.reduce((a,x)=>a+x.rows.filter(r=>r.rank&&r.rank<=25).length,0);
+ $('rp-h').textContent=`${t25} of the last ${tot} first-time stars were in its top 25 a season earlier`;
+ $('rp').innerHTML=R.past.map(x=>`<div><h3>${x.season-1}–${String(x.season).slice(2)} first-timers</h3><div class="rc">${x.rows.map(r=>`<div class="rr rr2"><div><b>${esc(r.player)}</b><small>${esc(r.kind)}</small></div><div class="rk">${r.rank?'#'+r.rank:'—'}<small>${r.p==null?'not scored':pct(r.p)+' a season earlier'}</small></div></div>`).join('')}</div><p class="note">Rank among ${x.rows[0]&&x.rows[0].n?x.rows[0].n:''} non-stars scored after the ${x.season-2}–${String(x.season-1).slice(2)} season.</p></div>`).join('');
+}
+function labels(){
+ const thru=(D.data_through_label||'December 20, 2026'),short=thru.replace(/, \d{4}$/,''),g=D.games_max||30;
+ $('stamp').textContent=`Scored on the 2025–26 season plus 2026–27 games through ${short} · version of ${D.version_label||'December 21, 2026'}, archived`;
+ $('fthru').textContent=short;$('fgames').textContent=g>=8?`${Math.max(1,g-5)}–${g}`:`${g}`;
+}
+function tests(){
+ $('tests').innerHTML=D.tests.map(t=>`<div class="t"><b>${esc(t.name)}</b><span class="d">${t.delta>0?'+':''}${t.delta.toFixed(1)} pts</span><span class="k ${t.kept?'y':''}">${t.kept?'Kept':'Left out'}</span></div>`).join('');
+}
+// ---- player lookup + hexagon
+let cur=null,ci=0,hi=-1;
+const AXN=()=>D.axes||['Shot creation','Efficiency','Playmaking','Rebounding','Defense','Overall impact'];
+function poly(vals,cx,cy,R){return vals.map((v,i)=>{const a=-Math.PI/2+i*Math.PI/3,r=R*Math.max(0,v??0)/100;return [cx+r*Math.cos(a),cy+r*Math.sin(a)]})}
+function drawHex(){
+ const svg=$('hex');if(!cur||!cur.hex){svg.innerHTML='';$('hkey').innerHTML='';return}
+ const cx=260,cy=222,R=150,ax=AXN(),c=ci==='ns'?cur.nonstar:cur.comps[ci];
+ const ring=f=>poly([f,f,f,f,f,f],cx,cy,R).map(p=>p.join(',')).join(' ');
+ let s=[25,50,75,100].map(f=>`<polygon points="${ring(f)}" fill="none" stroke="var(--line)" stroke-width="1.5"/>`).join('');
+ s+=poly([100,100,100,100,100,100],cx,cy,R).map(([x,y])=>`<line x1="${cx}" y1="${cy}" x2="${x}" y2="${y}" stroke="var(--line)"/>`).join('');
+ if(c)s+=`<polygon points="${poly(c.hex,cx,cy,R).map(p=>p.join(',')).join(' ')}" fill="var(--blue)" fill-opacity=".22" stroke="var(--blue)" stroke-width="2.5"/>`;
+ s+=`<polygon points="${poly(cur.hex,cx,cy,R).map(p=>p.join(',')).join(' ')}" fill="var(--orange)" fill-opacity=".3" stroke="var(--orange)" stroke-width="2.5"/>`;
+ s+=poly(cur.hex,cx,cy,R).map(([x,y])=>`<circle cx="${x}" cy="${y}" r="4" fill="var(--orange)"/>`).join('');
+ s+=poly([125,125,125,125,125,125],cx,cy,R).map(([x,y],i)=>{const anc=Math.abs(x-cx)<5?'middle':x>cx?'start':'end';const v=cur.hex[i],w=c?c.hex[i]:null;return `<text x="${x}" y="${y}" text-anchor="${anc}" font-size="15" font-weight="600" fill="var(--ink)">${esc(ax[i])}</text><text x="${x}" y="${y+18}" text-anchor="${anc}" font-size="14" fill="var(--mute)"><tspan fill="var(--orange)">${v??'–'}</tspan>${w!=null?` · <tspan fill="var(--blue)">${w}</tspan>`:''}</text>`}).join('');
+ svg.innerHTML=s;
+ $('hkey').innerHTML=`<span><i style="background:var(--orange)"></i>${esc(cur.player)}, ${cur.rookie?'2026–27 so far':'2025–26'}</span>`+(c?`<span><i style="background:var(--blue)"></i>${esc(c.player)}, ${sy(c.season)}</span>`:'');
+}
+function histSvg(p){
+ const h=p.h||[];if(h.length<2)return '';
+ const W=340,H=130,L=34,R=14,T=14,B=26,n=h.length,x=i=>L+(n===1?0:i*(W-L-R)/(n-1)),y=v=>T+(1-v)*(H-T-B);
+ const grid=[0,.25,.5,.75,1].map(v=>`<line x1="${L}" x2="${W-R}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)"/><text x="${L-6}" y="${y(v)+4}" text-anchor="end" font-size="10" fill="var(--mute)">${v*100}%</text>`).join('');
+ const pts=h.map((d,i)=>`${x(i)},${y(d[1])}`).join(' ');
+ const dots=h.map((d,i)=>`<circle cx="${x(i)}" cy="${y(d[1])}" r="${i===n-1?4.5:3.5}" fill="${i===n-1?'var(--orange)':'var(--ink)'}"><title>${sy(d[0])}: ${pct(d[1])}</title></circle><text x="${x(i)}" y="${H-8}" text-anchor="middle" font-size="10" fill="var(--mute)">${d[0]===2027?'Now':(d[0]-1)+'–'+String(d[0]).slice(2)}</text>`).join('');
+ const lab=h.map((d,i)=>`<text x="${x(i)}" y="${y(d[1])-8}" text-anchor="middle" font-size="11" font-weight="600" fill="var(--ink)">${pct(d[1])}</text>`).join('');
+ return `<div class="hist"><div class="dh">Chance over time</div><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Star chance by season: ${h.map(d=>sy(d[0])+' '+pct(d[1])).join(', ')}">${grid}<polyline points="${pts}" fill="none" stroke="var(--orange)" stroke-width="2.5"/>${dots}${lab}</svg><small>Each point is what the model would have said at the end of that season, using only seasons whose outcomes were already known. "Now" is this season so far.</small></div>`;
+}
+function shareCard(p){
+ const c=document.createElement('canvas');c.width=1200;c.height=675;const x=c.getContext('2d');
+ x.fillStyle='#d9541e';x.fillRect(0,0,1200,675);
+ x.fillStyle='rgba(0,0,0,.18)';x.fillRect(0,585,1200,90);
+ x.fillStyle='#fff';x.textBaseline='alphabetic';
+ x.font='700 34px "Barlow Condensed", sans-serif';x.fillText('BREAKOUT WATCH',64,84);
+ let fs=96;x.font=`700 ${fs}px "Barlow Condensed", sans-serif`;while(x.measureText(p.player).width>640&&fs>52){fs-=4;x.font=`700 ${fs}px "Barlow Condensed", sans-serif`}
+ x.fillText(p.player,64,196);
+ x.font='500 30px Barlow, sans-serif';x.fillText(`${p.team} · ${p.pos} · age ${p.age} · ${stageTxt(p)}${p.pick?` · pick ${p.pick}`:' · undrafted'}`,64,246);
+ x.font='700 190px "Barlow Condensed", sans-serif';x.textAlign='right';x.fillText(pct(p.prob),1136,226);
+ x.font='700 32px Barlow, sans-serif';x.fillText(tierOf(p.prob)[1].toUpperCase()+(p.rookie?' · EARLY READ':''),1136,276);x.textAlign='left';
+ x.font='500 24px Barlow, sans-serif';x.globalAlpha=.85;x.fillText('Chance of a first All-Star or All-NBA team within the next four seasons',64,326);x.globalAlpha=1;
+ const up=(p.drivers&&p.drivers.up||[]).slice(0,3);
+ x.font='600 26px Barlow, sans-serif';x.globalAlpha=.85;x.fillText(up.length?'PUSHED UP BY':'',64,388);x.globalAlpha=1;
+ x.font='500 36px Barlow, sans-serif';up.forEach((u,i)=>x.fillText('+ '+u[0],64,434+i*44));
+ if(p.baseline){x.font='500 26px Barlow, sans-serif';x.globalAlpha=.9;x.fillText(`Typical for ${p.baseline.label}: ${pct(p.baseline.rate)}`,64,560);x.globalAlpha=1}
+ x.font='500 26px Barlow, sans-serif';x.fillText(`Data through ${D.data_through_label||'December 20, 2026'} · Built by Jai`,64,640);
+ x.textAlign='right';x.fillText('24 of 25 players it rated 70%+ became stars',1136,640);x.textAlign='left';
+ return c;
+}
+let DL=null;try{if(window.claude&&window.claude.use)window.claude.use('downloads').then(x=>{DL=x}).catch(()=>{})}catch(_){}
+function downloadCard(p,btn){
+ const fname=`breakout-watch-${(p.pid||p.player).replace(/[^a-z0-9]+/gi,'-').toLowerCase()}.png`;
+ const say=t=>{if(btn){btn.textContent=t;setTimeout(()=>btn.textContent='Download share image',2200)}};
+ (document.fonts?document.fonts.ready:Promise.resolve()).then(()=>{const c=shareCard(p);
+  if(DL){c.toBlob(b=>{DL.save({filename:fname,data:b}).then(()=>say('Saved')).catch(e=>{say(e&&e.code==='declined'?'Download share image':'Couldn\'t save here')})},'image/png');return}
+  if(window.claude){say('Saving isn\'t available here');return}
+  const a=document.createElement('a');a.download=fname;a.href=c.toDataURL('image/png');document.body.appendChild(a);a.click();a.remove()});
+}
+function plink(p){return location.href.split('#')[0]+'#p/'+(p.pid||p.key)}
+function showPlayer(p){
+ cur=p;ci=0;
+ const ns=p.nonstar?`<h3 style="font-size:22px;margin-top:22px">Closest player who didn't become a star</h3><div class="comps"><button type="button" class="comp" data-i="ns" aria-pressed="false"><b>${esc(p.nonstar.player)}</b><span>${p.nonstar.sim}% match</span><small>${sy(p.nonstar.season)}, age ${p.nonstar.age} · never an All-Star or All-NBA pick · played through ${p.nonstar.last-1}–${String(p.nonstar.last).slice(2)}</small></button></div>`:'';
+ const comps=p.comps.map((c,i)=>`<button type="button" class="comp" data-i="${i}" aria-pressed="${i===0}"><b>${esc(c.player)}</b><span>${c.sim}% match</span><small>${sy(c.season)}, age ${c.age} · ${c.already?'already a star by then':c.star_year?`first star season in year ${c.star_year}`:''} · ${c.allstar} All-Star, ${c.allnba} All-NBA</small></button>`).join('');
+ $('pcard').innerHTML=`<h3>${esc(p.player)}</h3><div class="meta">${esc(p.team)} · ${esc(p.pos)} · age ${p.age} · ${stageTxt(p)}${p.pick?` · pick ${p.pick}`:' · undrafted'}${p.rank?` · ranked #${p.rank}`:' · early read'}</div><div class="p">${pct(p.prob)} ${tierB(p.prob)}</div>${base(p)}${p.prob_prev!=null&&p.chg?`<div class="meta">${p.chg>0?'up':'down'} from ${pct(p.prob_prev)} on 2025–26 alone, after ${p.g27} games this season</div>`:''}${p.note?`<div class="meta">${esc(p.note)}</div>`:''}<div class="meta">chance of an All-Star or All-NBA selection within the next four seasons</div>${drivers(p)}${p.strengths.length||p.concern.length?`<div class="dh">Stats that stand out${p.rookie?' (2026–27 so far)':` (his ${ord(p.exp)} season, 2025–26)`}</div><ul class="why">${why(p)}</ul>`:''}<button type="button" class="presets-btn" id="tocmp" style="min-height:40px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer;margin-top:14px">Compare with others</button><h3 style="font-size:22px;margin-top:22px">Most similar past stars</h3><div class="comps">${comps||'<p class="note">Not enough minutes or shot data for a fair comparison.</p>'}</div>${ns}`;
+ {const pe=$('pcard').querySelector('.p');if(pe){const anchor=pe.parentNode.querySelector('.why')?pe.parentNode.querySelector('.dh'):null;const html=`<div class="acts"><button type="button" id="dlcard">Download share image</button><button type="button" id="cplink">Copy link to this player</button></div>`+histSvg(p);(anchor||pe).insertAdjacentHTML(anchor?'beforebegin':'afterend',html)}
+ $('dlcard').addEventListener('click',e=>downloadCard(p,e.target));
+ $('cplink').addEventListener('click',e=>{const u=plink(p);const done=()=>{e.target.textContent='Link copied'; setTimeout(()=>e.target.textContent='Copy link to this player',1800)};try{navigator.clipboard.writeText(u).then(done,()=>{prompt('Copy this link',u)})}catch(_){prompt('Copy this link',u)}});
+ if(window.__ready&&(location.hash.startsWith('#p/')||location.hash==='#lookup')){try{history.replaceState(null,'','#p/'+(p.pid||p.key))}catch(_){}}}
+ $('pcard').querySelectorAll('.comp').forEach(b=>b.addEventListener('click',()=>{ci=b.dataset.i==='ns'?'ns':+b.dataset.i;$('pcard').querySelectorAll('.comp').forEach(x=>x.setAttribute('aria-pressed',x===b));drawHex()}));
+ drawHex();
+ const tb=$('tocmp');if(tb)tb.addEventListener('click',()=>{if(!CS.includes(p)){const i=CS.indexOf(null);CS[i<0?2:i]=p}slotsUI();drawCompare();location.hash='compare'});
+}
+function sug(){
+ const t=$('ls').value.trim().toLowerCase(),ul=$('sug');
+ const m=t?ALL.filter(p=>p.player.toLowerCase().includes(t)).slice(0,8):[];
+ hi=-1;ul.hidden=!m.length;$('ls').setAttribute('aria-expanded',!!m.length);
+ ul.innerHTML=m.map(p=>`<li role="option" data-r="${p.key}"><span>${esc(p.player)}</span><small>${esc(p.team)}${p.rookie?" · rookie":""} · ${pct(p.prob)}</small></li>`).join('');
+}
+function pick(r){const p=ALL.find(x=>x.key===r);if(!p)return;$('ls').value=p.player;$('sug').hidden=true;$('ls').setAttribute('aria-expanded',false);showPlayer(p)}
+$('ls').addEventListener('input',sug);
+$('ls').addEventListener('keydown',e=>{const li=[...$('sug').children];if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();if(!li.length)return;hi=(hi+(e.key==='ArrowDown'?1:-1)+li.length)%li.length;li.forEach((x,i)=>x.setAttribute('aria-selected',i===hi))}else if(e.key==='Enter'){e.preventDefault();const x=li[hi<0?0:hi];if(x)pick(x.dataset.r)}else if(e.key==='Escape'){$('sug').hidden=true}});
+$('sug').addEventListener('mousedown',e=>{const x=e.target.closest('li');if(x){e.preventDefault();pick(x.dataset.r)}});
+$('ls').addEventListener('blur',()=>setTimeout(()=>{$('sug').hidden=true},150));
+document.addEventListener('click',e=>{const a=e.target.closest('[data-look]');if(a){pick(a.dataset.look);const pp=ALL.find(x=>x.key===a.dataset.look);location.hash=pp?'p/'+(pp.pid||pp.key):'lookup'}});
+
+// ---- compare
+const CC=['var(--orange)','var(--blue)','light-dark(#14806b,#4fd1b5)'];
+let CS=[null,null,null];
+function hexSVG(svg,series){
+ const cx=260,cy=222,R=150,ax=AXN();
+ const ring=f=>poly([f,f,f,f,f,f],cx,cy,R).map(p=>p.join(',')).join(' ');
+ let s=[25,50,75,100].map(f=>`<polygon points="${ring(f)}" fill="none" stroke="var(--line)" stroke-width="1.5"/>`).join('');
+ s+=poly([100,100,100,100,100,100],cx,cy,R).map(([x,y])=>`<line x1="${cx}" y1="${cy}" x2="${x}" y2="${y}" stroke="var(--line)"/>`).join('');
+ series.forEach(o=>{s+=`<polygon points="${poly(o.hex,cx,cy,R).map(p=>p.join(',')).join(' ')}" fill="${o.c}" fill-opacity=".2" stroke="${o.c}" stroke-width="2.5"/>`+poly(o.hex,cx,cy,R).map(([x,y])=>`<circle cx="${x}" cy="${y}" r="3.5" fill="${o.c}"/>`).join('')});
+ s+=poly([125,125,125,125,125,125],cx,cy,R).map(([x,y],i)=>{const anc=Math.abs(x-cx)<5?'middle':x>cx?'start':'end';return `<text x="${x}" y="${y}" text-anchor="${anc}" font-size="15" font-weight="600" fill="var(--ink)">${esc(ax[i])}</text><text x="${x}" y="${y+18}" text-anchor="${anc}" font-size="14">${series.map((o,j)=>`<tspan fill="${o.c}">${o.hex[i]??'–'}</tspan>`).join('<tspan fill="var(--mute)"> · </tspan>')}</text>`}).join('');
+ svg.innerHTML=s;
+}
+function sy(y){return `${y-1}–${String(y).slice(2)}${y==2027?' so far':''}`}
+function starObj(st,exp){const r=st.s.find(x=>x[0]===exp)||st.s[0];return {past:true,st,pos:st.pos,player:st.player,key:'s:'+st.player,exp:r[0],season:r[1],age:r[2],team:r[3],hex:r.slice(4,10),hexAll:r.slice(10,16),strengths:[],concern:[]}}
+function stageOf(p){return p&&!p.past?(p.rookie?1:p.exp):null}
+function pool(){return [...ALL.map(p=>({k:p.key,n:p.player,t:`${p.team}${p.rookie?' · rookie':''} · ${pct(p.prob)}`})),...(D.stars||[]).map(st=>({k:'s:'+st.player,n:st.player,t:`past star · ${st.allstar}× All-Star`}))]}
+function slotsUI(){
+ $('slots').innerHTML=CS.map((p,i)=>`<div class="slot" style="--c:${CC[i]}"><label for="cs${i}">Player ${i+1}</label><input id="cs${i}" type="search" autocomplete="off" placeholder="Type a name" value="${p?esc(p.player):''}" role="combobox" aria-expanded="false" aria-controls="csug${i}"><ul class="sug" id="csug${i}" role="listbox" hidden></ul>${p?`<button type="button" class="x" data-x="${i}" aria-label="Remove ${esc(p.player)}">×</button>`:''}${p&&p.past?`<label for="yr${i}" style="margin-top:8px">Season to compare</label><select id="yr${i}" data-y="${i}" style="width:100%;min-height:44px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);font-size:16px;padding:0 8px">${p.st.s.map(x=>`<option value="${x[0]}" ${x[0]===p.exp?'selected':''}>Year ${x[0]}: ${sy(x[1])}, age ${x[2]}</option>`).join('')}</select>`:''}</div>`).join('');
+ CS.forEach((_,i)=>{
+  const inp=$('cs'+i),ul=$('csug'+i);let h=-1;
+  const show=()=>{const t=inp.value.trim().toLowerCase(),m=t?pool().filter(o=>o.n.toLowerCase().includes(t)).slice(0,10):[];h=-1;ul.hidden=!m.length;inp.setAttribute('aria-expanded',!!m.length);ul.innerHTML=m.map(o=>`<li role="option" data-k="${esc(o.k)}"><span>${esc(o.n)}</span><small>${esc(o.t)}</small></li>`).join('')};
+  const choose=k=>{SCALEMAN=false;if(k.startsWith('s:')){const st=(D.stars||[]).find(x=>'s:'+x.player===k);const ref=CS.map(stageOf).find(x=>x!=null)||1;CS[i]=st?starObj(st,ref):null}else CS[i]=ALL.find(p=>p.key===k)||null;slotsUI();drawCompare()};
+  inp.addEventListener('input',show);
+  inp.addEventListener('keydown',e=>{const li=[...ul.children];if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();if(!li.length)return;h=(h+(e.key==='ArrowDown'?1:-1)+li.length)%li.length;li.forEach((x,j)=>x.setAttribute('aria-selected',j===h))}else if(e.key==='Enter'){e.preventDefault();const x=li[h<0?0:h];if(x)choose(x.dataset.k)}else if(e.key==='Escape')ul.hidden=true});
+  ul.addEventListener('mousedown',e=>{const x=e.target.closest('li');if(x){e.preventDefault();choose(x.dataset.k)}});
+  inp.addEventListener('blur',()=>setTimeout(()=>{ul.hidden=true},150));
+ });
+ $('slots').querySelectorAll('[data-y]').forEach(sel=>sel.addEventListener('change',()=>{const i=+sel.dataset.y;CS[i]=starObj(CS[i].st,+sel.value);slotsUI();drawCompare()}));
+ $('slots').querySelectorAll('[data-x]').forEach(b=>b.addEventListener('click',()=>{CS[+b.dataset.x]=null;slotsUI();drawCompare()}));
+}
+let SCALE='stage',SCALEMAN=false;
+const hx=p=>p?(SCALE==='all'?p.hexAll:p.hex):null;
+function simPair(a,b){
+ const ha=hx(a),hb=hx(b);
+ if(!ha||!hb||ha.some(v=>v==null)||hb.some(v=>v==null))return null;
+ let d=Math.sqrt(ha.reduce((t,v,i)=>t+(v-hb[i])**2,0))+(SCALE==='all'?0:6*Math.abs(a.age-b.age));
+ const g=x=>x&&x.pos?({PG:'G',SG:'G',SF:'F',PF:'F',C:'C'})[String(x.pos).split('-')[0]]:null;
+ if(g(a)&&g(b)&&g(a)!==g(b))d+=25;
+ return Math.max(0,Math.round(100-d/2));
+}
+function drawCompare(){
+ const sel=CS.map((p,i)=>p&&{p,c:CC[i]}).filter(Boolean);
+ const stages=[...new Set(sel.map(o=>o.p.past?o.p.exp:stageOf(o.p)))];
+ if(!SCALEMAN)SCALE=stages.length>1?'all':'stage';
+ document.querySelectorAll('#scale button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.s===SCALE));
+ hexSVG($('chex'),sel.filter(o=>hx(o.p)).map(o=>({hex:hx(o.p),c:o.c})));
+ $('ckey').innerHTML=sel.map(o=>`<span><i style="background:${o.c}"></i>${esc(o.p.player)}${o.p.rookie?' (rookie)':''}${o.p.past?` (${sy(o.p.season)})`:''}</span>`).join('');
+ $('cwarn').textContent=SCALE==='stage'&&stages.length>1?'Heads up: these players are at different career stages, so each hexagon is measured against a different peer group. Switch to "All players" to put them on one scale.':'';
+ $('cscale').textContent=SCALE==='all'?'Showing league-wide percentiles: each number compares that season with every player-season since the start of the play-by-play era (500+ minutes), whatever the career stage. Match % ignores age on this scale, since it compares level of play rather than career path.':'Showing career-stage percentiles: each number compares that season with players at the same career stage since the start of the play-by-play era.';
+ const pr=[],AX6=AXN(),last=n=>esc(n.split(' ').slice(-1)[0]);
+ for(let i=0;i<sel.length;i++)for(let j=i+1;j<sel.length;j++){
+  const A=sel[i],B=sel[j],v=simPair(A.p,B.p);let edge='';
+  if(hx(A.p)&&hx(B.p)){
+   const d=AX6.map((n,k)=>({n,v:(hx(A.p)[k]??0)-(hx(B.p)[k]??0)}));
+   const avg=Math.round(d.reduce((t,x)=>t+x.v,0)/d.length);
+   const up=d.filter(x=>x.v>=10).sort((a,b)=>b.v-a.v).slice(0,3),dn=d.filter(x=>x.v<=-10).sort((a,b)=>a.v-b.v).slice(0,3);
+   const oi=(hx(A.p)[5]??0)-(hx(B.p)[5]??0);const lead=Math.abs(oi)<5?'Similar overall impact':`${oi>0?last(A.p.player):last(B.p.player)} has more overall impact (+${Math.abs(oi)} pctile pts)`;
+   const li=(P,arr)=>arr.length?`<li><i style="background:${P.c}"></i>${last(P.p.player)} ahead: ${arr.map(x=>`${esc(x.n.toLowerCase())} +${Math.abs(x.v)}`).join(', ')}</li>`:'';
+   const g=d.map(x=>Math.abs(x.v)),sq=g.reduce((t,x)=>t+x*x,0),prof=Math.sqrt(sq)/2;
+   const gp=x=>x&&x.pos?({PG:'G',SG:'G',SF:'F',PF:'F',C:'C'})[String(x.pos).split('-')[0]]:null;
+   const ageL=SCALE==='all'?0:3*Math.abs(A.p.age-B.p.age),posL=gp(A.p)&&gp(B.p)&&gp(A.p)!==gp(B.p)?12.5:0;
+   const GN={G:'guard',F:'forward',C:'center'};
+   const rows=d.map((x,k)=>({n:x.n,a:hx(A.p)[k],b:hx(B.p)[k],gap:g[k],lost:sq?prof*g[k]*g[k]/sq:0})).sort((p,q)=>q.lost-p.lost);
+   const close=rows.filter(r=>r.gap<10).map(r=>r.n.toLowerCase());
+   const why=`<details class="wd"><summary>Why ${v}%?</summary>
+    <p>Every pair starts at 100% and loses points for each difference. Big gaps cost far more than small ones, because gaps are squared before they're added up.</p>
+    <table><thead><tr><th>Category</th><th style="color:${A.c}">${last(A.p.player)}</th><th style="color:${B.c}">${last(B.p.player)}</th><th>Gap</th><th>Points lost</th></tr></thead><tbody>
+    ${rows.map(r=>`<tr><td>${esc(r.n)}</td><td>${r.a}</td><td>${r.b}</td><td>${r.gap}</td><td>${r.lost>=.05?'−'+r.lost.toFixed(1):'0'}</td></tr>`).join('')}
+    <tr><td>Age</td><td>${A.p.age}</td><td>${B.p.age}</td><td>${Math.abs(A.p.age-B.p.age)} yr</td><td>${SCALE==='all'?'not counted':ageL?'−'+ageL.toFixed(1):'0'}</td></tr>
+    <tr><td>Position</td><td>${GN[gp(A.p)]||'–'}</td><td>${GN[gp(B.p)]||'–'}</td><td>${posL?'different':'same'}</td><td>${posL?'−12.5':'0'}</td></tr>
+    <tr class="tot"><td colspan="4">Match</td><td>${v}%</td></tr></tbody></table>
+    <p>${rows[0].lost>=1?`The biggest reason the match isn't higher is <b>${esc(rows[0].n.toLowerCase())}</b> (${rows[0].a} vs. ${rows[0].b})${rows[1]&&rows[1].lost>=1?`, then ${esc(rows[1].n.toLowerCase())} (${rows[1].a} vs. ${rows[1].b})`:''}.`:'Their profiles are nearly identical.'}${posL?' Playing different positions also costs 12.5 points.':''} ${close.length?`They're closest on ${close.join(', ')}.`:''}</p>
+   </details>`;
+   edge=`<div class="pe"><b>${lead}</b><ul>${li(A,up)}${li(B,dn)}${!up.length&&!dn.length?'<li>No category differs by 10+ points</li>':''}</ul>${why}</div>`;
+  }
+  pr.push(`<div class="pr"><div class="ph"><i style="background:${A.c}"></i><i style="background:${B.c}"></i><span>${last(A.p.player)} &amp; ${last(B.p.player)}</span><b>${v==null?'–':v+'%'}</b><span style="color:var(--mute);font-size:14px">match</span></div>${edge}</div>`)}
+ $('pairs').innerHTML=pr.join('');
+ if(!sel.length){$('ctab').innerHTML='<tbody><tr><td>Pick a player to start.</td></tr></tbody>';return}
+ const ax=AXN();
+ const R=[['Star chance',p=>p.past?null:p.prob,p=>p.past?`Became a star: ${p.st.allstar}× All-Star, ${p.st.allnba}× All-NBA`:pct(p.prob),1],['Age',p=>p.age,p=>p.age,-1],['Career stage',null,p=>p.past?`${yrs(p.exp)}, ${sy(p.season)}`:p.rookie?'Rookie, 2026–27':yrs(p.exp)+' in 2025–26'],['Draft pick',p=>p.past?null:(p.pick??61),p=>p.past?'–':p.pick?'#'+p.pick:'Undrafted',-1],
+  ...ax.map((a,i)=>[a+(SCALE==='all'?' (all players)':' (same stage)'),p=>hx(p)?.[i],p=>hx(p)?.[i]??'–',1]),
+  ['Closest past star',null,p=>p.past?'–':p.comps?.[0]?`${p.comps[0].player} (${p.comps[0].sim}%)`:'–'],
+  ['Stands out',null,p=>p.strengths.slice(0,2).join('; ')||'–'],['Concern',null,p=>p.concern[0]||'–']];
+ $('ctab').innerHTML=`<thead><tr><th></th>${sel.map(o=>`<th style="--c:${o.c}">${esc(o.p.player)}</th>`).join('')}</tr></thead><tbody>`+R.map(([lab,val,fmt,dir])=>{
+  let best=null;if(val&&sel.length>1){const v=sel.map(o=>val(o.p)).filter(x=>x!=null);if(v.length)best=dir>0?Math.max(...v):Math.min(...v)}
+  return `<tr><th scope="row">${esc(lab)}</th>${sel.map(o=>{const v=val?val(o.p):null;return `<td class="${best!=null&&v===best?'top':''}">${esc(fmt(o.p))}</td>`}).join('')}</tr>`}).join('')+'</tbody>';
+}
+function initCompare(){
+ document.querySelectorAll('#scale button').forEach(b=>b.addEventListener('click',()=>{SCALE=b.dataset.s;SCALEMAN=true;drawCompare()}));
+ const by=n=>ALL.find(p=>p.player===n);
+ const pre=[['Flagg vs. LeBron & Durant as rookies',['Cooper Flagg','s:LeBron James','s:Kevin Durant']],['Reaves vs. Lillard & Brunson',['Austin Reaves','s:Damian Lillard','s:Jalen Brunson']],['Top young wings',['Cooper Flagg','Amen Thompson','Stephon Castle']],['Rookie big three',['AJ Dybantsa','Darryn Peterson','Cameron Boozer']],['Late bloomers',['Austin Reaves','Josh Giddey','Franz Wagner']],['Shooter vs. creator',['Kon Knueppel','Dylan Harper']]];
+ $('presets').innerHTML=pre.map(([n],i)=>`<button type="button" data-p="${i}">${esc(n)}</button>`).join('');
+ $('presets').querySelectorAll('button').forEach(b=>b.addEventListener('click',()=>{const names=pre[+b.dataset.p][1];const first=by(names[0]);const ref=stageOf(first)||1;SCALEMAN=false;const l=names.map(n=>n.startsWith('s:')?((st=>st?starObj(st,ref):null)((D.stars||[]).find(x=>x.player===n.slice(2)))):by(n));CS=[l[0]||null,l[1]||null,l[2]||null];slotsUI();drawCompare()}));
+ CS=[by('Cooper Flagg')||null,by('Dylan Harper')||null,null];slotsUI();drawCompare();
+}
+const VIEWS=['home','young','late','risers','lookup','compare','rank','draft','record','receipts','methods'];
+function route(){const hh=location.hash.slice(1);let v=VIEWS.includes(hh)?hh:'home';if(hh.startsWith('p/')){const id=decodeURIComponent(hh.slice(2));const pp=ALL.find(x=>x.pid===id||x.key===id);if(pp){if(cur!==pp)showPlayer(pp);$('ls').value=pp.player}v='lookup'}document.querySelectorAll('.view').forEach(x=>x.hidden=x.dataset.v!==v);document.querySelectorAll('#pages a').forEach(a=>a.setAttribute('aria-current',a.getAttribute('href')==='#'+v?'page':'false'));window.scrollTo(0,0);try{document.querySelector('#pages a[aria-current=page]').scrollIntoView({inline:'center',block:'nearest'})}catch(e){}}
+addEventListener('hashchange',()=>{$('pages').classList.remove('open');$('mbtn').setAttribute('aria-expanded','false');route()});route();
+$('mbtn').addEventListener('click',()=>{const o=$('pages').classList.toggle('open');$('mbtn').setAttribute('aria-expanded',o)});
+$('q').addEventListener('input',e=>{q=e.target.value;shown=40;table()});
+document.querySelectorAll('.seg button').forEach(b=>b.addEventListener('click',()=>{filt=b.dataset.f;shown=40;document.querySelectorAll('.seg button').forEach(x=>x.setAttribute('aria-pressed',x===b));table()}));
+$('more').addEventListener('click',()=>{shown+=60;table()});
+addEventListener('claude:export',e=>e.detail.setRows('#list',rows().map(p=>({Rank:p.rank,Player:p.player,Team:p.team,'Star chance':pct(p.prob),Why:[...p.strengths,...p.concern].join('; ')}))));
+fetch('data.json').then(r=>r.json()).then(d=>{D=d;P=d.players;P.forEach(p=>p.key='p'+p.rank);(d.rookies||[]).forEach((p,i)=>{p.key='r'+i;p.rank=null});ALL=[...(d.rookies||[]),...P];hero();young();risers();spot();late();table();draft();record();tests();calib();receipts();labels();showPlayer(P[0]);initCompare();route();window.__ready=true}).catch(()=>{$('board').innerHTML='<small>Couldn\'t load the rankings. Reload to try again.</small>'});
+}
+</script>
+</body>
+</html>

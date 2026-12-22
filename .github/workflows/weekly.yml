@@ -1,0 +1,49 @@
+name: Weekly update
+
+on:
+  schedule:
+    - cron: "47 10 * * 1"   # Mondays, about 5:47 a.m. New York time
+  workflow_dispatch: {}      # "Run workflow" button for an update any time
+
+permissions:
+  contents: write
+
+concurrency:
+  group: weekly-update
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      BW_SEASON: "2027"
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+          cache: pip
+
+      - name: Install
+        run: pip install -r requirements.txt
+
+      - name: Get base datasets
+        run: |
+          git clone --depth 1 https://github.com/sumitrodatta/bball-reference-datasets "$RUNNER_TEMP/bref"
+          git clone --depth 1 https://github.com/sdhutchins/nba-draft-combine-anthro "$RUNNER_TEMP/combine"
+          echo "BW_RAW=$RUNNER_TEMP/bref/Data" >> "$GITHUB_ENV"
+          echo "BW_COMBINE=$RUNNER_TEMP/combine/data/anthro_data.csv" >> "$GITHUB_ENV"
+
+      - name: Pull this week's stats and rerun the model
+        run: python pipeline/run.py
+
+      - name: Save the update
+        run: |
+          git config user.name "breakout-watch-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add docs/
+          if git diff --cached --quiet; then echo "nothing changed"; exit 0; fi
+          git commit -m "Weekly update $(TZ=America/New_York date +%Y-%m-%d)"
+          git push
