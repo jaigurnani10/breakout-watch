@@ -56,13 +56,13 @@ button,input,select{font:inherit}
 <style>
 .topbar{position:sticky;top:0;z-index:20;background:var(--hero);color:#fff;padding:10px max(5vw,16px)}
 .topbar .in{max-width:1240px;margin:0 auto;display:flex;flex-wrap:wrap;gap:4px 18px;align-items:center}
-.topbar b{font:700 22px "Barlow Condensed",sans-serif;margin-right:auto}
-.topbar nav{display:flex;gap:4px;overflow-x:auto;max-width:100%;scrollbar-width:none}
+.topbar b{font:700 22px "Barlow Condensed",sans-serif}
+.topbar nav{display:flex;gap:4px;overflow-x:auto;max-width:100%;flex-basis:100%;scrollbar-width:none}
 .topbar nav a{flex:none;color:#fff;text-decoration:none;font-weight:500;padding:10px 12px;border-radius:8px;white-space:nowrap;opacity:.85}
 .topbar nav a:hover{opacity:1}
 .topbar nav a[aria-current=page]{background:rgba(0,0,0,.25);opacity:1}
 .topbar .ng{display:contents}
-@media (min-width:1261px){.topbar nav a{padding:9px 9px}}@media (min-width:1261px) and (max-width:1360px){.topbar nav a{padding:8px 7px;font-size:15px}}.topbar .gl{display:none}
+@media (min-width:1261px){.topbar nav a{padding:9px 9px}.topbar nav{margin-left:-9px}}@media (min-width:1261px) and (max-width:1360px){.topbar nav a{padding:8px 7px;font-size:15px}}.topbar .gl{display:none}
 .mbtn{display:none;font:600 16px Barlow,sans-serif;color:#fff;background:rgba(0,0,0,.22);border:0;border-radius:8px;padding:8px 14px;cursor:pointer}
 @media (max-width:1260px){
  .mbtn{display:block}
@@ -73,7 +73,7 @@ button,input,select{font:inherit}
  .topbar nav a{padding:8px 12px;background:rgba(0,0,0,.12)}
 }
 
-.sport{display:flex;gap:2px;background:rgba(0,0,0,.2);border-radius:999px;padding:3px;margin-right:6px}
+.sport{display:flex;gap:2px;background:rgba(0,0,0,.2);border-radius:999px;padding:3px;margin-right:auto}
 .sport a{color:#fff;text-decoration:none;font:700 15px Barlow,sans-serif;padding:5px 14px;border-radius:999px;opacity:.8}
 .sport a[aria-current=true]{background:#fff;color:var(--orange);opacity:1}
 .topbar nav[hidden]{display:none!important}
