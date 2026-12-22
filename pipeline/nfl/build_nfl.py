@@ -1,5 +1,5 @@
 """NFL star model: chance a player makes his first AP All-Pro team (first or second team)
-within the next three seasons.
+in the next three All-Pro votes, starting with the vote on the season just played.
 
 Inputs (folder in NFL_RAW, all from nflverse except allpro.csv):
   players.csv, combine.csv, snap_counts_YYYY.csv (2013+), stats_player_reg_YYYY.csv
@@ -21,7 +21,7 @@ OUT = sys.argv[1] if len(sys.argv) > 1 else "nfl_out"
 CUR = int(os.environ.get("NFL_SEASON", "2026"))     # season being played
 FIRST = 2013                                       # first season with snap counts
 H = 3                                              # horizon in seasons
-LAST_LABELED = CUR - 1 - H                         # labels known through CUR-1
+LAST_LABELED = CUR - H                             # window S..S+H-1 fully voted on by CUR-1
 os.makedirs(OUT, exist_ok=True)
 GROUPS = ["QB", "RB", "WR", "TE", "OL", "DL", "LB", "DB"]
 
@@ -157,8 +157,8 @@ df["cum_seasons_start"] = df.groupby("pfr_id").start_frac.cumsum()
 ap = pd.read_csv(ALLPRO)
 first_ap = ap.groupby("pfr_id").season.min()
 df["first_ap"] = df.pfr_id.map(first_ap)
-df["not_yet"] = df.first_ap.isna() | (df.first_ap > df.season)
-df["y"] = ((df.first_ap > df.season) & (df.first_ap <= df.season + H)).astype(int)
+df["not_yet"] = df.first_ap.isna() | (df.first_ap >= df.season)      # no All-Pro before this season
+df["y"] = ((df.first_ap >= df.season) & (df.first_ap <= df.season + H - 1)).astype(int)   # this season's vote and the next two
 
 prodcols = [f"{g}_{c}" for g, cs in PROD.items() for c in cs]
 FEATS = (["age", "exp", "log_pick", "undrafted", "share", "snaps_pg", "games_frac", "start_frac", "prev_share", "d_share",

@@ -5,7 +5,7 @@ import numpy as np, pandas as pd
 O = "nfl_out"
 SITE = "site"
 CUR = int(os.environ.get("NFL_SEASON", "2026"))
-LOCK = os.environ.get("NFL_LOCK", "nfl-2026-12-21")       # archived list graded at the 2026 All-Pro reveal
+LOCK = os.environ.get("NFL_LOCK", "nfl-2026-12-21-v2")    # archived list graded at the 2026 All-Pro reveal
 m = json.load(open(f"{O}/metrics.json"))
 M = pickle.load(open(f"{O}/model.pkl", "rb"))
 df = pd.read_pickle(f"{O}/all.pkl")
@@ -54,7 +54,7 @@ def reasons(i):
     return dict(up=up, down=dn)
 
 # historical base rate by position, career stage and draft range (test seasons 2013 onward, labeled rows)
-lab = df[(df.season >= 2013) & (df.season <= CUR - 4) & df.not_yet & df.exp.between(1, 11) & (df.snaps >= 150)].copy()
+lab = df[(df.season >= 2013) & (df.season <= CUR - 3) & df.not_yet & df.exp.between(1, 11) & (df.snaps >= 150)].copy()
 tier = lambda p: np.select([p <= 10, p <= 32, p <= 100, p < 300], ["top-10 picks", "other first-rounders", "rounds 2–3", "later picks"], "undrafted players")
 lab["dt"] = tier(lab.pick); lab["st"] = lab.exp.clip(upper=5)
 BR = lab.groupby(["grp", "st", "dt"]).y.agg(["mean", "size"])
@@ -103,7 +103,7 @@ past = []
 for S in (CUR - 3, CUR - 2, CUR - 1):
     rows = []
     for pid in fa[fa == S].index:
-        q = hh[(hh.pfr_id == pid) & (hh.season == S - 1)]
+        q = hh[(hh.pfr_id == pid) & (hh.season == S)]       # scored after season S, before its vote
         team = int(ap[(ap.pfr_id == pid) & (ap.season == S)].team.min())
         nm = names.display_name.get(pid, pid) if pid in names.index else pid
         grp = names.grp.get(pid) if pid in names.index else None
@@ -117,8 +117,8 @@ lock_path = f"{SITE}/archive/{LOCK}.json"
 if os.path.exists(lock_path):
     L = json.load(open(lock_path))
 else:
-    h25 = hist[hist.season == CUR - 1].sort_values("p", ascending=False).reset_index(drop=True)
-    L = dict(locked=LOCK, season_scored=CUR - 1, players=[dict(id=r.pfr_id, player=r.display_name, grp=r.grp, exp=int(r.exp),
+    h25 = hist[hist.season == CUR].sort_values("p", ascending=False).reset_index(drop=True)
+    L = dict(locked=LOCK, season_scored=CUR, players=[dict(id=r.pfr_id, player=r.display_name, grp=r.grp, exp=int(r.exp),
              prob=round(float(r.p), 3), rank=k + 1) for k, r in h25.iterrows()])
     json.dump(L, open(lock_path, "w"), separators=(",", ":"))
 Lp = {p["id"]: p for p in L["players"]}
