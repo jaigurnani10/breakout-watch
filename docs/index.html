@@ -77,7 +77,11 @@ button,input,select{font:inherit}
 .sport a{color:#fff;text-decoration:none;font:700 15px Barlow,sans-serif;padding:5px 14px;border-radius:999px;opacity:.8}
 .sport a[aria-current=true]{background:#fff;color:var(--orange);opacity:1}
 .topbar nav[hidden]{display:none!important}
-body.nfl{--hero:light-dark(#2f7d32,#1c4d21)}
+body.nfl{--hero:light-dark(#2f7d32,#1c4d21);--orange:light-dark(#7b3f1d,#d99a6a);--blue:light-dark(#1f6b2a,#86d391);--good:light-dark(#1f6b2a,#86d391);--soft:light-dark(#eef3ec,#172019);--line:light-dark(#d9e3d6,#283328);--bg:light-dark(#ffffff,#0f1410);--mute:light-dark(#5d6659,#a3ad9f);--warn:light-dark(#9b3412,#ff9b72)}
+body.nfl .t2{background:light-dark(#efdfca,#4a2c16);color:light-dark(#5b2e14,#f3cfa9)}
+body.nfl .t3{background:light-dark(#dcefdc,#173d1d);color:light-dark(#1f6b2a,#a6e2ae)}
+body.nfl .comp[aria-pressed=true],body.nfl .seg button[aria-pressed=true]{border-color:var(--hero)}
+body.nfl footer a,body.nfl .note a,body.nfl .notes a{color:var(--blue)}
 body.nfl .hero,body.nfl .topbar{background-color:var(--hero);background-image:repeating-linear-gradient(90deg,rgba(255,255,255,0) 0 78px,rgba(255,255,255,.07) 78px 80px),repeating-linear-gradient(90deg,rgba(0,0,0,.05) 0 40px,rgba(0,0,0,0) 40px 80px)}
 body.nfl .sport a[aria-current=true]{color:var(--hero)}
 .view[hidden]{display:none}
