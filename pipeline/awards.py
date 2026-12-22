@@ -31,6 +31,20 @@ rd = lambda f: pd.read_csv(os.path.join(DATA, f + ".csv"))
 pg, adv, info, draft, teams, aw, asg = (rd(f) for f in ["Player Per Game", "Advanced", "Player Season Info",
                                                         "Draft Pick History", "Team Summaries", "Player Award Shares", "All-Star Selections"])
 pg, adv, info, teams = (x[x.lg == "NBA"] for x in (pg, adv, info, teams))
+# this season's per-game numbers and team records from the weekly scrape (the base data collection lags weeks)
+FRESH = os.path.join(os.path.dirname(os.path.abspath(DATA)), "fresh")
+FRESH_NOTE = "base data"
+_cur = int(pg.season.max())
+if os.path.exists(os.path.join(FRESH, "per_game.csv")):
+    fp = pd.read_csv(os.path.join(FRESH, "per_game.csv"))
+    fp = fp[fp.player_id.notna()].copy(); fp["season"], fp["lg"] = _cur, "NBA"
+    keep = pg[pg.season == _cur].drop_duplicates("player_id").set_index("player_id")
+    fp["player"] = [keep.player.get(i, n) for i, n in zip(fp.player_id, fp.player)]
+    pg = pd.concat([pg[pg.season != _cur], fp[[c for c in pg.columns if c in fp.columns]]], ignore_index=True)
+    FRESH_NOTE = "weekly scrape"
+if os.path.exists(os.path.join(FRESH, "teams.csv")):
+    ft = pd.read_csv(os.path.join(FRESH, "teams.csv")); ft["season"], ft["lg"] = _cur, "NBA"
+    teams = pd.concat([teams[teams.season != _cur], ft], ignore_index=True)
 # award votes the data collection doesn't have yet (added by hand from Basketball-Reference / NBA.com)
 EXTRA = os.environ.get("AW_EXTRA") or os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "data", "nba", "award_shares_extra.csv")
 if os.path.exists(EXTRA):
@@ -51,6 +65,8 @@ last_team = (rd("Player Per Game").query("lg=='NBA'").loc[lambda d: ~d.team.asty
 df = pg.merge(adv[["season", "player_id", "mp", "per", "ts_percent", "usg_percent", "bpm", "vorp", "ws_48"]], on=["season", "player_id"], how="left")
 df["tm"] = [last_team.get((s, p), t) for s, p, t in zip(df.season, df.player_id, df.team)]
 df = df.merge(info.drop_duplicates(["season", "player_id"])[["season", "player_id", "experience"]], on=["season", "player_id"], how="left")
+first_season = df.groupby("player_id").season.transform("min")
+df["experience"] = df.experience.fillna((df.season == first_season).map({True: 1.0, False: np.nan}))
 teams = teams.assign(gp=teams.w + teams.l, wpct=teams.w / (teams.w + teams.l))
 df = df.merge(teams[["season", "abbreviation", "gp", "wpct"]].rename(columns={"abbreviation": "tm"}), on=["season", "tm"], how="left")
 df["gp"] = df.gp.fillna(df.groupby("season").gp.transform("median")); df["wpct"] = df.wpct.fillna(0.5)
@@ -200,7 +216,7 @@ def simulate(cur, frame_fn, model, needs65):
     return wins / SIMS, elig / SIMS
 
 # ---------------- run ----------------
-out = dict(season=CUR, generated=str(dt.date.today()), sims=SIMS, drift=DRIFT, awards={})
+out = dict(season=CUR, generated=str(dt.date.today()), sims=SIMS, drift=DRIFT, stats_from=FRESH_NOTE, awards={})
 cfg = {"roy": ("nba roy", roy_frame, ROY_F, "pts", 2001, False, "Rookie of the Year"),
        "mip": ("nba mip", mip_frame, MIP_F, "d_pts", 2001, True, "Most Improved Player")}
 odds = pd.read_csv(ODDS) if ODDS and os.path.exists(ODDS) else None

@@ -112,6 +112,24 @@ def awards():
     return pd.DataFrame(rows, columns=["season", "type", "number_tm", "player", "player_id"])
 
 
+def per_game_and_teams():
+    """For the awards race: this season's per-game numbers and team records (the base data collection lags weeks)."""
+    pg = table(get(f"/leagues/NBA_{SEASON}_per_game.html"))
+    keys = dict(team="team_name_abbr", pos="pos", age="age", g="games", gs="games_started", mp_per_game="mp_per_g",
+                pts_per_game="pts_per_g", trb_per_game="trb_per_g", ast_per_game="ast_per_g", stl_per_game="stl_per_g",
+                blk_per_game="blk_per_g", player="name_display")
+    rows = [dict(player_id=pid, **{k: r.get(v) for k, v in keys.items()}) for pid, r in pg.items()]
+    pgdf = pd.DataFrame(rows)
+    html = get(f"/leagues/NBA_{SEASON}_ratings.html")
+    teams = []
+    for row in ROW.findall(html):
+        m = re.search(r'href="/teams/([A-Z]{3})/\d{4}\.html"', row)
+        cells = {k: TAG.sub("", v).strip() for k, v in CELL.findall(row)}
+        if m and cells.get("wins") not in (None, ""):
+            teams.append(dict(abbreviation=m.group(1), w=num(cells.get("wins")), l=num(cells.get("losses"))))
+    return pgdf, pd.DataFrame(teams)
+
+
 if __name__ == "__main__":
     os.makedirs("fresh", exist_ok=True)
     f = stats()
@@ -121,6 +139,18 @@ if __name__ == "__main__":
     if len(f) < 300 or n100 < 200 or f.bpm.notna().mean() < 0.9 or f.ast2.notna().mean() < 0.6:
         raise SystemExit("scrape looks incomplete; keeping last week's site")
     f.to_pickle("fresh/fresh.pkl")
+    try:                                   # the awards race uses these; never let them stop the main update
+        pgdf, tdf = per_game_and_teams()
+        if len(pgdf) >= 300 and pgdf.pts_per_game.notna().mean() > 0.9:
+            pgdf.to_csv("fresh/per_game.csv", index=False)
+        else:
+            print("per-game page looks incomplete; awards race will use the base data")
+        if len(tdf) == 30:
+            tdf.to_csv("fresh/teams.csv", index=False)
+        else:
+            print(f"team records: found {len(tdf)} teams, expected 30; awards race will use the base data")
+    except Exception as e:
+        print("per-game/teams scrape failed:", e)
     aw = awards()
     aw.to_csv("fresh/awards.csv", index=False)
     print("award rows:", aw.groupby(["season", "type"]).size().to_dict() if len(aw) else {})
