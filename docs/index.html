@@ -986,8 +986,8 @@ function nhist(p){
 function nrender(){
  nboard('all');
  nchips('n-hf','all',g=>nboard(g));
- nchips('n-yf','all',g=>{$('n-ycards').innerHTML=NP.filter(p=>p.exp<=4&&(g==='all'||p.grp===g)).slice(0,12).map(ncard).join('')||'<p class="lede">No players yet.</p>'});
- nchips('n-lf','all',g=>{$('n-lcards').innerHTML=NP.filter(p=>p.exp>=5&&(g==='all'||p.grp===g)).slice(0,12).map(ncard).join('')||'<p class="lede">No players yet.</p>'});
+ nchips('n-yf','all',g=>{$('n-ycards').innerHTML=NP.filter(p=>p.exp<=4&&nmatch(p,g)).slice(0,12).map(ncard).join('')||'<p class="lede">No players yet.</p>'});
+ nchips('n-lf','all',g=>{$('n-lcards').innerHTML=NP.filter(p=>p.exp>=5&&nmatch(p,g)).slice(0,12).map(ncard).join('')||'<p class="lede">No players yet.</p>'});
 
  const n50=NP.filter(p=>Math.round(p.prob*100)>=50).length,NW=['No','One','Two','Three','Four','Five','Six','Seven','Eight','Nine','Ten','Eleven','Twelve'];
  $('n-headline').textContent=`${NW[n50]||n50} NFL player${n50===1?' has':'s have'} a better-than-even shot at a first All-Pro team`;
@@ -995,14 +995,19 @@ function nrender(){
  $('n-f-auc').textContent=pct(N.metrics.top100||0);
  $('n-stamp').textContent=`Scored on the ${N.season} season through week ${N.weeks} · version of ${N.version_label}`;
  $('n-poscards').innerHTML=NG.map(g=>NP.find(p=>p.grp===g)).filter(Boolean).map(p=>ncard(p).replace('<div class="meta">',`<div class="meta"><b style="font-weight:600">${esc(npos(p))}</b> · `)).join('');
- $('n-seg').innerHTML=['all',...NG].map(g=>`<button type="button" data-g="${g}" aria-pressed="${g===nfilt}">${g==='all'?'Everyone':g}</button>`).join('');
+ $('n-seg').innerHTML=nchipHTML(nfilt);
  $('n-seg').querySelectorAll('button').forEach(b=>b.addEventListener('click',()=>{nfilt=b.dataset.g;nshown=40;$('n-seg').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));ntable()}));
  ntable();nreceipts();nrecord();
  if(!ncur)nshow(NP[0],true);
 }
-function nchips(id,cur,cb){const el=$(id);el.innerHTML=['all',...NG].map(g=>`<button type="button" data-g="${g}" aria-pressed="${g===cur}">${g==='all'?'All':g}</button>`).join('');el.querySelectorAll('button').forEach(b=>b.addEventListener('click',()=>{el.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));cb(b.dataset.g)}));cb(cur)}
-function nboard(g){const top=NP.filter(p=>g==='all'||p.grp===g).slice(0,10);$('n-board').innerHTML=top.map((p,i)=>`<div class="brow"><i>${g==='all'?p.rank:i+1}</i><span><button type="button" class="nm" data-nfl="${esc(p.id)}" style="color:inherit">${esc(p.player)}</button></span><em><u style="width:${p.prob*100}%"></u></em><b>${pct(p.prob)}</b></div>`).join('')+`<small>${g==='all'?'':esc(N.pos[g])+'s · '}Chance of a first AP All-Pro team (first or second) in the next three votes, starting with this season's</small>`}
-function nrows(){const t=nq.trim().toLowerCase();return NP.filter(p=>(nfilt==='all'||p.grp===nfilt)&&(!t||p.player.toLowerCase().includes(t)||(p.team||'').toLowerCase().includes(t)))}
+const NOFF=['QB','RB','WR','TE','OL'],NDEF=['DL','LB','DB'];
+const nmatch=(p,g)=>g==='all'||(g==='off'?NOFF.includes(p.grp):g==='def'?NDEF.includes(p.grp):p.grp===g);
+const NLAB={all:'All',off:'Offense',def:'Defense'};
+const NOPTS=['all','off','def',...NG];
+function nchipHTML(cur){return NOPTS.map(g=>`<button type="button" data-g="${g}" aria-pressed="${g===cur}"${g==='def'?' style="margin-right:10px"':''}>${NLAB[g]||g}</button>`).join('')}
+function nchips(id,cur,cb){const el=$(id);el.innerHTML=nchipHTML(cur);el.querySelectorAll('button').forEach(b=>b.addEventListener('click',()=>{el.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));cb(b.dataset.g)}));cb(cur)}
+function nboard(g){const top=NP.filter(p=>nmatch(p,g)).slice(0,10);$('n-board').innerHTML=top.map((p,i)=>`<div class="brow"><i>${g==='all'?p.rank:i+1}</i><span><button type="button" class="nm" data-nfl="${esc(p.id)}" style="color:inherit">${esc(p.player)}</button></span><em><u style="width:${p.prob*100}%"></u></em><b>${pct(p.prob)}</b></div>`).join('')+`<small>${g==='all'?'':g==='off'?'Offense · ':g==='def'?'Defense · ':esc(N.pos[g])+'s · '}Chance of a first AP All-Pro team (first or second) in the next three votes, starting with this season's</small>`}
+function nrows(){const t=nq.trim().toLowerCase();return NP.filter(p=>nmatch(p,nfilt)&&(!t||p.player.toLowerCase().includes(t)||(p.team||'').toLowerCase().includes(t)))}
 function ntable(){
  const r=nrows(),w=x=>x[1]>=1?'strong':x[1]>=.5?'moderate':'slight';
  $('n-tb').innerHTML=r.slice(0,nshown).map(p=>`<tr><td class="n">${p.rank}</td><td><button type="button" class="nm" data-nfl="${esc(p.id)}">${esc(p.player)}</button><div class="rwhy">${nmeta(p)} · #${p.grank} ${esc(p.grp)}</div></td><td><div class="pb"><em><u style="width:${p.prob*100}%"></u></em><span class="n">${p.prob<.01?'<1%':pct(p.prob)}</span></div><div style="margin-top:4px">${tierB(p.prob)}</div>${p.prev!=null&&Math.abs(p.prob-p.prev)>=.02?`<div class="chg">${p.prob>p.prev?'▲':'▼'} ${Math.abs(Math.round((p.prob-p.prev)*100))} pts since end of 2025</div>`:''}</td><td class="rwhy">${(p.drivers.up||[]).slice(0,2).map(x=>'+ '+esc(x[0])).join('<br>')}${(p.drivers.down||[]).slice(0,1).map(x=>'<br>– '+esc(x[0])).join('')}</td></tr>`).join('');

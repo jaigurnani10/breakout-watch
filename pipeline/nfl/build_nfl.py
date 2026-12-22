@@ -31,6 +31,8 @@ NO_TKL = os.environ.get("NFL_NO_TACKLES", "1") == "1"   # tackle counts mostly r
 RANKF = os.environ.get("NFL_RANKFEAT", "1") == "1"      # where he ranks at his position this season
 FAST = os.environ.get("NFL_FAST") == "1"
 ADV = os.environ.get("NFL_ADV") == "1"
+PB = os.environ.get("NFL_PB", "1") == "1"
+PB_THIS = os.environ.get("NFL_PB_THIS", "1") == "1"
 HGB_ITER = int(os.environ.get("NFL_HGB_ITER", "300")); HGB_LEAF = int(os.environ.get("NFL_HGB_LEAF", "40")); LR_C = float(os.environ.get("NFL_C", "0.3"))
 
 # ---------------- players, draft, combine
@@ -248,6 +250,19 @@ df["d_share"] = df.share - df.prev_share
 df["prev_snaps_pg"] = np.where(ok, prev.snaps_pg, np.nan)
 df["cum_seasons_start"] = df.groupby("pfr_id").start_frac.cumsum()
 
+# ---------------- Pro Bowl history (Pro-Football-Reference): earlier selections, and this season's
+# (named in December, before the All-Pro vote in January)
+PBF = os.environ.get("NFL_PROBOWL", os.path.join(os.path.dirname(ALLPRO), "probowl.csv"))
+if PB and os.path.exists(PBF):
+    pb = pd.read_csv(PBF)
+    pbs = pb.groupby("pfr_id").season.apply(sorted).to_dict()
+    df["pb_prior"] = [sum(1 for y in pbs.get(p, []) if y < s) for p, s in zip(df.pfr_id, df.season)]
+    have = set(pb.season)
+    df["pb_this"] = [(1.0 if s in pbs.get(p, []) else 0.0) if s in have else np.nan for p, s in zip(df.pfr_id, df.season)]
+    df.loc[df.season < 2004, "pb_prior"] = np.nan          # history before 2003 not loaded
+else:
+    PB = False
+
 # ---------------- labels
 ap = pd.read_csv(ALLPRO)
 first_ap = ap.groupby("pfr_id").season.min()
@@ -257,7 +272,7 @@ df["y"] = ((df.first_ap >= df.season) & (df.first_ap <= df.season + H - 1)).asty
 
 prodcols = [f"{g}_{c}" for g, cs in PROD.items() for c in cs]
 FEATS = (["age", "exp", "log_pick", "undrafted", "snap_era", "share", "snaps_pg", "games_frac", "start_frac", "prev_share", "d_share",
-          "cum_seasons_start"] + (["pos_top1", "pos_top3", "pos_top10", "pos_rank_log"] if RANKF else []) + [f"z_{c}" for c in ATH] + [f"is_{g}" for g in GROUPS] + prodcols)
+          "cum_seasons_start"] + (["pos_top1", "pos_top3", "pos_top10", "pos_rank_log"] if RANKF else []) + ((["pb_prior"] + (["pb_this"] if PB_THIS else [])) if PB else []) + [f"z_{c}" for c in ATH] + [f"is_{g}" for g in GROUPS] + prodcols)
 df["ap_known"] = (df.season >= FIRST) | (df.rookie >= AP_FIRST)   # every All-Pro team of his career is in the data
 elig = df.not_yet & df.exp.between(1, 11) & (df.snaps >= 150) & (df.season >= START) & df.ap_known
 df.to_pickle(f"{OUT}/all.pkl")
