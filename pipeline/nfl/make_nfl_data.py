@@ -93,6 +93,19 @@ for k, r in now.iterrows():
         prob=round(float(r.p), 3), rank=k + 1, games=int(r.games), share=round(float(r.share), 3), ir=bool(getattr(r, "res_end", 0) == 1),
         prev=None if r.pfr_id not in prev.index else round(float(prev[r.pfr_id]), 3),
         h=H.get(r.pfr_id, []), drivers=reasons(i), baseline=base, stats=stat_line(r)))
+# ---------------- re-draft: players from recent classes who have already made All-Pro (they lead each class)
+apn = ap.groupby("pfr_id").agg(n_ap=("season", "size"), first=("season", "min"), n1=("team", lambda t: int((t == 1).sum())))
+last_row = df.sort_values("season").groupby("pfr_id").tail(1).set_index("pfr_id")
+already = []
+for pid_, r in apn.iterrows():
+    if pid_ not in last_row.index: continue
+    x = last_row.loc[pid_]
+    cls = int(x.rookie) if pd.notna(x.rookie) else None
+    if cls is None or cls < CUR - 5 or cls > CUR: continue
+    already.append(dict(id=pid_, player=x.display_name, grp=x.grp, cls=cls, pick=None if pd.isna(x.pick) else int(x.pick),
+                        n_ap=int(r.n_ap), n1=int(r.n1), first=int(r["first"])))
+already.sort(key=lambda a_: (-a_["n_ap"], -a_["n1"], a_["first"]))
+
 # ---------------- closest past players: same position, same career year (±1), whose three votes are all in
 ZA = pd.DataFrame(sc.transform(imp.transform(lab[FEATS])), columns=FEATS, index=lab.index)
 ZN = pd.DataFrame(sc.transform(imp.transform(now.set_index("index")[FEATS])), columns=FEATS, index=now["index"])
@@ -263,7 +276,7 @@ out = dict(season=CUR, weeks=m.get("weeks"), version_label=meta.get("version_lab
            receipts=dict(past=past, next=dict(season=CUR, locked=LOCK, status="graded" if graded else "pending", calls=calls, graded=graded,
                          n_locked=len(L["players"]), odds_lock=None if not LO else dict(file=LO["locked"], as_of=LO["as_of"], players=LO["players"]))),
            odds=odds_info, past=past_pred, past_summary=past_summary, pos=POS,
-           window=dict(off=OFF, start=CUR + OFF, end=CUR + OFF + 2), weekly=weekly, lock_date=L.get("lock_date") or (LOCK[4:] if LOCK and LOCK[4:8].isdigit() else None))
+           already=already, window=dict(off=OFF, start=CUR + OFF, end=CUR + OFF + 2), weekly=weekly, lock_date=L.get("lock_date") or (LOCK[4:] if LOCK and LOCK[4:8].isdigit() else None))
 def clean(x):
     if isinstance(x, dict): return {k: clean(v) for k, v in x.items()}
     if isinstance(x, list): return [clean(v) for v in x]

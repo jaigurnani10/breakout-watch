@@ -3,7 +3,17 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Breakout Watch</title>
+<title>Breakout Watch: which young NBA and NFL players become stars</title>
+<meta name="description" content="Every young NBA and NFL player scored on his chance of becoming a star, with every prediction locked and graded. Built by Jai.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Breakout Watch">
+<meta property="og:title" content="Breakout Watch: which young NBA and NFL players become stars">
+<meta property="og:description" content="Every young NBA and NFL player scored on his chance of becoming a star, with every prediction locked and graded.">
+<meta property="og:url" content="https://jaigurnani10.github.io/breakout-watch/">
+<meta property="og:image" content="https://jaigurnani10.github.io/breakout-watch/og.png">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Breakout Watch: NBA and NFL star predictions">
+<meta name="twitter:card" content="summary_large_image">
 <meta name="claude:search" content="An NBA analytics site with separate pages for young players poised for a breakout (including an early read on this season's rookies) and late bloomers, a Called it early spotlight of stars it ranked near the top years before their first All-Star season, a compare page that overlays up to three current players or past stars at the same career stage, a risers-and-fallers page, a re-draft page that re-orders each draft class by star chance next to actual draft position on one hexagon chart, a player lookup that shows each player's closest past-star comparisons on a hexagon chart, and that ranks every player who is not yet a star by his chance of making an All-Star or All-NBA team in the next four seasons. It shows the top candidates as a bar chart, a late-bloomer watch list, a searchable full ranking with the reasons behind each score, where the model disagrees with the draft, and its historical track record. Similar to a draft big board or a prospect projection model.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
@@ -78,6 +88,18 @@ button,input,select{font:inherit}
 .sport a[aria-current=true]{background:#fff;color:var(--orange);opacity:1}
 .topbar nav[hidden]{display:none!important}
 .irtag{font:600 10px/1 inherit;letter-spacing:.04em;text-transform:uppercase;color:#b3261e;border:1px solid currentColor;border-radius:4px;padding:2px 4px;margin-left:6px;vertical-align:2px}.mvgrid{display:grid;grid-template-columns:1fr 1fr;gap:28px}@media(max-width:700px){.mvgrid{grid-template-columns:1fr}}.comps{margin-top:22px}.comps h4{margin:0 0 4px;font-size:16px}.comps .rk .pst{font:600 15px Barlow,sans-serif}
+.brand{color:inherit;text-decoration:none}
+.lgrid{display:grid;grid-template-columns:1fr 1fr;gap:22px}@media(max-width:820px){.lgrid{grid-template-columns:1fr}}
+.lcard{border:1px solid var(--line);border-radius:14px;padding:20px 22px;border-top:6px solid #d9541e}.lcard.lnfl{border-top-color:#2f7d32}
+.lh{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}.lh a{font-weight:600;color:var(--blue)}
+.lsp{font:700 15px "Barlow Condensed",sans-serif;letter-spacing:.08em;background:var(--soft);border-radius:6px;padding:3px 8px}
+.lcard h2{font-size:26px;margin:6px 0 4px}.lrec{margin:14px 0 0;font-weight:600}
+.lhow{display:grid;grid-template-columns:repeat(3,1fr);gap:22px;margin-top:30px}@media(max-width:820px){.lhow{grid-template-columns:1fr}}.lhow h3{margin:0 0 4px;font-size:18px}.lhow p{margin:0;color:var(--mute);font-size:15px}
+.trow{display:grid;grid-template-columns:3.2em minmax(0,1fr) 7em;gap:10px;align-items:center;padding:9px 4px;border-bottom:1px solid var(--line);cursor:pointer;background:none;border-left:0;border-right:0;border-top:0;width:100%;text-align:left;color:inherit;font:inherit}
+.trow:hover,.trow[aria-pressed=true]{background:var(--soft)}.trow b{font:700 20px "Barlow Condensed",sans-serif}.trow small{color:var(--mute)}.trow .te{text-align:right;font:700 20px "Barlow Condensed",sans-serif}
+.wbtn{font:600 14px Barlow,sans-serif;border:1px solid var(--line);background:none;color:inherit;border-radius:999px;padding:6px 12px;cursor:pointer}.wbtn[aria-pressed=true]{background:#f2b705;border-color:#f2b705;color:#17120f}
+.wx{border:0;background:none;color:var(--mute);cursor:pointer;font-size:18px;padding:4px 8px}
+body.landing .mbtn{display:none}body.landing #foot-nba,body.landing #foot-nfl{display:none}.lhero p{max-width:760px;font-size:19px}
 .otag:hover{background:var(--orange);color:var(--card,#fff)}#n-oddsm{border-radius:8px;scroll-margin:80px}#n-oddsm.flash{animation:oflash 1.8s ease-out}@keyframes oflash{0%,30%{background:var(--soft);box-shadow:0 0 0 8px var(--soft)}100%{background:transparent;box-shadow:0 0 0 8px transparent}}.otag{text-decoration:none;cursor:pointer;font:600 10px/1 inherit;letter-spacing:.04em;text-transform:uppercase;color:var(--orange);border:1px solid currentColor;border-radius:4px;padding:2px 4px;margin-left:6px;vertical-align:2px}.oddsl b{font-weight:600}.oddsl .mute{color:var(--mute)}.oddsbox{margin:10px 0;padding:10px 12px;border-radius:8px;background:var(--soft);font-size:14px;line-height:1.45}
 body.nfl{--hero:light-dark(#2f7d32,#1c4d21);--orange:light-dark(#7b3f1d,#d99a6a);--blue:light-dark(#1f6b2a,#86d391);--good:light-dark(#1f6b2a,#86d391);--soft:light-dark(#eef3ec,#172019);--line:light-dark(#d9e3d6,#283328);--bg:light-dark(#ffffff,#0f1410);--mute:light-dark(#5d6659,#a3ad9f);--warn:light-dark(#9b3412,#ff9b72)}
 body.nfl .t2{background:light-dark(#efdfca,#4a2c16);color:light-dark(#5b2e14,#f3cfa9)}
@@ -93,16 +115,75 @@ body.nfl .sport a[aria-current=true]{color:var(--hero)}
 .view[hidden]{display:none}
 .vhead{padding-top:clamp(24px,4vw,48px)}
 </style>
-<div class="topbar"><div class="in"><b>Breakout Watch</b><div class="sport" role="group" aria-label="Sport"><a href="#home" id="sp-nba">NBA</a><a href="#nfl" id="sp-nfl">NFL</a></div><button type="button" class="mbtn" id="mbtn" aria-expanded="false" aria-controls="pages">Menu</button><nav aria-label="Pages" id="pages">
+<div class="topbar"><div class="in"><a href="#start" class="brand"><b>Breakout Watch</b></a><div class="sport" role="group" aria-label="Sport"><a href="#home" id="sp-nba">NBA</a><a href="#nfl" id="sp-nfl">NFL</a></div><button type="button" class="mbtn" id="mbtn" aria-expanded="false" aria-controls="pages">Menu</button><nav aria-label="Pages" id="pages">
 <div class="ng"><span class="gl">Players</span><a href="#home">Overview</a><a href="#young">Young breakouts</a><a href="#late">Late bloomers</a><a href="#risers">Risers &amp; fallers</a><a href="#rank">Full ranking</a><a href="#draft">Re-draft</a></div>
-<div class="ng"><span class="gl">Tools</span><a href="#lookup">Player lookup</a><a href="#compare">Compare</a></div>
+<div class="ng"><span class="gl">Tools</span><a href="#lookup">Player lookup</a><a href="#compare">Compare</a><a href="#teams">Teams</a><a href="#watch">Watchlist</a></div>
 <div class="ng"><span class="gl">About</span><a href="#record">Track record</a><a href="#receipts">Receipts</a><a href="#methods">Methods</a></div>
 </nav><nav aria-label="NFL pages" id="pages-nfl" hidden>
-<div class="ng"><span class="gl">Players</span><a href="#nfl">Overview</a><a href="#nfl/young">Young breakouts</a><a href="#nfl/late">Late bloomers</a><a href="#nfl/rank">Full ranking</a></div>
-<div class="ng"><span class="gl">Tools</span><a href="#nfl/lookup">Player lookup</a></div>
+<div class="ng"><span class="gl">Players</span><a href="#nfl">Overview</a><a href="#nfl/young">Young breakouts</a><a href="#nfl/late">Late bloomers</a><a href="#nfl/rank">Full ranking</a><a href="#nfl/draft">Re-draft</a></div>
+<div class="ng"><span class="gl">Tools</span><a href="#nfl/lookup">Player lookup</a><a href="#nfl/teams">Teams</a><a href="#nfl/watch">Watchlist</a></div>
 <div class="ng"><span class="gl">About</span><a href="#nfl/receipts">Receipts</a><a href="#nfl/record">Track record &amp; methods</a></div>
 </nav></div></div>
-<div class="view" data-v="home">
+<div class="view" data-v="start" hidden>
+<header class="band hero lhero"><div class="wrap">
+ <h1>Which young players become stars?</h1>
+ <p>Two models, one for the NBA and one for the NFL, score every young player on his chance of becoming a star, using only what was known at the time. Every prediction is locked before the votes and graded after, misses included.</p>
+</div></header>
+<section class="band"><div class="wrap">
+ <div class="lgrid">
+  <article class="lcard"><div class="lh"><span class="lsp">NBA</span><a href="#home">Open NBA →</a></div><h2 id="l-nba-h"></h2><p class="note" id="l-nba-d"></p><div id="l-nba-b"></div><p class="lrec" id="l-nba-r"></p></article>
+  <article class="lcard lnfl"><div class="lh"><span class="lsp">NFL</span><a href="#nfl">Open NFL →</a></div><h2 id="l-nfl-h"></h2><p class="note" id="l-nfl-d"></p><div id="l-nfl-b"></div><p class="lrec" id="l-nfl-r"></p></article>
+ </div>
+ <div class="lhow">
+  <div><h3>Only what was known then</h3><p>Every past score comes from a model that never saw the seasons after it, so the track record can't peek at the answers.</p></div>
+  <div><h3>Locked, then graded</h3><p>Before each All-Star and All-Pro reveal, the list is archived. Receipts grade it afterward, misses included.</p></div>
+  <div><h3>Built by Jai</h3><p>Free public stats, open code, updated every Tuesday. Methods and limits are on each sport's track-record page.</p></div>
+ </div>
+</div></section>
+<footer class="lfoot" id="foot-start"><div class="wrap"><p class="note">Stats from Basketball-Reference (via the public bball-reference-datasets collection), nflverse and Pro-Football-Reference. Updated every Tuesday. Past predictions are archived and never edited. Built by Jai.</p></div></footer>
+</div>
+<div class="view" data-v="teams" hidden>
+<section class="band"><div class="wrap">
+ <h2>Future stars by team</h2>
+ <p class="lede">Each team's players added up: "expected stars" is the sum of their chances (four players at 25% each make one expected star). Tap a team to see its players.</p>
+ <div class="rc" id="t-list"></div>
+ <h3 id="t-h" style="margin-top:34px"></h3><div class="rc" id="t-players"></div>
+ <p class="note" id="t-note"></p>
+</div></section>
+</div>
+<div class="view" data-v="watch" hidden>
+<section class="band"><div class="wrap">
+ <h2>Your NBA watchlist</h2>
+ <p class="lede">Players you star are saved on this device only. No account.</p>
+ <div class="rc" id="w-list"></div>
+</div></section>
+</div>
+<div class="view" data-v="nfl-teams" hidden>
+<section class="band"><div class="wrap">
+ <h2>Future All-Pros by team</h2>
+ <p class="lede">Each team's players added up: "expected All-Pros" is the sum of their chances (four players at 25% each make one). Award odds are included where they apply. Tap a team to see its players.</p>
+ <div class="rc" id="nt-list"></div>
+ <h3 id="nt-h" style="margin-top:34px"></h3><div class="rc" id="nt-players"></div>
+</div></section>
+</div>
+<div class="view" data-v="nfl-watch" hidden>
+<section class="band"><div class="wrap">
+ <h2>Your NFL watchlist</h2>
+ <p class="lede">Players you star are saved on this device only. No account.</p>
+ <div class="rc" id="nw-list"></div>
+</div></section>
+</div>
+<div class="view" data-v="nfl-draft" hidden>
+<section class="band"><div class="wrap">
+ <h2>The model's NFL re-draft</h2>
+ <p class="lede">Pick a draft class. Players who have already made All-Pro go first (most selections first); everyone else is ordered by his chance of a first All-Pro team. The gap compares the re-draft spot with where he was actually picked.</p>
+ <div class="pchips" id="nd-class"></div>
+ <div class="call" id="nd-call"></div>
+ <div class="rc" id="nd-list"></div>
+ <p class="note">Undrafted players count as pick 263 for the gap. Kickers, punters and long snappers aren't scored.</p>
+</div></section>
+</div>
+<div class="view" data-v="home" hidden>
 <header class="band hero">
  <div class="wrap">
   <div class="hgrid">
@@ -858,8 +939,9 @@ function showPlayer(p){
  const ns=p.nonstar?`<h3 style="font-size:22px;margin-top:22px">Closest player who didn't become a star</h3><div class="comps"><button type="button" class="comp" data-i="ns" aria-pressed="false"><b>${esc(p.nonstar.player)}</b><span>${p.nonstar.sim}% match</span><small>${sy(p.nonstar.season)}, age ${p.nonstar.age} · never an All-Star or All-NBA pick · played through ${p.nonstar.last-1}–${String(p.nonstar.last).slice(2)}</small></button></div>`:'';
  const comps=p.comps.map((c,i)=>`<button type="button" class="comp" data-i="${i}" aria-pressed="${i===0}"><b>${esc(c.player)}</b><span>${c.sim}% match</span><small>${sy(c.season)}, age ${c.age} · ${c.already?'already a star by then':c.star_year?`first star season in year ${c.star_year}`:''} · ${c.allstar} All-Star, ${c.allnba} All-NBA</small></button>`).join('');
  $('pcard').innerHTML=`<h3>${esc(p.player)}</h3><div class="meta">${esc(p.team)} · ${esc(p.pos)} · age ${p.age} · ${stageTxt(p)}${p.pick?` · pick ${p.pick}`:' · undrafted'}${p.rank?` · ranked #${p.rank}`:' · early read'}</div><div class="p">${pct(p.prob)} ${tierB(p.prob)}</div>${base(p)}${p.prob_prev!=null&&p.chg?`<div class="meta">${p.chg>0?'up':'down'} from ${pct(p.prob_prev)} on 2025–26 alone, after ${p.g27} games this season</div>`:''}${p.note?`<div class="meta">${esc(p.note)}</div>`:''}<div class="meta">chance of an All-Star or All-NBA selection within the next four seasons</div>${drivers(p)}${p.strengths.length||p.concern.length?`<div class="dh">Stats that stand out${p.rookie?' (2026–27 so far)':` (his ${ord(p.exp)} season, 2025–26)`}</div><ul class="why">${why(p)}</ul>`:''}<button type="button" class="presets-btn" id="tocmp" style="min-height:40px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer;margin-top:14px">Compare with others</button><h3 style="font-size:22px;margin-top:22px">Most similar past stars</h3><div class="comps">${comps||'<p class="note">Not enough minutes or shot data for a fair comparison.</p>'}</div>${ns}`;
- {const pe=$('pcard').querySelector('.p');if(pe){const anchor=pe.parentNode.querySelector('.why')?pe.parentNode.querySelector('.dh'):null;const html=`<div class="acts"><button type="button" id="dlcard">Download share image</button><button type="button" id="cplink">Copy link to this player</button></div>`+histSvg(p);(anchor||pe).insertAdjacentHTML(anchor?'beforebegin':'afterend',html)}
+ {const pe=$('pcard').querySelector('.p');if(pe){const anchor=pe.parentNode.querySelector('.why')?pe.parentNode.querySelector('.dh'):null;const html=`<div class="acts"><button type="button" class="wbtn" id="wbtn" aria-pressed="${W.has('nba',p.pid)}">${W.has('nba',p.pid)?'★ On your watchlist':'☆ Add to watchlist'}</button><button type="button" id="dlcard">Download share image</button><button type="button" id="cplink">Copy link to this player</button></div>`+histSvg(p);(anchor||pe).insertAdjacentHTML(anchor?'beforebegin':'afterend',html)}
  $('dlcard').addEventListener('click',e=>downloadCard(p,e.target));
+ $('wbtn').addEventListener('click',e=>{const on=W.toggle('nba',p.pid);e.target.setAttribute('aria-pressed',on);e.target.textContent=on?'★ On your watchlist':'☆ Add to watchlist'});
  $('cplink').addEventListener('click',e=>{const u=plink(p);const done=()=>{e.target.textContent='Link copied'; setTimeout(()=>e.target.textContent='Copy link to this player',1800)};try{navigator.clipboard.writeText(u).then(done,()=>{prompt('Copy this link',u)})}catch(_){prompt('Copy this link',u)}});
  if(window.__ready&&(location.hash.startsWith('#p/')||location.hash==='#lookup')){try{history.replaceState(null,'','#p/'+(p.pid||p.key))}catch(_){}}}
  $('pcard').querySelectorAll('.comp').forEach(b=>b.addEventListener('click',()=>{ci=b.dataset.i==='ns'?'ns':+b.dataset.i;$('pcard').querySelectorAll('.comp').forEach(x=>x.setAttribute('aria-pressed',x===b));drawHex()}));
@@ -974,9 +1056,82 @@ function initCompare(){
  $('presets').querySelectorAll('button').forEach(b=>b.addEventListener('click',()=>{const names=pre[+b.dataset.p][1];const first=by(names[0]);const ref=stageOf(first)||1;SCALEMAN=false;const l=names.map(n=>n.startsWith('s:')?((st=>st?starObj(st,ref):null)((D.stars||[]).find(x=>x.player===n.slice(2)))):by(n));CS=[l[0]||null,l[1]||null,l[2]||null];slotsUI();drawCompare()}));
  CS=[by('Cooper Flagg')||null,by('Dylan Harper')||null,null];slotsUI();drawCompare();
 }
-const VIEWS=['home','young','late','risers','lookup','compare','rank','draft','record','receipts','methods'];
-function route(){const hh=location.hash.slice(1);const isN=hh==='nfl'||hh.startsWith('nfl/');$('pages').hidden=isN;$('pages-nfl').hidden=!isN;$('foot-nba').hidden=isN;$('foot-nfl').hidden=!isN;document.body.classList.toggle('nfl',isN);$('sp-nba').setAttribute('aria-current',!isN);$('sp-nfl').setAttribute('aria-current',isN);$('mbtn').setAttribute('aria-controls',isN?'pages-nfl':'pages');if(isN){setTimeout(()=>nflRoute(hh));return}routeNBA(hh)}
-function routeNBA(hh){let v=VIEWS.includes(hh)?hh:'home';if(hh.startsWith('p/')){const id=decodeURIComponent(hh.slice(2));const pp=ALL.find(x=>x.pid===id||x.key===id);if(pp){if(cur!==pp)showPlayer(pp);$('ls').value=pp.player}v='lookup'}document.querySelectorAll('.view').forEach(x=>x.hidden=x.dataset.v!==v);document.querySelectorAll('#pages a').forEach(a=>a.setAttribute('aria-current',a.getAttribute('href')==='#'+v?'page':'false'));window.scrollTo(0,0);try{document.querySelector('#pages a[aria-current=page]').scrollIntoView({inline:'center',block:'nearest'})}catch(e){}}
+const VIEWS=['home','young','late','risers','lookup','compare','teams','watch','rank','draft','record','receipts','methods'];
+// ===================== watchlist (saved on this device) =====================
+const W=(()=>{let mem={nba:[],nfl:[]};
+ try{const v=JSON.parse(localStorage.getItem('bw-watch')||'null');if(v&&Array.isArray(v.nba)&&Array.isArray(v.nfl))mem=v}catch(e){}
+ const save=()=>{try{localStorage.setItem('bw-watch',JSON.stringify(mem))}catch(e){}};
+ return{has:(s,id)=>mem[s].includes(id),list:s=>mem[s].slice(),toggle(s,id){const i=mem[s].indexOf(id);if(i>=0)mem[s].splice(i,1);else mem[s].push(id);save();return i<0},remove(s,id){mem[s]=mem[s].filter(x=>x!==id);save()}}})();
+const chgTxt=(d,lab)=>d==null||Math.abs(d)<.01?'':` · <span style="color:var(${d>0?'--good':'--warn'})">${d>0?'▲':'▼'} ${Math.abs(Math.round(d*100))} pts ${lab}</span>`;
+function wlist(){const ids=W.list('nba'),ps=ids.map(id=>ALL.find(p=>p.pid===id)).filter(Boolean);
+ $('w-list').innerHTML=ps.length?ps.sort((a,b)=>b.prob-a.prob).map(p=>`<div class="rr rr2"><div><b><a href="#p/${encodeURIComponent(p.pid)}">${esc(p.player)}</a></b><small>${esc(p.team)}${p.rank?' · ranked #'+p.rank:' · rookie, early read'}${chgTxt(p.prob_prev!=null?p.prob-p.prob_prev:null,'since the last version')}</small></div><div class="rk">${pct(p.prob)}<button type="button" class="wx" data-x="${esc(p.pid)}" aria-label="Remove ${esc(p.player)}">×</button></div></div>`).join('')
+  :'<p class="lede">Nothing here yet. Open a player in <a href="#lookup">Player lookup</a> and tap "Add to watchlist".</p>'+(ids.length?'<p class="note">Some saved players are no longer on the list, most likely because they became stars.</p>':'');
+ $('w-list').querySelectorAll('.wx').forEach(b=>b.addEventListener('click',()=>{W.remove('nba',b.dataset.x);wlist()}))}
+function nwlist(){const ids=W.list('nfl'),ps=ids.map(id=>NP.find(p=>p.id===id)).filter(Boolean);
+ $('nw-list').innerHTML=ps.length?ps.sort((a,b)=>b.prob-a.prob).map(p=>`<div class="rr rr2"><div><b><a href="#nfl/p/${encodeURIComponent(p.id)}">${esc(p.player)}</a></b>${ntag(p)}${nir(p)}<small>${esc(p.team)} · ${esc(p.pos||p.grp)} · ranked #${p.rank}${chgTxt(p.wk,'since last week')}</small></div><div class="rk">${pct(p.prob)}<button type="button" class="wx" data-x="${esc(p.id)}" aria-label="Remove ${esc(p.player)}">×</button></div></div>`).join('')
+  :'<p class="lede">Nothing here yet. Open a player in <a href="#nfl/lookup">Player lookup</a> and tap "Add to watchlist".</p>'+(ids.length?'<p class="note">Some saved players are no longer on the list, most likely because they made All-Pro.</p>':'');
+ $('nw-list').querySelectorAll('.wx').forEach(b=>b.addEventListener('click',()=>{W.remove('nfl',b.dataset.x);nwlist()}))}
+
+// ===================== teams =====================
+function teamTable(listEl,headEl,playersEl,players,link,label,pickFirst){
+ const by={};players.forEach(p=>{if(!p.team||/^\d?TM$/.test(p.team))return;(by[p.team]=by[p.team]||[]).push(p)});
+ const rows=Object.entries(by).map(([t,ps])=>({t,ps:ps.sort((a,b)=>b.prob-a.prob),e:ps.reduce((s,p)=>s+p.prob,0)})).sort((a,b)=>b.e-a.e);
+ listEl.innerHTML=rows.map((r,i)=>`<button type="button" class="trow" data-t="${esc(r.t)}"><b>${i+1}</b><span><b style="font-size:18px">${esc(r.t)}</b> <small>· best: ${esc(r.ps[0].player)} ${pct(r.ps[0].prob)} · ${r.ps.filter(p=>p.prob>=.5).length} at 50%+</small></span><span class="te">${r.e.toFixed(1)}</span></button>`).join('')+`<small>Number on the right: expected ${label}.</small>`;
+ const show=t=>{const r=rows.find(x=>x.t===t);if(!r)return;listEl.querySelectorAll('.trow').forEach(b=>b.setAttribute('aria-pressed',b.dataset.t===t));
+  headEl.textContent=`${t}: ${r.e.toFixed(1)} expected ${label} from ${r.ps.length} players`;
+  playersEl.innerHTML=r.ps.slice(0,25).map(p=>`<div class="rr rr2"><div><b><a href="${link(p)}">${esc(p.player)}</a></b><small>${esc(p.pos||p.grp||'')}${p.exp?' · '+ord(p.exp)+' season':''}${p.rank?' · #'+p.rank+' overall':''}</small></div><div class="rk">${pct(p.prob)}</div></div>`).join('')};
+ listEl.querySelectorAll('.trow').forEach(b=>b.addEventListener('click',()=>{show(b.dataset.t);headEl.scrollIntoView({behavior:'smooth',block:'start'})}));
+ if(rows.length)show(pickFirst&&by[pickFirst]?pickFirst:rows[0].t);
+}
+function tteams(){teamTable($('t-list'),$('t-h'),$('t-players'),ALL,p=>'#p/'+encodeURIComponent(p.pid),'stars');
+ const n2=ALL.filter(p=>/^\d?TM$/.test(p.team||'')).length;$('t-note').textContent=n2?`${n2} players who changed teams this season are listed by their last team when the data shows one, and left out otherwise.`:''}
+function nteams(){teamTable($('nt-list'),$('nt-h'),$('nt-players'),NP,p=>'#nfl/p/'+encodeURIComponent(p.id),'All-Pros')}
+
+// ===================== NFL re-draft =====================
+let ndy=null;
+function ndraft(){
+ const cls=p=>N.season-p.exp+1,years=[N.season,N.season-1,N.season-2,N.season-3,N.season-4];
+ if(ndy==null)ndy=N.season-1;
+ const lab=y=>y===N.season?`${y} (rookies)`:String(y);
+ $('nd-class').innerHTML=years.map(y=>`<button type="button" data-y="${y}" aria-pressed="${y===ndy}">${lab(y)}</button>`).join('');
+ $('nd-class').querySelectorAll('button').forEach(b=>b.addEventListener('click',()=>{ndy=+b.dataset.y;ndraft()}));
+ const st=(N.already||[]).filter(a=>a.cls===ndy).map(a=>({...a,star:true}));
+ const rest=NP.filter(p=>cls(p)===ndy).sort((a,b)=>b.prob-a.prob);
+ const all=[...st,...rest].map((p,i)=>({p,rd:i+1,gap:(p.pick||263)-(i+1)}));
+ const live=all.filter(x=>!x.p.star&&x.rd<=64);
+ const up=live.filter(x=>x.p.pick).sort((a,b)=>b.gap-a.gap)[0],ud=live.find(x=>!x.p.pick),dn=all.filter(x=>!x.p.star&&x.p.pick&&x.p.pick<=32).sort((a,b)=>a.gap-b.gap)[0];
+ $('nd-call').innerHTML=[
+  up&&up.gap>0?`<div><small>Biggest riser (top 64)</small><b>${esc(up.p.player)}</b><small>Picked #${up.p.pick}, re-drafted #${up.rd} (<span class="gap u">▲ ${up.gap}</span>)</small></div>`:'',
+  dn&&dn.gap<0?`<div><small>Biggest faller (first-round picks)</small><b>${esc(dn.p.player)}</b><small>Picked #${dn.p.pick}, re-drafted #${dn.rd} (<span class="gap d">▼ ${-dn.gap}</span>)</small></div>`:'',
+  ud?`<div><small>Best undrafted player</small><b>${esc(ud.p.player)}</b><small>Undrafted, re-drafted #${ud.rd}</small></div>`:''].join('');
+ $('nd-list').innerHTML=all.slice(0,64).map(x=>{const p=x.p,g=x.gap;
+  const right=p.star?`<span class="pst ok">✓ All-Pro${p.n_ap>1?' ×'+p.n_ap:''}</span>`:pct(p.prob);
+  const nm=p.star?esc(p.player):`<a href="#nfl/p/${encodeURIComponent(p.id)}">${esc(p.player)}</a>`;
+  return `<div class="rr rr2"><div><b>#${x.rd} ${nm}</b><small>${esc(N.pos[p.grp]||p.grp)} · ${p.pick?'picked #'+p.pick:'undrafted'}${g?` · <span class="gap ${g>0?'u':'d'}">${g>0?'▲':'▼'} ${Math.abs(g)}</span>`:''}</small></div><div class="rk">${right}</div></div>`}).join('')+(all.length>64?`<small>Top 64 of ${all.length} players from the ${ndy} class.</small>`:'');
+}
+
+// ===================== landing =====================
+function routeStart(){
+ document.body.classList.add('landing');document.body.classList.remove('nfl');
+ $('pages').hidden=true;$('pages-nfl').hidden=true;$('foot-nba').hidden=false;$('foot-nfl').hidden=true;
+ $('sp-nba').setAttribute('aria-current',false);$('sp-nfl').setAttribute('aria-current',false);
+ document.querySelectorAll('.view').forEach(x=>x.hidden=x.dataset.v!=='start');window.scrollTo(0,0);
+ safe(lnba);setTimeout(()=>nload().then(()=>safe(lnfl)).catch(()=>{}));
+}
+const lboard=(ps,link)=>ps.slice(0,5).map((p,i)=>`<div class="brow"><i>${i+1}</i><span><a href="${link(p)}" style="color:inherit">${esc(p.player)}</a></span><em><u style="width:${p.prob*100}%"></u></em><b>${pct(p.prob)}</b></div>`).join('');
+function lnba(){if(!D)return;const n=P.filter(p=>Math.round(p.prob*100)>=50).length,top=[...P].sort((a,b)=>b.prob-a.prob);
+ $('l-nba-h').textContent=`${n} player${n===1?' has':'s have'} a better-than-even shot at a first All-Star or All-NBA team`;
+ $('l-nba-d').textContent=`Seasons 1–12, chance of a first selection within four seasons. ${D.data_through_label?'Stats through '+D.data_through_label+'.':''}`;
+ $('l-nba-b').innerHTML=lboard(top,p=>'#p/'+encodeURIComponent(p.pid));
+ const m=D.metrics||{};$('l-nba-r').textContent=m.top30_recall?`In seasons it never saw, ${pct(m.top30_recall)} of future stars were already in its top 30.`:''}
+function lnfl(){const n=NP.filter(p=>Math.round(p.prob*100)>=50).length;
+ $('l-nfl-h').textContent=`${n} player${n===1?' has':'s have'} a better-than-even shot at a first All-Pro team`;
+ $('l-nfl-d').textContent=`Seasons 1–11, chance of a first AP All-Pro team in ${nwin()}. ${N.season} season through week ${N.weeks}.`;
+ $('l-nfl-b').innerHTML=lboard(NP,p=>'#nfl/p/'+encodeURIComponent(p.id));
+ const S=N.past_summary;$('l-nfl-r').textContent=S?`${S.top10} of ${S.top10_n} of its past top-10 picks (${S.first}–${S.last_closed}) became All-Pros.`:''}
+
+function route(){const hh=location.hash.slice(1);if(hh===''||hh==='start'){routeStart();return}document.body.classList.remove('landing');const isN=hh==='nfl'||hh.startsWith('nfl/');$('pages').hidden=isN;$('pages-nfl').hidden=!isN;$('foot-nba').hidden=isN;$('foot-nfl').hidden=!isN;document.body.classList.toggle('nfl',isN);$('sp-nba').setAttribute('aria-current',!isN);$('sp-nfl').setAttribute('aria-current',isN);$('mbtn').setAttribute('aria-controls',isN?'pages-nfl':'pages');if(isN){setTimeout(()=>nflRoute(hh));return}routeNBA(hh)}
+function routeNBA(hh){let v=VIEWS.includes(hh)?hh:'home';if(hh.startsWith('p/')){const id=decodeURIComponent(hh.slice(2));const pp=ALL.find(x=>x.pid===id||x.key===id);if(pp){if(cur!==pp)showPlayer(pp);$('ls').value=pp.player}v='lookup'}document.querySelectorAll('.view').forEach(x=>x.hidden=x.dataset.v!==v);if(v==='watch')safe(wlist);if(v==='teams')safe(tteams);document.querySelectorAll('#pages a').forEach(a=>a.setAttribute('aria-current',a.getAttribute('href')==='#'+v?'page':'false'));window.scrollTo(0,0);try{document.querySelector('#pages a[aria-current=page]').scrollIntoView({inline:'center',block:'nearest'})}catch(e){}}
 addEventListener('hashchange',()=>{$('pages').classList.remove('open');$('pages-nfl').classList.remove('open');$('mbtn').setAttribute('aria-expanded','false');route()});route();
 $('mbtn').addEventListener('click',()=>{const o=$($('pages-nfl').hidden?'pages':'pages-nfl').classList.toggle('open');$('mbtn').setAttribute('aria-expanded',o)});
 $('q').addEventListener('input',e=>{q=e.target.value;shown=40;table()});
@@ -985,11 +1140,12 @@ $('more').addEventListener('click',()=>{shown+=60;table()});
 addEventListener('claude:export',e=>e.detail.setRows('#list',rows().map(p=>({Rank:p.rank,Player:p.player,Team:p.team,'Star chance':pct(p.prob),Why:[...p.strengths,...p.concern].join('; ')}))));
 // each section draws on its own: if one breaks, it logs an error (which the site check catches) and the rest still show
 function safe(fn){try{fn()}catch(e){console.error('section failed: '+(fn.name||'part'),e)}}
-fetch('data.json').then(r=>r.json()).then(d=>{D=d;P=d.players;P.forEach(p=>p.key='p'+p.rank);(d.rookies||[]).forEach((p,i)=>{p.key='r'+i;p.rank=null});ALL=[...(d.rookies||[]),...P];[hero,young,risers,spot,late,table,draft,record,tests,calib,receipts,labels,()=>showPlayer(P[0]),initCompare].forEach(safe);route();window.__ready=true}).catch(e=>{console.error('NBA load failed',e);$('board').innerHTML='<small>Couldn\'t load the rankings. Reload to try again.</small>'});
+fetch('data.json').then(r=>r.json()).then(d=>{D=d;P=d.players;P.forEach(p=>p.key='p'+p.rank);(d.rookies||[]).forEach((p,i)=>{p.key='r'+i;p.rank=null});ALL=[...(d.rookies||[]),...P];[hero,young,risers,spot,late,table,draft,record,tests,calib,receipts,labels,()=>showPlayer(P[0]),initCompare].forEach(safe);route();if(document.body.classList.contains('landing'))safe(lnba);window.__ready=true}).catch(e=>{console.error('NBA load failed',e);$('board').innerHTML='<small>Couldn\'t load the rankings. Reload to try again.</small>'});
+
 
 // ===================== NFL =====================
 let N=null,NP=[],nfilt='all',nq='',nshown=40,ncur=null,nhi=-1;
-const NVIEWS=['nfl','nfl-young','nfl-late','nfl-rank','nfl-lookup','nfl-receipts','nfl-record'];
+const NVIEWS=['nfl','nfl-young','nfl-late','nfl-rank','nfl-draft','nfl-lookup','nfl-teams','nfl-watch','nfl-receipts','nfl-record'];
 const NG=['QB','RB','WR','TE','OL','DL','LB','DB'];
 function nload(){if(N)return Promise.resolve(N);return fetch('nfl.json').then(r=>r.json()).then(d=>{N=d;NP=d.players;nrender();return d}).catch(e=>{console.error('NFL load failed',e);$('n-board').innerHTML='<small>Couldn\'t load the NFL rankings. Reload to try again.</small>';throw e})}
 const nstage=p=>`${ord(p.exp)} season`;
@@ -1089,8 +1245,9 @@ function nshow(p,quiet){
  const pm=p.odds?p.model:p.prob,chg=p.prev!=null?`<div class="meta">${p.odds?'Stats model is ':''}${Math.abs(pm-p.prev)<.01?'about the same as':pm>p.prev?'up from':'down from'} ${pct(p.prev)} after the ${N.season-1} season (that score covered the ${N.season-1}–${String(N.season+1).slice(2)} votes)</div>`:'';
  const oexp=p.odds?`<div class="oddsbox"><b>Award race included.</b> The stats model alone says ${pct(p.model)}. Betting markets put his chance to win ${esc(p.odds.awards.map(a=>(NAW[a[0]]||a[0])+" at "+pct(a[1])).join(" and "))} (as of ${new Date(p.odds.as_of+'T12:00').toLocaleDateString('en-US',{month:'short',day:'numeric'})}), and since 2003 the winners of the MVP, Offensive and Defensive Player of the Year awards were named All-Pro the same season 69 of 70 times. Combining the two gives ${pct(p.prob)}.</div>`:'';
  const stats=(p.stats||[]).map(s=>`<div><b>${s[1]==null?'—':esc(String(s[1]))}</b><small>${esc(s[0])}</small></div>`).join('');
- $('n-pcard').innerHTML=`<h3>${esc(p.player)}</h3><div class="meta">${nmeta(p)} · ranked #${p.rank} overall, #${p.grank} among ${esc(npos(p).toLowerCase())}s</div><div class="p">${pct(p.prob)} ${tierB(p.prob)}</div>${nbase(p)}${chg}<div class="meta">chance of a first AP All-Pro team in ${nwin()}</div>${p.wk!=null&&Math.abs(p.wk)>=.01?`<div class="meta">${p.wk>0?'▲':'▼'} ${Math.abs(Math.round(p.wk*100))} pts since last week (stats model)</div>`:''}${p.ir?`<div class="oddsbox"><b>On injured reserve.</b> He was on injured reserve at the latest week. The score reflects the games he played; it doesn't know when he'll be back.</div>`:''}${oexp}<div class="acts"><button type="button" id="n-cplink">Copy link to this player</button><button type="button" id="n-share">Download share image</button></div><div class="dh">${N.season} season so far · ${p.games} games · ${Math.round(p.share*100)}% of snaps</div><div class="nstats">${stats}</div>${nhist(p)}${drivers(p)}${ncomps(p)}`;
+ $('n-pcard').innerHTML=`<h3>${esc(p.player)}</h3><div class="meta">${nmeta(p)} · ranked #${p.rank} overall, #${p.grank} among ${esc(npos(p).toLowerCase())}s</div><div class="p">${pct(p.prob)} ${tierB(p.prob)}</div>${nbase(p)}${chg}<div class="meta">chance of a first AP All-Pro team in ${nwin()}</div>${p.wk!=null&&Math.abs(p.wk)>=.01?`<div class="meta">${p.wk>0?'▲':'▼'} ${Math.abs(Math.round(p.wk*100))} pts since last week (stats model)</div>`:''}${p.ir?`<div class="oddsbox"><b>On injured reserve.</b> He was on injured reserve at the latest week. The score reflects the games he played; it doesn't know when he'll be back.</div>`:''}${oexp}<div class="acts"><button type="button" class="wbtn" id="n-wbtn" aria-pressed="${W.has('nfl',p.id)}">${W.has('nfl',p.id)?'★ On your watchlist':'☆ Add to watchlist'}</button><button type="button" id="n-cplink">Copy link to this player</button><button type="button" id="n-share">Download share image</button></div><div class="dh">${N.season} season so far · ${p.games} games · ${Math.round(p.share*100)}% of snaps</div><div class="nstats">${stats}</div>${nhist(p)}${drivers(p)}${ncomps(p)}`;
  $('n-share').addEventListener('click',e=>nDownload(p,e.target));
+ $('n-wbtn').addEventListener('click',e=>{const on=W.toggle('nfl',p.id);e.target.setAttribute('aria-pressed',on);e.target.textContent=on?'★ On your watchlist':'☆ Add to watchlist'});
  $('n-cplink').addEventListener('click',e=>{const u=location.href.split('#')[0]+'#nfl/p/'+encodeURIComponent(p.id);const done=()=>{e.target.textContent='Link copied';setTimeout(()=>e.target.textContent='Copy link to this player',1800)};try{navigator.clipboard.writeText(u).then(done,()=>prompt('Copy this link',u))}catch(_){prompt('Copy this link',u)}});
  if(!quiet){$('n-ls').value=p.player}
 }
@@ -1152,7 +1309,7 @@ function nflRoute(hh){
  const target=v==='nfl'?'#nfl':'#nfl/'+v.slice(4);
  document.querySelectorAll('#pages-nfl a').forEach(a=>a.setAttribute('aria-current',a.getAttribute('href')===target?'page':'false'));
  window.scrollTo(0,0);
- nload().then(()=>{if(pid){const p=NP.find(x=>x.id===pid);if(p)nshow(p)}}).catch(()=>{$('n-board').innerHTML='<small>Couldn\'t load the NFL rankings. Reload to try again.</small>'});
+ nload().then(()=>{if(pid){const p=NP.find(x=>x.id===pid);if(p)nshow(p)}if(v==='nfl-watch')safe(nwlist);if(v==='nfl-teams')safe(nteams);if(v==='nfl-draft')safe(ndraft)}).catch(()=>{$('n-board').innerHTML='<small>Couldn\'t load the NFL rankings. Reload to try again.</small>'});
 }
 }
 </script>

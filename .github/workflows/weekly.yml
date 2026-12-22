@@ -45,6 +45,10 @@ jobs:
         continue-on-error: true
         run: python pipeline/nfl/run_nfl.py
 
+      - name: Redraw the link-preview picture
+        continue-on-error: true
+        run: python pipeline/make_og.py
+
       # If the new data breaks any page, stop here: nothing is saved, the live site keeps last week's version,
       # and GitHub emails the repo owner that the run failed.
       - name: Check every page before saving

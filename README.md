@@ -72,3 +72,10 @@ Stats from [Basketball-Reference](https://www.basketball-reference.com) (directl
 - The weekly update runs it before saving; if the new data breaks a page, nothing is saved and the live site keeps the previous version.
 - Each section of a page draws on its own, so if one part ever breaks, the rest still shows.
 Run it yourself with `pip install playwright && python -m playwright install chromium && python tests/site_check.py`.
+
+### Pages added Dec 22
+- Landing page (`#start`, the default) with both sports' headlines, top five and track record.
+- Teams (`#teams`, `#nfl/teams`): expected future stars per team (sum of chances).
+- Watchlist (`#watch`, `#nfl/watch`): players starred on a lookup card, saved in the browser only.
+- NFL re-draft (`#nfl/draft`): recent classes re-ordered, players who already made All-Pro first.
+- Link previews: title, description and `docs/og.png` (redrawn by `pipeline/make_og.py` in the weekly update).

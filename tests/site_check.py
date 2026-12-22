@@ -14,12 +14,14 @@ from playwright.sync_api import sync_playwright
 ROOT = os.path.abspath(sys.argv[1] if len(sys.argv) > 1 else os.path.join(os.path.dirname(__file__), "..", "docs"))
 
 # page -> least amount of visible text that counts as "loaded" (well below what each page normally shows)
-NBA = {"home": 400, "young": 3000, "late": 1000, "risers": 800, "rank": 3000, "draft": 2000,
+START = {"start": 600}
+NBA = {"home": 400, "teams": 1500, "watch": 100, "young": 3000, "late": 1000, "risers": 800, "rank": 3000, "draft": 2000,
        "lookup": 800, "compare": 1000, "record": 2000, "receipts": 1000, "methods": 2000}
-NFL = {"nfl": 1500, "nfl/young": 1500, "nfl/late": 1500, "nfl/rank": 3000, "nfl/lookup": 800,
+NFL = {"nfl": 1500, "nfl/young": 1500, "nfl/late": 1500, "nfl/rank": 3000, "nfl/lookup": 800, "nfl/teams": 1500, "nfl/watch": 100, "nfl/draft": 1500,
        "nfl/receipts": 2000, "nfl/record": 3000}
 # parts that must be filled in: CSS selector -> least number of child elements
-MUST = {"home": {"#board": 5}, "rank": {"[data-v=rank] tbody": 10}, "compare": {"#slots": 1},
+MUST = {"start": {"#l-nba-b": 5, "#l-nfl-b": 5}, "teams": {"#t-list": 20}, "nfl/teams": {"#nt-list": 20}, "nfl/draft": {"#nd-list": 20},
+        "home": {"#board": 5}, "rank": {"[data-v=rank] tbody": 10}, "compare": {"#slots": 1},
         "receipts": {"#rx-status": 1}, "nfl": {"#n-board": 5}, "nfl/rank": {"[data-v=nfl-rank] tbody": 10},
         "nfl/record": {"#n-past-list": 5}}
 
@@ -37,7 +39,7 @@ def main():
     nba = json.load(open(os.path.join(ROOT, "data.json")))
     nfl = json.load(open(os.path.join(ROOT, "nfl.json")))
     players = {"p/" + nba["players"][0]["pid"]: 1500, "nfl/p/" + nfl["players"][0]["id"]: 1000}
-    pages = {**NBA, **NFL, **players}
+    pages = {**START, **NBA, **NFL, **players}
     srv, base = serve(ROOT)
     problems = []
     with sync_playwright() as pw:
