@@ -94,6 +94,12 @@ def awards():
             rows.append(dict(season=int(m.group(1)), type="All-NBA", number_tm=team.group(1) if team else None, player=name, player_id=pid))
     if not rows:
         print("warning: no All-NBA rows found on the awards page")
+    seen = set()
+    rows = [r for r in rows if (r["season"], r["player_id"]) not in seen and not seen.add((r["season"], r["player_id"]))]
+    for y in {r["season"] for r in rows}:
+        n = sum(r["season"] == y for r in rows)
+        if n != 15:
+            print(f"warning: {n} All-NBA players found for {y} (expected 15)")
     html = get(f"/allstar/NBA_{SEASON}.html", ok404=True)
     if html:
         seen, star = set(), []
