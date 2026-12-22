@@ -1,0 +1,26 @@
+name: Fetch NFL All-Pro history
+
+on:
+  workflow_dispatch:
+    inputs:
+      first: {description: "First season", default: "2000"}
+      last: {description: "Last season", default: "2025"}
+
+permissions:
+  contents: write
+
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with: {python-version: "3.13"}
+      - run: pip install pandas==3.0.5 requests==2.34.2
+      - run: python pipeline/nfl/fetch_allpro.py ${{ inputs.first }} ${{ inputs.last }}
+      - run: |
+          git config user.name "breakout-watch-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/nfl/allpro.csv
+          git diff --cached --quiet || (git commit -m "NFL All-Pro history" && git pull --rebase && git push)
