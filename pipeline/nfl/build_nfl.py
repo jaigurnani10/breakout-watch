@@ -33,6 +33,8 @@ FAST = os.environ.get("NFL_FAST") == "1"
 ADV = os.environ.get("NFL_ADV") == "1"
 PB = os.environ.get("NFL_PB", "1") == "1"
 PB_THIS = os.environ.get("NFL_PB_THIS", "1") == "1"
+WIN = os.environ.get("NFL_WIN", "1") == "1"
+FADE = os.environ.get("NFL_FADE", "1") == "1"
 HGB_ITER = int(os.environ.get("NFL_HGB_ITER", "300")); HGB_LEAF = int(os.environ.get("NFL_HGB_LEAF", "40")); LR_C = float(os.environ.get("NFL_C", "0.3"))
 
 # ---------------- players, draft, combine
@@ -250,6 +252,27 @@ df["d_share"] = df.share - df.prev_share
 df["prev_snaps_pg"] = np.where(ok, prev.snaps_pg, np.nan)
 df["cum_seasons_start"] = df.groupby("pfr_id").start_frac.cumsum()
 
+# ---------------- team results: voters reward winning teams, especially at quarterback
+GF = f"{RAW}/games.csv"
+if WIN and os.path.exists(GF):
+    gm = pd.read_csv(GF)
+    gm = gm[(gm.game_type == "REG") & gm.result.notna()]
+    h = gm.assign(team=gm.home_team, pf=gm.home_score, pa=gm.away_score)
+    a_ = gm.assign(team=gm.away_team, pf=gm.away_score, pa=gm.home_score)
+    tg_ = pd.concat([h, a_])[["season", "team", "pf", "pa"]]
+    tg_["w"] = np.where(tg_.pf > tg_.pa, 1.0, np.where(tg_.pf == tg_.pa, 0.5, 0.0))
+    rec = tg_.groupby(["season", "team"]).agg(win_pct=("w", "mean"), pdiff_pg=("pf", "mean"), pa_pg=("pa", "mean")).reset_index()
+    rec["pdiff_pg"] = rec.pdiff_pg - rec.pa_pg
+    df = df.merge(rec[["season", "team", "win_pct", "pdiff_pg"]], on=["season", "team"], how="left")
+    df["qb_win"] = np.where(df.grp == "QB", df.win_pct - 0.5, 0.0)
+    df["qb_pdiff"] = np.where(df.grp == "QB", df.pdiff_pg, 0.0)
+else:
+    WIN = False
+# draft slot matters for young players and fades out by year 4, once a player has proven himself
+fade = ((4 - df.exp) / 3).clip(0, 1)
+df["log_pick_fade"] = (df.log_pick - np.log(32)) * fade
+df["undrafted_fade"] = df.undrafted * fade
+
 # ---------------- Pro Bowl history (Pro-Football-Reference): earlier selections, and this season's
 # (named in December, before the All-Pro vote in January)
 PBF = os.environ.get("NFL_PROBOWL", os.path.join(os.path.dirname(ALLPRO), "probowl.csv"))
@@ -271,7 +294,7 @@ df["not_yet"] = df.first_ap.isna() | (df.first_ap >= df.season)      # no All-Pr
 df["y"] = ((df.first_ap >= df.season) & (df.first_ap <= df.season + H - 1)).astype(int)   # this season's vote and the next two
 
 prodcols = [f"{g}_{c}" for g, cs in PROD.items() for c in cs]
-FEATS = (["age", "exp", "log_pick", "undrafted", "snap_era", "share", "snaps_pg", "games_frac", "start_frac", "prev_share", "d_share",
+FEATS = (["age", "exp"] + (["log_pick_fade", "undrafted_fade"] if FADE else ["log_pick", "undrafted"]) + (["win_pct", "pdiff_pg", "qb_win", "qb_pdiff"] if WIN else []) + ["snap_era", "share", "snaps_pg", "games_frac", "start_frac", "prev_share", "d_share",
           "cum_seasons_start"] + (["pos_top1", "pos_top3", "pos_top10", "pos_rank_log"] if RANKF else []) + ((["pb_prior"] + (["pb_this"] if PB_THIS else [])) if PB else []) + [f"z_{c}" for c in ATH] + [f"is_{g}" for g in GROUPS] + prodcols)
 df["ap_known"] = (df.season >= FIRST) | (df.rookie >= AP_FIRST)   # every All-Pro team of his career is in the data
 elig = df.not_yet & df.exp.between(1, 11) & (df.snaps >= 150) & (df.season >= START) & df.ap_known

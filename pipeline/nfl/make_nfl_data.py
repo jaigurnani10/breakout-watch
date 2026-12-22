@@ -5,7 +5,7 @@ import numpy as np, pandas as pd
 O = "nfl_out"
 SITE = "site"
 CUR = int(os.environ.get("NFL_SEASON", "2026"))
-LOCK = os.environ.get("NFL_LOCK", "nfl-2026-12-21-v4")    # archived list graded at the 2026 All-Pro reveal
+LOCK = os.environ.get("NFL_LOCK", "nfl-2026-12-21-v5")    # archived list graded at the 2026 All-Pro reveal
 m = json.load(open(f"{O}/metrics.json"))
 M = pickle.load(open(f"{O}/model.pkl", "rb"))
 df = pd.read_pickle(f"{O}/all.pkl")
@@ -18,7 +18,7 @@ FEATS, PROD = M["feats"], M["prod"]
 POS = {"QB": "Quarterback", "RB": "Running back", "WR": "Wide receiver", "TE": "Tight end", "OL": "Offensive line",
        "DL": "Defensive line", "LB": "Linebacker / edge", "DB": "Defensive back"}
 # readable reason groups
-R = {"age": "age and career stage", "exp": "age and career stage", "log_pick": "draft position", "undrafted": "draft position",
+R = {"age": "age and career stage", "exp": "age and career stage", "log_pick": "draft position", "undrafted": "draft position", "log_pick_fade": "draft position", "undrafted_fade": "draft position", "win_pct": "team success", "pdiff_pg": "team success", "qb_win": "team success", "qb_pdiff": "team success",
      "share": "role and snap share", "snaps_pg": "role and snap share", "games_frac": "availability (games played)",
      "start_frac": "role and snap share", "prev_share": "role and snap share", "d_share": "growth in role from last season",
      "cum_seasons_start": "years as a starter", "pos_top1": "where he ranks at his position", "pos_top3": "where he ranks at his position", "pos_top10": "where he ranks at his position", "pos_rank_log": "where he ranks at his position", "pb_prior": "Pro Bowl history", "pb_this": "Pro Bowl this season"}

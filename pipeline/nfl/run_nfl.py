@@ -41,6 +41,10 @@ def main():
     os.makedirs(RAW, exist_ok=True)
     fetch("players/players.csv", "players.csv")
     fetch("combine/combine.csv", "combine.csv")
+    try:                                    # team records (win %, point margin); keep the last copy if the download fails
+        urllib.request.urlretrieve("https://github.com/nflverse/nfldata/raw/master/data/games.csv", os.path.join(RAW, "games.csv"))
+    except Exception as e:
+        print("games.csv download failed, using cached copy:", e)
     for y in range(2003, CUR + 1):
         fetch(f"stats_player/stats_player_reg_{y}.csv", f"stats_player_reg_{y}.csv")
         if y >= 2013:
