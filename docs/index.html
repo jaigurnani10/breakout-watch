@@ -77,6 +77,9 @@ button,input,select{font:inherit}
 .sport a{color:#fff;text-decoration:none;font:700 15px Barlow,sans-serif;padding:5px 14px;border-radius:999px;opacity:.8}
 .sport a[aria-current=true]{background:#fff;color:var(--orange);opacity:1}
 .topbar nav[hidden]{display:none!important}
+body.nfl{--hero:light-dark(#2f7d32,#1c4d21)}
+body.nfl .hero,body.nfl .topbar{background-color:var(--hero);background-image:repeating-linear-gradient(90deg,rgba(255,255,255,0) 0 78px,rgba(255,255,255,.07) 78px 80px),repeating-linear-gradient(90deg,rgba(0,0,0,.05) 0 40px,rgba(0,0,0,0) 40px 80px)}
+body.nfl .sport a[aria-current=true]{color:var(--hero)}
 .view[hidden]{display:none}
 .vhead{padding-top:clamp(24px,4vw,48px)}
 </style>
@@ -943,7 +946,7 @@ function initCompare(){
  CS=[by('Cooper Flagg')||null,by('Dylan Harper')||null,null];slotsUI();drawCompare();
 }
 const VIEWS=['home','young','late','risers','lookup','compare','rank','draft','record','receipts','methods'];
-function route(){const hh=location.hash.slice(1);const isN=hh==='nfl'||hh.startsWith('nfl/');$('pages').hidden=isN;$('pages-nfl').hidden=!isN;$('foot-nba').hidden=isN;$('foot-nfl').hidden=!isN;$('sp-nba').setAttribute('aria-current',!isN);$('sp-nfl').setAttribute('aria-current',isN);$('mbtn').setAttribute('aria-controls',isN?'pages-nfl':'pages');if(isN){setTimeout(()=>nflRoute(hh));return}routeNBA(hh)}
+function route(){const hh=location.hash.slice(1);const isN=hh==='nfl'||hh.startsWith('nfl/');$('pages').hidden=isN;$('pages-nfl').hidden=!isN;$('foot-nba').hidden=isN;$('foot-nfl').hidden=!isN;document.body.classList.toggle('nfl',isN);$('sp-nba').setAttribute('aria-current',!isN);$('sp-nfl').setAttribute('aria-current',isN);$('mbtn').setAttribute('aria-controls',isN?'pages-nfl':'pages');if(isN){setTimeout(()=>nflRoute(hh));return}routeNBA(hh)}
 function routeNBA(hh){let v=VIEWS.includes(hh)?hh:'home';if(hh.startsWith('p/')){const id=decodeURIComponent(hh.slice(2));const pp=ALL.find(x=>x.pid===id||x.key===id);if(pp){if(cur!==pp)showPlayer(pp);$('ls').value=pp.player}v='lookup'}document.querySelectorAll('.view').forEach(x=>x.hidden=x.dataset.v!==v);document.querySelectorAll('#pages a').forEach(a=>a.setAttribute('aria-current',a.getAttribute('href')==='#'+v?'page':'false'));window.scrollTo(0,0);try{document.querySelector('#pages a[aria-current=page]').scrollIntoView({inline:'center',block:'nearest'})}catch(e){}}
 addEventListener('hashchange',()=>{$('pages').classList.remove('open');$('pages-nfl').classList.remove('open');$('mbtn').setAttribute('aria-expanded','false');route()});route();
 $('mbtn').addEventListener('click',()=>{const o=$($('pages-nfl').hidden?'pages':'pages-nfl').classList.toggle('open');$('mbtn').setAttribute('aria-expanded',o)});
