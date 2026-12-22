@@ -85,13 +85,15 @@ def stats():
 def awards():
     rows = []
     html = get("/awards/all_league.html")
-    for row in ROW.findall(html):
+    for row in re.split(r"<tr[\s>]", html):
         m = re.search(r"NBA_(\d{4})\.html", row)
-        if not m or int(m.group(1)) < SEASON - 1:
+        if not m or int(m.group(1)) < SEASON - 1 or "/players/" not in row:
             continue
-        team = re.search(r'data-stat="all_team"[^>]*>([^<]+)<', row)
-        for pid, name in re.findall(r'/players/./([a-z0-9]+)\.html">([^<]+)</a>', row):
+        team = re.search(r">\s*(1st|2nd|3rd)\s*<", row)
+        for pid, name in re.findall(r'href="/players/[a-z]/([a-z0-9]+)\.html"[^>]*>([^<]+)</a>', row):
             rows.append(dict(season=int(m.group(1)), type="All-NBA", number_tm=team.group(1) if team else None, player=name, player_id=pid))
+    if not rows:
+        print("warning: no All-NBA rows found on the awards page")
     html = get(f"/allstar/NBA_{SEASON}.html", ok404=True)
     if html:
         seen, star = set(), []
